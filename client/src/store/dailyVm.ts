@@ -40,6 +40,12 @@ export class DailyVm {
       this.state = { ...this.state, errorCode: result.errorCode };
       return this.snapshot();
     }
+    const idx = this.state.tasks.findIndex((t) => t.taskId === taskId);
+    if (idx !== -1) {
+      const newTasks = [...this.state.tasks];
+      newTasks[idx] = result.data.task;
+      this.state = { ...this.state, tasks: newTasks };
+    }
     return this.snapshot();
   }
 

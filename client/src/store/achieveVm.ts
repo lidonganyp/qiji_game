@@ -54,6 +54,12 @@ export class AchieveVm {
       this.state = { ...this.state, errorCode: result.errorCode };
       return this.snapshot();
     }
+    const idx = this.state.achievements.findIndex((a) => a.achievementId === achievementId);
+    if (idx !== -1) {
+      const newAchievements = [...this.state.achievements];
+      newAchievements[idx] = result.data.achievement;
+      this.state = { ...this.state, achievements: newAchievements };
+    }
     return this.snapshot();
   }
 
