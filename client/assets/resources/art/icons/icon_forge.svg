@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="black iron forge icon">
+  <defs>
+    <radialGradient id="ember" cx="50%" cy="58%" r="42%"><stop offset="0" stop-color="#ffd27a"/><stop offset="0.48" stop-color="#f06a1a"/><stop offset="1" stop-color="#43130d"/></radialGradient>
+    <linearGradient id="metal" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#4f5961"/><stop offset="0.5" stop-color="#171d22"/><stop offset="1" stop-color="#090b0e"/></linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="36" fill="#101318"/>
+  <circle cx="128" cy="136" r="86" fill="#191c22" stroke="#6d5630" stroke-width="6"/>
+  <path d="M64 178h128l-17 36H81z" fill="url(#metal)" stroke="#a06c2b" stroke-width="5"/>
+  <path d="M79 78h98l18 100H61z" fill="url(#metal)" stroke="#c08433" stroke-width="7"/>
+  <path d="M94 101h68l13 68H81z" fill="url(#ember)"/>
+  <path d="M104 88l22-43 12 34 23-26-9 40" fill="none" stroke="#f2a23a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M48 54l20 16M203 55l-20 16M42 126h25M189 126h25" stroke="#f6b34e" stroke-width="7" stroke-linecap="round" opacity="0.75"/>
+</svg>

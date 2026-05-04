@@ -1,0 +1,135 @@
+import { describe, it, expect } from "vitest";
+import {
+  createVipState,
+  calculateVipLevel,
+  addRecharge,
+  getComboLimit,
+  getBackpackBonus,
+  getExtraDungeonCount,
+  getDailyRefineStones,
+  getExpBonus,
+  claimDailyRefineStones,
+  resetDailyClaims,
+  activateMonthlyCard,
+  isMonthlyCardActive,
+  activateLifetimeCard,
+  VIP_LEVELS
+} from "../shared/domain/vip.js";
+
+describe("VIP Domain", () => {
+  describe("createVipState", () => {
+    it("should create default VIP state", () => {
+      const state = createVipState();
+      expect(state.vipLevel).toBe(0);
+      expect(state.totalRecharged).toBe(0);
+      expect(state.monthlyCardExpiry).toBe(0);
+      expect(state.lifetimeCard).toBe(false);
+    });
+  });
+
+  describe("calculateVipLevel", () => {
+    it("should return 0 for no recharge", () => {
+      expect(calculateVipLevel(0)).toBe(0);
+    });
+
+    it("should return 1 for minimal recharge", () => {
+      expect(calculateVipLevel(1)).toBe(1);
+    });
+
+    it("should return 9 for max recharge", () => {
+      expect(calculateVipLevel(10000)).toBe(9);
+    });
+  });
+
+  describe("addRecharge", () => {
+    it("should increase total recharged", () => {
+      const state = createVipState();
+      const result = addRecharge(state, 100);
+      expect(result.state.totalRecharged).toBe(100);
+      expect(result.vipLevelChanged).toBe(true);
+      expect(result.newVipLevel).toBe(4);
+    });
+
+    it("should accumulate recharges", () => {
+      let state = createVipState();
+      let result = addRecharge(state, 50);
+      result = addRecharge(result.state, 50);
+      expect(result.state.totalRecharged).toBe(100);
+    });
+  });
+
+  describe("benefit getters", () => {
+    it("should return default combo limit for level 0", () => {
+      expect(getComboLimit(createVipState())).toBe(10);
+    });
+
+    it("should return increased combo limit for level 9", () => {
+      const state = { ...createVipState(), vipLevel: 9 };
+      expect(getComboLimit(state)).toBe(35);
+    });
+
+    it("should return backpack bonus for VIP", () => {
+      const state = { ...createVipState(), vipLevel: 5 };
+      expect(getBackpackBonus(state)).toBe(50);
+    });
+
+    it("should return extra dungeon count", () => {
+      const state = { ...createVipState(), vipLevel: 9 };
+      expect(getExtraDungeonCount(state)).toBe(5);
+    });
+
+    it("should return daily refine stones", () => {
+      const state = { ...createVipState(), vipLevel: 4 };
+      expect(getDailyRefineStones(state)).toBe(5);
+    });
+
+    it("should return exp bonus", () => {
+      const state = { ...createVipState(), vipLevel: 6 };
+      expect(getExpBonus(state)).toBe(0.15);
+    });
+  });
+
+  describe("claimDailyRefineStones", () => {
+    it("should claim daily stones", () => {
+      const state = { ...createVipState(), vipLevel: 4 };
+      const result = claimDailyRefineStones(state);
+      expect(result.rewards.length).toBe(1);
+      expect(result.rewards[0].amount).toBe(5);
+      expect(result.state.dailyRefineClaimed).toBe(true);
+    });
+
+    it("should not claim twice", () => {
+      const state = { ...createVipState(), vipLevel: 4, dailyRefineClaimed: true };
+      const result = claimDailyRefineStones(state);
+      expect(result.rewards.length).toBe(0);
+    });
+
+    it("should reset daily claims", () => {
+      const state = { ...createVipState(), vipLevel: 4, dailyRefineClaimed: true };
+      const reset = resetDailyClaims(state);
+      expect(reset.dailyRefineClaimed).toBe(false);
+    });
+  });
+
+  describe("monthly card", () => {
+    it("should activate monthly card", () => {
+      const state = createVipState();
+      const now = Date.now();
+      const newState = activateMonthlyCard(state, now);
+      expect(newState.monthlyCardExpiry).toBeGreaterThan(now);
+    });
+
+    it("should check if monthly card is active", () => {
+      const state = createVipState();
+      expect(isMonthlyCardActive(state, Date.now())).toBe(false);
+    });
+  });
+
+  describe("lifetime card", () => {
+    it("should activate lifetime card", () => {
+      const state = createVipState();
+      const newState = activateLifetimeCard(state);
+      expect(newState.lifetimeCard).toBe(true);
+    });
+  });
+});

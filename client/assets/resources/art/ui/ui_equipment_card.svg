@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 256" role="img" aria-label="equipment card background">
+  <defs><linearGradient id="p" x1="0" x2="1"><stop stop-color="#15181d"/><stop offset="0.55" stop-color="#22242b"/><stop offset="1" stop-color="#120f0c"/></linearGradient></defs>
+  <rect width="512" height="256" rx="18" fill="#0b0d10"/>
+  <rect x="12" y="12" width="488" height="232" rx="14" fill="url(#p)" stroke="#8d672d" stroke-width="4"/>
+  <rect x="30" y="30" width="142" height="142" rx="12" fill="#101318" stroke="#d08a2f" stroke-width="4"/>
+  <path d="M206 48h252M206 86h200M206 124h232M206 162h174" stroke="#5f6670" stroke-width="10" stroke-linecap="round"/>
+  <path d="M34 207h444" stroke="#a56c29" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="101" cy="101" r="45" fill="#2b2118" stroke="#ff9b28" stroke-width="5"/>
+  <path d="M101 59l13 27 30 4-22 21 6 30-27-15-27 15 6-30-22-21 30-4z" fill="#ffae38"/>
+</svg>

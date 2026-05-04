@@ -1,0 +1,249 @@
+{
+  "configVersion": "2026.05.03.001",
+  "generatedBy": "m0-world-dungeon-social",
+  "comment": "Minimal world monster drop groups for config reference validation.",
+  "records": [
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M001",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M001 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M001",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 1, "maxAmount": 3, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M002",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M002 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M002",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 2, "maxAmount": 4, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M003",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M003 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M003",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 3, "maxAmount": 5, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M004",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M004 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M004",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 4, "maxAmount": 6, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M005",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M005 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M005",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 5, "maxAmount": 7, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M006",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M006 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M006",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 6, "maxAmount": 8, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M007",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M007 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M007",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 7, "maxAmount": 9, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M008",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M008 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M008",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 8, "maxAmount": 10, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M009",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M009 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M009",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 9, "maxAmount": 11, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M010",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M010 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M010",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 10, "maxAmount": 12, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M011",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M011 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M011",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 11, "maxAmount": 13, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M012",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M012 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M012",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 12, "maxAmount": 14, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M013",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M013 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M013",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 13, "maxAmount": 15, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M014",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M014 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M014",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 14, "maxAmount": 16, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M015",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M015 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M015",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 15, "maxAmount": 17, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M016",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M016 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M016",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 16, "maxAmount": 18, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M017",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M017 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M017",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 17, "maxAmount": 19, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M018",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M018 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M018",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 18, "maxAmount": 20, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M019",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M019 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M019",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 19, "maxAmount": 21, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M020",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M020 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M020",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 20, "maxAmount": 22, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M021",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M021 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M021",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 21, "maxAmount": 23, "bindRule": "bound" }]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "drop_M022",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "M022 world monster drop placeholder",
+      "table": "drop_group_config",
+      "dropGroupId": "drop_M022",
+      "entries": [{ "itemId": "item_lingshi", "weight": 1, "minAmount": 22, "maxAmount": 24, "bindRule": "bound" }]
+    }
+  ]
+}

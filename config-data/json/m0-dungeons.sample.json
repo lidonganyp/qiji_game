@@ -1,0 +1,193 @@
+{
+  "configVersion": "2026.05.03.001",
+  "generatedBy": "m0-world-dungeon-social",
+  "comment": "副本系统配置数据 - 血影秘境、恶魔深渊、赤炎战场、元素试炼、行会魔渊",
+  "records": [
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "dungeon_layer_config",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "副本分层规则",
+      "table": "dungeon_layer_config",
+      "layers": [
+        { "layer": "I", "recommendedLevel": [30, 59], "rebirthReq": 0, "equipmentTier": ["30", "40", "50"], "monsterStrengthMultiplier": 1.0, "rewardMultiplier": 1.0, "targetPlayer": "首日新手，建立副本认知" },
+        { "layer": "II", "recommendedLevel": [60, 99], "rebirthReq": 0, "equipmentTier": ["65", "80", "95"], "monsterStrengthMultiplier": 1.5, "rewardMultiplier": 1.4, "targetPlayer": "一转准备，获取紫装和技能残页" },
+        { "layer": "III", "recommendedLevel": [100, 149], "rebirthReq": 0, "equipmentTier": ["110", "130"], "monsterStrengthMultiplier": 2.2, "rewardMultiplier": 2.0, "targetPlayer": "一转前后，获取+10材料" },
+        { "layer": "IV", "recommendedLevel": [150, 229], "rebirthReq": 1, "equipmentTier": ["150", "175", "200"], "monsterStrengthMultiplier": 3.2, "rewardMultiplier": 3.0, "targetPlayer": "一转后，获取橙装碎片和继承材料" },
+        { "layer": "V", "recommendedLevel": [230, 319], "rebirthReq": 2, "equipmentTier": ["230", "260", "300"], "monsterStrengthMultiplier": 4.5, "rewardMultiplier": 4.2, "targetPlayer": "二转后，强化元素和高阶淬炼" },
+        { "layer": "VI", "recommendedLevel": [320, 449], "rebirthReq": 3, "equipmentTier": ["340", "380", "430"], "monsterStrengthMultiplier": 6.5, "rewardMultiplier": 6.0, "targetPlayer": "三转玩家，追求橙装和词条" },
+        { "layer": "VII", "recommendedLevel": [450, 600], "rebirthReq": 4, "equipmentTier": ["480", "540", "600"], "monsterStrengthMultiplier": 9.0, "rewardMultiplier": 8.5, "targetPlayer": "四转毕业，追求完美继承与终极技能书" }
+      ]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "dungeon_blood_shadow",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "血影秘境",
+      "table": "dungeon_config",
+      "dungeonId": "blood_shadow",
+      "dungeonType": "blood_shadow",
+      "dailyLimit": 3,
+      "vipExtraLimit": 3,
+      "durationSec": 480,
+      "entryCost": { "itemId": "blood_shadow_token", "amount": 1 },
+      "freeTokensPerDay": 1,
+      "phases": [
+        { "phaseNo": 1, "name": "清理守桥怪", "description": "击败守桥怪物，为破门做准备", "mechanicDesc": "连击越高清怪越快" },
+        { "phaseNo": 2, "name": "击破血门", "description": "集中火力击破血门", "mechanicDesc": "连击峰值影响破门速度" },
+        { "phaseNo": 3, "name": "挑战血桥魔将", "description": "迎战最终Boss巴洛克斯", "mechanicDesc": "Boss低生命进入狂暴" }
+      ],
+      "gradeRules": [
+        { "grade": "S", "timeThresholdSec": 300, "maxDeaths": 0, "minComboPeak": 50 },
+        { "grade": "A", "timeThresholdSec": 400, "maxDeaths": 1, "minComboPeak": 30 },
+        { "grade": "B", "timeThresholdSec": 480, "maxDeaths": 2, "minComboPeak": 15 },
+        { "grade": "C", "timeThresholdSec": 999, "maxDeaths": 99, "minComboPeak": 0 }
+      ],
+      "layerDetails": [
+        { "layer": "I", "entryLevel": 30, "bossLevel": 45, "keyRewards": ["30-50蓝紫装", "淬炼石"] },
+        { "layer": "II", "entryLevel": 60, "bossLevel": 85, "keyRewards": ["65-95紫装", "技能残页"] },
+        { "layer": "III", "entryLevel": 100, "bossLevel": 130, "keyRewards": ["110-130紫装", "灵魂淬炼石"] },
+        { "layer": "IV", "entryLevel": 150, "entryRebirth": 1, "bossLevel": 190, "keyRewards": ["150-200橙装碎片", "高阶继承石"] },
+        { "layer": "V", "entryLevel": 230, "entryRebirth": 2, "bossLevel": 290, "keyRewards": ["230-300橙装", "天淬晶石"] },
+        { "layer": "VI", "entryLevel": 320, "entryRebirth": 3, "bossLevel": 410, "keyRewards": ["340-430橙装", "词条拓印卷轴"] },
+        { "layer": "VII", "entryLevel": 450, "entryRebirth": 4, "bossLevel": 580, "keyRewards": ["480-600橙装", "完美继承石碎片"] }
+      ]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "dungeon_demon_abyss",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "恶魔深渊",
+      "table": "dungeon_config",
+      "dungeonId": "demon_abyss",
+      "dungeonType": "demon_abyss",
+      "dailyLimit": 2,
+      "durationSec": 360,
+      "entryCost": { "itemId": "demon_token", "amount": 1 },
+      "freeTokensPerDay": 1,
+      "waveIntervalSec": 10,
+      "comboBonusThreshold": 50,
+      "comboBonusMultiplier": 2.0,
+      "strategies": [
+        { "strategy": "steady", "descKey": "dungeon.demon.strategy.steady" },
+        { "strategy": "burst", "descKey": "dungeon.demon.strategy.burst" },
+        { "strategy": "qi_save", "descKey": "dungeon.demon.strategy.qi_save" }
+      ],
+      "layerDetails": [
+        { "layer": "I", "entryLevel": 30, "waveIntensity": "低", "rewardFocus": ["修为", "铜币", "30-50装备"] },
+        { "layer": "II", "entryLevel": 60, "waveIntensity": "中低", "rewardFocus": ["修为", "65-95装备", "追加晶石"] },
+        { "layer": "III", "entryLevel": 100, "waveIntensity": "中", "rewardFocus": ["大量修为", "技能残页"] },
+        { "layer": "IV", "entryLevel": 150, "entryRebirth": 1, "waveIntensity": "中高", "rewardFocus": ["橙装碎片", "高阶追加晶石"] },
+        { "layer": "V", "entryLevel": 230, "entryRebirth": 2, "waveIntensity": "高", "rewardFocus": ["元素宝石", "230-300装备"] },
+        { "layer": "VI", "entryLevel": 320, "entryRebirth": 3, "waveIntensity": "很高", "rewardFocus": ["高阶技能书", "词条材料"] },
+        { "layer": "VII", "entryLevel": 450, "entryRebirth": 4, "waveIntensity": "极高", "rewardFocus": ["毕业装备碎片", "完美继承石碎片"] }
+      ]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "dungeon_red_flame",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "赤炎战场",
+      "table": "dungeon_config",
+      "dungeonId": "red_flame",
+      "dungeonType": "red_flame",
+      "openTimeRanges": [
+        { "startHour": 12, "endHour": 13 },
+        { "startHour": 20, "endHour": 21 }
+      ],
+      "durationSec": 480,
+      "minPlayers": 10,
+      "maxPlayers": 20,
+      "strategies": [
+        { "strategy": "aggressive", "descKey": "dungeon.red_flame.strategy.aggressive", "cooldownSec": 60 },
+        { "strategy": "defensive", "descKey": "dungeon.red_flame.strategy.defensive", "cooldownSec": 60 },
+        { "strategy": "harvester", "descKey": "dungeon.red_flame.strategy.harvester", "cooldownSec": 60 }
+      ],
+      "guardSpawnIntervalSec": 120,
+      "guardKillBonusDurationSec": 30,
+      "layerDetails": [
+        { "layer": "I-II", "matchRange": [30, 99], "keyRewards": ["功勋", "基础荣誉"], "balanceRule": "属性压缩到区间内，防止碾压" },
+        { "layer": "III-IV", "matchRange": [100, 229], "keyRewards": ["赤炎装备碎片", "功勋"], "balanceRule": "按转生和战力分池" },
+        { "layer": "V-VI", "matchRange": [230, 449], "keyRewards": ["高阶功勋", "称号碎片"], "balanceRule": "高战力进入独立池" },
+        { "layer": "VII", "matchRange": [450, 600], "keyRewards": ["赛季积分", "专属外观"], "balanceRule": "赛季排行榜结算" }
+      ]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "dungeon_element_trial",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "元素试炼",
+      "table": "dungeon_config",
+      "dungeonId": "element_trial",
+      "dungeonType": "element_trial",
+      "dailyLimit": 2,
+      "difficulties": [
+        { "difficulty": "初级", "unlockCondition": { "level": 60 }, "monsterElementResist": 0.2, "recommendedElementLevel": 1, "gemDropLevel": [1, 3] },
+        { "difficulty": "中级", "unlockCondition": { "rebirth": 1 }, "monsterElementResist": 0.4, "recommendedElementLevel": 3, "gemDropLevel": [3, 5] },
+        { "difficulty": "高级", "unlockCondition": { "rebirth": 2 }, "monsterElementResist": 0.6, "recommendedElementLevel": 5, "gemDropLevel": [5, 7] },
+        { "difficulty": "极限", "unlockCondition": { "rebirth": 3 }, "monsterElementResist": 0.75, "recommendedElementLevel": 7, "gemDropLevel": [7, 9] },
+        { "difficulty": "神域", "unlockCondition": { "rebirth": 4 }, "monsterElementResist": 0.8, "recommendedElementLevel": 9, "gemDropLevel": [8, 10] }
+      ],
+      "floors": [
+        { "floorRange": [1, 3], "roomCount": 3, "monsterElements": "单元素（火/冰/雷）", "monsterHpMultiplier": 1.0, "bossName": "烈焰执政官", "bossHpMultiplier": 3.0, "timeLimitSec": 180, "firstClearRewards": [{ "itemId": "gem_atk_1", "amount": 1 }, { "itemId": "gem_dust", "amount": 5 }] },
+        { "floorRange": [4, 6], "roomCount": 3, "monsterElements": "双元素混合", "monsterHpMultiplier": 1.2, "bossName": "冰霜执政官", "bossHpMultiplier": 4.0, "timeLimitSec": 180, "firstClearRewards": [{ "itemId": "gem_atk_2", "amount": 1 }, { "itemId": "gem_dust", "amount": 10 }] },
+        { "floorRange": [7, 9], "roomCount": 3, "monsterElements": "双元素混合", "monsterHpMultiplier": 1.5, "bossName": "雷霆执政官", "bossHpMultiplier": 5.0, "timeLimitSec": 180, "firstClearRewards": [{ "itemId": "gem_atk_3", "amount": 1 }, { "itemId": "gem_dust", "amount": 15 }] },
+        { "floorRange": [10, 12], "roomCount": 3, "monsterElements": "三元素混合", "monsterHpMultiplier": 1.8, "bossName": "疾风执政官", "bossHpMultiplier": 6.5, "timeLimitSec": 180, "firstClearRewards": [{ "itemId": "gem_atk_4", "amount": 1 }, { "itemId": "gem_dust", "amount": 20 }] },
+        { "floorRange": [13, 15], "roomCount": 3, "monsterElements": "三元素混合", "monsterHpMultiplier": 2.2, "bossName": "暗影执政官", "bossHpMultiplier": 8.0, "timeLimitSec": 150, "firstClearRewards": [{ "itemId": "gem_atk_5", "amount": 1 }, { "itemId": "gem_dust", "amount": 30 }] },
+        { "floorRange": [16, 18], "roomCount": 3, "monsterElements": "四元素混合+暗", "monsterHpMultiplier": 2.8, "bossName": "虚空执政官", "bossHpMultiplier": 10.0, "timeLimitSec": 150, "firstClearRewards": [{ "itemId": "gem_atk_6", "amount": 1 }, { "itemId": "gem_dust", "amount": 40 }] },
+        { "floorRange": [19, 20], "roomCount": 3, "monsterElements": "五元素混合+暗+圣", "monsterHpMultiplier": 3.5, "bossName": "混沌执政官", "bossHpMultiplier": 15.0, "timeLimitSec": 120, "firstClearRewards": [{ "itemId": "gem_atk_7", "amount": 1 }, { "itemId": "gem_dust", "amount": 60 }] },
+        { "floorRange": [21, 25], "roomCount": 3, "monsterElements": "全元素随机", "monsterHpMultiplier": 4.0, "bossName": "元素之主", "bossHpMultiplier": 20.0, "timeLimitSec": 120, "firstClearRewards": [{ "itemId": "gem_atk_8", "amount": 1 }, { "itemId": "gem_dust", "amount": 80 }] }
+      ]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "dungeon_guild_abyss",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "行会魔渊",
+      "table": "dungeon_config",
+      "dungeonId": "guild_abyss",
+      "dungeonType": "guild_abyss",
+      "weeklyLimit": 3,
+      "guildLevelReq": 2,
+      "dailyQiTarget": 10000,
+      "bossPhases": [
+        { "hpPercent": 75, "resistSwitch": "物理抗性" },
+        { "hpPercent": 50, "resistSwitch": "魔法抗性" },
+        { "hpPercent": 25, "resistSwitch": "元素抗性" }
+      ],
+      "rewardCategories": [
+        { "category": "个人贡献", "items": ["guild_contribution", "lingshi"] },
+        { "category": "行会资金", "items": ["guild_funds"] },
+        { "category": "稀有掉落", "items": ["wing_material", "guild_set_fragment"] }
+      ]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "dungeon_reward_rules",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "副本奖励投入规则",
+      "table": "dungeon_reward_config",
+      "rules": [
+        { "rewardType": "duration", "growthMethod": "完成阶段越多，基础奖励越高", "capControl": "超时不额外增加收益" },
+        { "rewardType": "combo", "growthMethod": "连击峰值提高评价和额外材料概率", "capControl": "与掉落保底取高，不无限叠加" },
+        { "rewardType": "strategy", "growthMethod": "克制Boss机制可减少死亡和提高评价", "capControl": "策略切换有冷却" },
+        { "rewardType": "daily_active", "growthMethod": "完成多个副本累计活跃宝箱", "capControl": "每日100活跃封顶，周活跃另计" },
+        { "rewardType": "high_layer", "growthMethod": "越级挑战提高稀有材料概率", "capControl": "失败只返还部分门票，避免无损试错" }
+      ]
+    }
+  ]
+}

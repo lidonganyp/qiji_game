@@ -1,0 +1,890 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qiji.local/schemas/core-config.schema.json",
+  "title": "XuanTieZhanJi Core Config Schema",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/class_config" },
+    { "$ref": "#/$defs/skill_config" },
+    { "$ref": "#/$defs/equipment_tier_config" },
+    { "$ref": "#/$defs/refine_config" },
+    { "$ref": "#/$defs/drop_group_config" },
+    { "$ref": "#/$defs/forge_stage_config" },
+    { "$ref": "#/$defs/forge_choice_config" },
+    { "$ref": "#/$defs/equipment_build_config" },
+    { "$ref": "#/$defs/tide_trial_config" },
+    { "$ref": "#/$defs/creative_test_config" },
+    { "$ref": "#/$defs/smith_order_config" },
+    { "$ref": "#/$defs/share_template_config" },
+    { "$ref": "#/$defs/shop_config" },
+    { "$ref": "#/$defs/activity_config" },
+    { "$ref": "#/$defs/text_config" },
+    { "$ref": "#/$defs/error_code_config" },
+    { "$ref": "#/$defs/audio_asset_config" },
+    { "$ref": "#/$defs/equipment_affix_config" },
+    { "$ref": "#/$defs/append_config" },
+    { "$ref": "#/$defs/inherit_config" },
+    { "$ref": "#/$defs/monster_config" },
+    { "$ref": "#/$defs/dungeon_config" },
+    { "$ref": "#/$defs/season_config" },
+    { "$ref": "#/$defs/red_dot_config" },
+    { "$ref": "#/$defs/map_config" },
+    { "$ref": "#/$defs/npc_config" },
+    { "$ref": "#/$defs/elite_monster_config" },
+    { "$ref": "#/$defs/world_boss_config" },
+    { "$ref": "#/$defs/dungeon_layer_config" },
+    { "$ref": "#/$defs/dungeon_reward_config" },
+    { "$ref": "#/$defs/boss_control_config" },
+    { "$ref": "#/$defs/rebirth_config" },
+    { "$ref": "#/$defs/wing_config" },
+    { "$ref": "#/$defs/pet_config" },
+    { "$ref": "#/$defs/mount_config" },
+    { "$ref": "#/$defs/vip_config" }
+  ],
+  "$defs": {
+    "base_config": {
+      "type": "object",
+      "required": ["configVersion", "id", "enabled", "effectiveAt", "updatedBy", "comment"],
+      "properties": {
+        "configVersion": { "type": "string", "pattern": "^\\d{4}\\.\\d{2}\\.\\d{2}\\.\\d{3}$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "enabled": { "type": "boolean" },
+        "effectiveAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "comment": { "type": "string", "maxLength": 256 },
+        "rollbackVersion": { "type": "string" }
+      }
+    },
+    "item_stack": {
+      "type": "object",
+      "required": ["itemId", "amount"],
+      "properties": {
+        "itemId": { "type": "string", "minLength": 1 },
+        "amount": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "class_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "classId", "name", "baseAttrs", "growthAttrs", "mainAttr", "skillIds"],
+          "properties": {
+            "table": { "const": "class_config" },
+            "classId": { "type": "string" },
+            "name": { "type": "string" },
+            "baseAttrs": { "$ref": "#/$defs/attrs" },
+            "growthAttrs": { "$ref": "#/$defs/attrs" },
+            "mainAttr": { "enum": ["strength", "intelligence", "agility", "stamina", "spirit", "all"] },
+            "skillIds": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+          }
+        }
+      ]
+    },
+    "attrs": {
+      "type": "object",
+      "properties": {
+        "strength": { "type": "number", "minimum": 0 },
+        "intelligence": { "type": "number", "minimum": 0 },
+        "agility": { "type": "number", "minimum": 0 },
+        "stamina": { "type": "number", "minimum": 0 },
+        "spirit": { "type": "number", "minimum": 0 },
+        "hp": { "type": "number", "minimum": 0 },
+        "qi": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "skill_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "skillId", "classId", "name", "skillType", "effectType", "unlockCondition", "unlockValue", "maxLevel", "baseEffect", "perLevelGrowth", "cooldownSec", "triggerCondition", "descriptionKey"],
+          "properties": {
+            "table": { "const": "skill_config" },
+            "skillId": { "type": "string" },
+            "classId": { "type": "string" },
+            "name": { "type": "string" },
+            "skillType": { "enum": ["basic_trigger", "passive", "active", "dungeon", "ultimate"] },
+            "effectType": { "enum": ["direct_damage", "aoe_clear", "drop_enhance", "survival", "element_control", "growth_passive"] },
+            "unlockCondition": { "enum": ["initial", "level", "rebirth", "quest"] },
+            "unlockValue": { "type": "number", "minimum": 0 },
+            "maxLevel": { "type": "integer", "minimum": 1 },
+            "baseEffect": { "type": "object" },
+            "perLevelGrowth": { "type": "object" },
+            "cooldownSec": { "type": "number", "minimum": 0 },
+            "triggerCondition": { "type": "object" },
+            "descriptionKey": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "rebirth_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "rebirthLevel", "name", "levelRequirement", "equipRequirement", "pillCost", "attrBonus", "comboLimit", "unlockMaps", "successRate", "expMultiplier"],
+          "properties": {
+            "table": { "const": "rebirth_config" },
+            "rebirthLevel": { "type": "integer", "minimum": 1 },
+            "name": { "type": "string" },
+            "levelRequirement": { "type": "integer", "minimum": 1 },
+            "equipRequirement": { "type": "string" },
+            "pillCost": { "type": "integer", "minimum": 0 },
+            "attrBonus": { "type": "number", "minimum": 0 },
+            "comboLimit": { "type": "integer", "minimum": 1 },
+            "unlockMaps": { "type": "array", "items": { "type": "string" } },
+            "successRate": { "type": "number", "minimum": 0, "maximum": 1 },
+            "expMultiplier": { "type": "number", "minimum": 1 }
+          }
+        }
+      ]
+    },
+    "equipment_tier_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "tierId", "levelReq", "baseAtk", "baseDef", "baseHp", "qualityRange", "dropMaps"],
+          "properties": {
+            "table": { "const": "equipment_tier_config" },
+            "tierId": { "type": "string" },
+            "levelReq": { "type": "integer", "minimum": 1, "maximum": 600 },
+            "baseAtk": { "type": "number", "minimum": 0 },
+            "baseDef": { "type": "number", "minimum": 0 },
+            "baseHp": { "type": "number", "minimum": 0 },
+            "qualityRange": {
+              "type": "array",
+              "items": { "enum": ["white", "green", "blue", "purple", "orange", "red"] },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "dropMaps": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+          }
+        }
+      ]
+    },
+    "refine_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "refineLevel", "successRate", "costItems", "costCurrency", "failRule"],
+          "properties": {
+            "table": { "const": "refine_config" },
+            "refineLevel": { "type": "integer", "minimum": 1, "maximum": 15 },
+            "successRate": { "type": "number", "minimum": 0, "maximum": 1 },
+            "costItems": { "type": "array", "items": { "$ref": "#/$defs/item_stack" } },
+            "costCurrency": { "type": "object" },
+            "failRule": { "enum": ["keep", "downgrade", "reset", "break_protected"] },
+            "blessRequired": { "type": "integer", "minimum": 0 }
+          }
+        }
+      ]
+    },
+    "drop_group_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "dropGroupId", "entries"],
+          "properties": {
+            "table": { "const": "drop_group_config" },
+            "dropGroupId": { "type": "string" },
+            "entries": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["itemId", "weight"],
+                "properties": {
+                  "itemId": { "type": "string" },
+                  "weight": { "type": "number", "exclusiveMinimum": 0 },
+                  "minAmount": { "type": "integer", "minimum": 1 },
+                  "maxAmount": { "type": "integer", "minimum": 1 },
+                  "bindRule": { "enum": ["bound", "unbound", "inherit_source"] }
+                },
+                "additionalProperties": false
+              }
+            },
+            "guaranteeRule": { "type": "object" },
+            "broadcastRule": { "type": "object" }
+          }
+        }
+      ]
+    },
+    "forge_stage_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "stageId", "stageNo", "mapId", "monsterGroupId", "dropGroupId", "choicePoolId", "durationSec"],
+          "properties": {
+            "table": { "const": "forge_stage_config" },
+            "stageId": { "type": "string" },
+            "stageNo": { "type": "integer", "minimum": 1 },
+            "mapId": { "type": "string" },
+            "monsterGroupId": { "type": "string" },
+            "bossId": { "type": "string" },
+            "dropGroupId": { "type": "string" },
+            "choicePoolId": { "type": "string" },
+            "durationSec": { "type": "integer", "minimum": 5, "maximum": 300 },
+            "entryCost": { "type": "array", "items": { "$ref": "#/$defs/item_stack" } },
+            "unlockCond": { "type": "object" },
+            "firstClearRewards": { "type": "array", "items": { "$ref": "#/$defs/item_stack" } },
+            "failRule": { "enum": ["keep_bound_materials", "no_reward", "partial_reward"] }
+          }
+        }
+      ]
+    },
+    "forge_choice_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "choiceId", "poolId", "choiceType", "weight", "effect", "textKey"],
+          "properties": {
+            "table": { "const": "forge_choice_config" },
+            "choiceId": { "type": "string" },
+            "poolId": { "type": "string" },
+            "choiceType": { "enum": ["attack", "defense", "drop", "refine", "utility"] },
+            "weight": { "type": "number", "exclusiveMinimum": 0 },
+            "effect": { "type": "object" },
+            "textKey": { "type": "string" },
+            "recommendRule": { "type": "object" },
+            "durationScope": { "enum": ["current_run", "today", "tutorial_only"] }
+          }
+        }
+      ]
+    },
+    "equipment_build_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "buildId", "buildNameKey", "requiredAffixes", "effects", "shareTagKey", "riskControl"],
+          "properties": {
+            "table": { "const": "equipment_build_config" },
+            "buildId": { "type": "string" },
+            "buildType": { "enum": ["crit", "leech", "fire_rain", "counter", "loot", "refine"] },
+            "buildNameKey": { "type": "string" },
+            "requiredAffixes": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "requiredSlots": { "type": "array", "items": { "type": "string" } },
+            "minAffixCount": { "type": "integer", "minimum": 1, "maximum": 8 },
+            "effects": { "type": "object" },
+            "shareTagKey": { "type": "string" },
+            "recommendRule": { "type": "object" },
+            "riskControl": {
+              "type": "object",
+              "properties": {
+                "requireEconomicSimulation": { "type": "boolean" },
+                "maxDropIncrease": { "type": "number", "minimum": 0, "maximum": 1 },
+                "allowUnboundAssetBoost": { "type": "boolean" }
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      ]
+    },
+    "tide_trial_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "trialId", "durationSec", "monsterGroupId", "skillPoolId", "rewardGroupId"],
+          "properties": {
+            "table": { "const": "tide_trial_config" },
+            "trialId": { "type": "string" },
+            "durationSec": { "type": "integer", "minimum": 30, "maximum": 300 },
+            "monsterGroupId": { "type": "string" },
+            "bossId": { "type": "string" },
+            "skillPoolId": { "type": "string" },
+            "rewardGroupId": { "type": "string" },
+            "entryLimit": { "type": "object" },
+            "sweepRule": { "type": "object" },
+            "package": { "enum": ["main", "tide"] }
+          }
+        }
+      ]
+    },
+    "creative_test_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "creativeId", "creativeType", "targetScene", "assetKeys", "metricTargets", "reviewStatus"],
+          "properties": {
+            "table": { "const": "creative_test_config" },
+            "creativeId": { "type": "string" },
+            "creativeType": { "enum": ["forge", "tide", "build", "smith", "alliance"] },
+            "targetScene": { "type": "string" },
+            "assetKeys": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "durationSec": { "type": "integer", "minimum": 5, "maximum": 60 },
+            "metricTargets": {
+              "type": "object",
+              "properties": {
+                "ctr": { "type": "number", "minimum": 0 },
+                "cvr": { "type": "number", "minimum": 0 },
+                "cpi": { "type": "number", "minimum": 0 },
+                "d1Retention": { "type": "number", "minimum": 0, "maximum": 1 }
+              },
+              "additionalProperties": false
+            },
+            "reviewStatus": { "enum": ["draft", "testing", "passed", "failed", "archived"] },
+            "legalCheckRequired": { "type": "boolean" },
+            "notesKey": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "smith_order_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "orderId", "orderType", "quality", "costItems", "rewards", "weight"],
+          "properties": {
+            "table": { "const": "smith_order_config" },
+            "orderId": { "type": "string" },
+            "orderType": { "enum": ["npc", "guild", "urgent"] },
+            "quality": { "enum": ["white", "green", "blue", "purple", "orange"] },
+            "costItems": { "type": "array", "items": { "$ref": "#/$defs/item_stack" }, "minItems": 1 },
+            "rewards": { "type": "array", "items": { "$ref": "#/$defs/item_stack" }, "minItems": 1 },
+            "weight": { "type": "number", "exclusiveMinimum": 0 },
+            "workshopLevelReq": { "type": "integer", "minimum": 1 },
+            "adBoostAllowed": { "type": "boolean" },
+            "riskControl": { "type": "object" }
+          }
+        }
+      ]
+    },
+    "share_template_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "templateId", "shareType", "titleKey", "bodyTemplateKey", "allowedChannels"],
+          "properties": {
+            "table": { "const": "share_template_config" },
+            "templateId": { "type": "string" },
+            "shareType": { "enum": ["equipment", "refine", "boss_first_kill", "weekly_report", "season"] },
+            "titleKey": { "type": "string" },
+            "bodyTemplateKey": { "type": "string" },
+            "imageAssetKey": { "type": "string" },
+            "allowedChannels": { "type": "array", "items": { "enum": ["wechat_session", "wechat_timeline", "in_game_chat", "save_image"] }, "minItems": 1 },
+            "sensitiveCheck": { "type": "boolean" },
+            "maxLength": { "type": "integer", "minimum": 20, "maximum": 500 }
+          }
+        }
+      ]
+    },
+    "shop_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "productId", "price", "currencyType", "items", "payType"],
+          "properties": {
+            "table": { "const": "shop_config" },
+            "productId": { "type": "string" },
+            "price": { "type": "number", "minimum": 0 },
+            "currencyType": { "enum": ["cny", "xianyu", "bound_xianyu", "lingshi", "guild_contribution", "merit"] },
+            "items": { "type": "array", "items": { "$ref": "#/$defs/item_stack" }, "minItems": 1 },
+            "limitRule": { "type": "object" },
+            "triggerCond": { "type": "object" },
+            "payType": { "enum": ["iap", "in_game_currency", "free"] }
+          }
+        }
+      ]
+    },
+    "activity_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "activityId", "type", "textKey", "startAt", "endAt", "serverScope", "entryPriority", "rules", "rewards", "riskControl"],
+          "properties": {
+            "table": { "const": "activity_config" },
+            "activityId": { "type": "string" },
+            "type": { "type": "string" },
+            "textKey": { "type": "string" },
+            "startAt": { "type": "string", "format": "date-time" },
+            "endAt": { "type": "string", "format": "date-time" },
+            "serverScope": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "entryPriority": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "rules": { "type": "object" },
+            "rewards": { "type": "array", "minItems": 1 },
+            "riskControl": {
+              "type": "object",
+              "properties": {
+                "requireEconomicSimulation": { "type": "boolean" },
+                "maxServerOrangeIncrease": { "type": "number", "minimum": 0 },
+                "maxRefineStoneIncrease": { "type": "number", "minimum": 0 }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "text_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "textKey", "locale", "value", "module", "version"],
+          "properties": {
+            "table": { "const": "text_config" },
+            "textKey": { "type": "string" },
+            "locale": { "enum": ["zh-CN", "zh-TW", "en"] },
+            "value": { "type": "string" },
+            "module": { "type": "string" },
+            "version": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "error_code_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "code", "messageKey", "retryable", "httpStatus", "clientAction"],
+          "properties": {
+            "table": { "const": "error_code_config" },
+            "code": { "type": "string", "pattern": "^ERR_[A-Z0-9_]+$" },
+            "messageKey": { "type": "string" },
+            "retryable": { "type": "boolean" },
+            "httpStatus": { "type": "integer", "minimum": 200, "maximum": 599 },
+            "clientAction": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "audio_asset_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "audioKey", "fileName", "durationMs", "format", "package", "source", "licenseStatus"],
+          "properties": {
+            "table": { "const": "audio_asset_config" },
+            "audioKey": { "type": "string" },
+            "fileName": { "type": "string" },
+            "durationMs": { "type": "integer", "minimum": 1 },
+            "format": { "enum": ["mp3", "aac", "wav"] },
+            "package": { "enum": ["main", "audio", "dungeon", "social", "trade", "shop"] },
+            "sizeKb": { "type": "integer", "minimum": 1 },
+            "source": { "enum": ["original", "licensed", "ai_generated"] },
+            "licenseStatus": { "enum": ["pending", "approved", "rejected"] },
+            "replaceable": { "type": "boolean" }
+          }
+        }
+      ]
+    },
+    "equipment_affix_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "affixId", "quality", "statType", "minValue", "maxValue", "weight"],
+          "properties": {
+            "table": { "const": "equipment_affix_config" },
+            "affixId": { "type": "string" },
+            "quality": { "enum": ["white", "green", "blue", "purple", "orange", "red"] },
+            "statType": { "enum": ["strength", "intelligence", "agility", "stamina", "spirit", "hp", "qi", "atk", "def", "critRate", "critDmg", "leech", "fireDmg", "counterRate", "dropRate", "refineRate"] },
+            "minValue": { "type": "number" },
+            "maxValue": { "type": "number" },
+            "weight": { "type": "number", "exclusiveMinimum": 0 },
+            "slotRestriction": { "type": "array", "items": { "type": "string" } },
+            "tierRestriction": { "type": "array", "items": { "type": "string" } },
+            "buildTag": { "type": "string" },
+            "stackable": { "type": "boolean" }
+          }
+        }
+      ]
+    },
+    "append_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "appendLevel", "successRate", "costItems", "failRule", "statRate"],
+          "properties": {
+            "table": { "const": "append_config" },
+            "appendLevel": { "type": "integer", "minimum": 1, "maximum": 20 },
+            "successRate": { "type": "number", "minimum": 0, "maximum": 1 },
+            "costItems": { "type": "array", "items": { "$ref": "#/$defs/item_stack" } },
+            "failRule": { "enum": ["keep", "downgrade", "reset", "break_protected"] },
+            "statRate": { "type": "number", "minimum": 0, "description": "追加属性倍率" },
+            "blessRequired": { "type": "integer", "minimum": 0 }
+          }
+        }
+      ]
+    },
+    "inherit_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "modeId", "allowedRange", "costItems", "sourceRule", "successRate", "bindRule"],
+          "properties": {
+            "table": { "const": "inherit_config" },
+            "modeId": { "type": "string" },
+            "allowedRange": { "type": "object", "properties": { "minTier": { "type": "string" }, "maxTier": { "type": "string" }, "sameSlot": { "type": "boolean" } } },
+            "costItems": { "type": "array", "items": { "$ref": "#/$defs/item_stack" } },
+            "sourceRule": { "enum": ["destroy_source", "keep_source_debuff", "keep_source_intact"] },
+            "successRate": { "type": "number", "minimum": 0, "maximum": 1 },
+            "bindRule": { "enum": ["bound", "inherit_source", "unbound"] }
+          }
+        }
+      ]
+    },
+    "monster_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "monsterId", "mapId", "level"],
+          "properties": {
+            "table": { "const": "monster_config" },
+            "monsterId": { "type": "string" },
+            "monsterType": { "enum": ["normal", "elite", "boss", "world_boss"] },
+            "mapId": { "type": "string" },
+            "level": { "type": "integer", "minimum": 1, "maximum": 600 },
+            "element": { "enum": ["fire", "ice", "thunder", "wind", "dark", "light", "poison", "blood", "none"] },
+            "skills": { "type": "array", "items": { "type": "string" } },
+            "dropGroupId": { "type": "string" },
+            "refreshRule": { "type": "object" },
+            "hp": { "type": "number", "minimum": 1 },
+            "atk": { "type": "number", "minimum": 0 },
+            "def": { "type": "number", "minimum": 0 }
+          }
+        }
+      ]
+    },
+    "dungeon_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "dungeonId"],
+          "properties": {
+            "table": { "const": "dungeon_config" },
+            "dungeonId": { "type": "string" },
+            "dungeonType": { "enum": ["story", "challenge", "element_trial", "boss", "blood_shadow", "demon_abyss", "red_flame", "guild_abyss"] },
+            "levelLayer": { "type": "integer", "minimum": 1 },
+            "entryCost": {},
+            "openTime": { "type": "object" },
+            "rules": { "type": "object" },
+            "rewardGroupId": { "type": "string" },
+            "dailyLimit": { "type": "integer", "minimum": 0 },
+            "sweepUnlockCond": { "type": "object" },
+            "durationSec": { "type": "integer", "minimum": 1 },
+            "vipExtraLimit": { "type": "integer", "minimum": 0 },
+            "freeTokensPerDay": { "type": "integer", "minimum": 0 },
+            "phases": { "type": "array", "items": { "type": "object" } },
+            "gradeRules": { "type": "array", "items": { "type": "object" } },
+            "layerDetails": { "type": "array", "items": { "type": "object" } },
+            "waveIntervalSec": { "type": "integer", "minimum": 1 },
+            "comboBonusThreshold": { "type": "integer", "minimum": 1 },
+            "comboBonusMultiplier": { "type": "number", "minimum": 1 },
+            "strategies": { "type": "array", "items": { "type": "object" } },
+            "openTimeRanges": { "type": "array", "items": { "type": "object" } },
+            "minPlayers": { "type": "integer", "minimum": 1 },
+            "maxPlayers": { "type": "integer", "minimum": 1 },
+            "guardSpawnIntervalSec": { "type": "integer", "minimum": 1 },
+            "guardKillBonusDurationSec": { "type": "integer", "minimum": 1 },
+            "difficulties": { "type": "array", "items": { "type": "object" } },
+            "floors": { "type": "array", "items": { "type": "object" } },
+            "weeklyLimit": { "type": "integer", "minimum": 0 },
+            "guildLevelReq": { "type": "integer", "minimum": 1 },
+            "dailyQiTarget": { "type": "integer", "minimum": 1 },
+            "bossPhases": { "type": "array", "items": { "type": "object" } },
+            "rewardCategories": { "type": "array", "items": { "type": "object" } }
+          }
+        }
+      ]
+    },
+    "season_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "seasonId", "startAt", "endAt", "tasks", "rankRewards", "resetScope"],
+          "properties": {
+            "table": { "const": "season_config" },
+            "seasonId": { "type": "string" },
+            "seasonType": { "enum": ["guild", "battle_pass", "ranking"] },
+            "startAt": { "type": "string", "format": "date-time" },
+            "endAt": { "type": "string", "format": "date-time" },
+            "tasks": { "type": "array", "items": { "type": "object" } },
+            "rankRewards": { "type": "array", "items": { "type": "object" } },
+            "resetScope": { "enum": ["full", "ranking_only", "tasks_only", "none"] }
+          }
+        }
+      ]
+    },
+    "red_dot_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "entryKey", "priority", "conditionKey", "clearRule"],
+          "properties": {
+            "table": { "const": "red_dot_config" },
+            "entryKey": { "type": "string" },
+            "priority": { "enum": ["low", "medium", "high", "urgent"] },
+            "conditionKey": { "type": "string" },
+            "clearRule": { "enum": ["on_view", "on_action", "on_claim", "manual"] },
+            "cooldown": { "type": "integer", "minimum": 0 },
+            "subEntries": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      ]
+    },
+    "map_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "mapId", "name"],
+          "properties": {
+            "table": { "const": "map_config" },
+            "mapId": { "type": "string" },
+            "name": { "type": "string" },
+            "unlockCondition": { "type": "object" },
+            "backgroundColor": { "type": "string" },
+            "description": { "type": "string" },
+            "mainOutput": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      ]
+    },
+    "npc_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "npcId", "name", "mapId"],
+          "properties": {
+            "table": { "const": "npc_config" },
+            "npcId": { "type": "string" },
+            "name": { "type": "string" },
+            "mapId": { "type": "string" },
+            "position": { "type": "object" },
+            "functions": { "type": "array", "items": { "type": "string" } },
+            "dialogues": { "type": "array", "items": { "type": "object" } }
+          }
+        }
+      ]
+    },
+    "elite_monster_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "monsterId", "name", "mapId"],
+          "properties": {
+            "table": { "const": "elite_monster_config" },
+            "monsterId": { "type": "string" },
+            "name": { "type": "string" },
+            "levelRange": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 },
+            "appearanceDesc": { "type": "string" },
+            "statTraits": { "type": "string" },
+            "skillName": { "type": "string" },
+            "skillDesc": { "type": "string" },
+            "respawnMinutes": { "type": "integer", "minimum": 1 },
+            "mapId": { "type": "string" },
+            "keyDrops": { "type": "array", "items": { "type": "string" } },
+            "elementWeakness": { "enum": ["fire", "ice", "thunder", "wind", "dark", "light", "poison", "blood", "none"] },
+            "elementResist": { "enum": ["fire", "ice", "thunder", "wind", "dark", "light", "poison", "blood", "none"] }
+          }
+        }
+      ]
+    },
+    "world_boss_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "bossId", "name", "level", "maxHp"],
+          "properties": {
+            "table": { "const": "world_boss_config" },
+            "bossId": { "type": "string" },
+            "name": { "type": "string" },
+            "level": { "type": "integer", "minimum": 1, "maximum": 600 },
+            "maxHp": { "type": "integer", "minimum": 1 },
+            "appearanceDesc": { "type": "string" },
+            "statTraits": { "type": "string" },
+            "elementWeakness": { "enum": ["fire", "ice", "thunder", "wind", "dark", "light", "poison", "blood", "none"] },
+            "elementResist": { "enum": ["fire", "ice", "thunder", "wind", "dark", "light", "poison", "blood", "none"] },
+            "phases": { "type": "array", "items": { "type": "object" } },
+            "spawnSchedule": { "type": "object" },
+            "surviveMinutes": { "type": "integer", "minimum": 1 },
+            "dropSystem": { "type": "object" }
+          }
+        }
+      ]
+    },
+    "dungeon_layer_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table"],
+          "properties": {
+            "table": { "const": "dungeon_layer_config" },
+            "layers": { "type": "array", "items": { "type": "object" } }
+          }
+        }
+      ]
+    },
+    "dungeon_reward_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table"],
+          "properties": {
+            "table": { "const": "dungeon_reward_config" },
+            "rules": { "type": "array", "items": { "type": "object" } }
+          }
+        }
+      ]
+    },
+    "boss_control_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table"],
+          "properties": {
+            "table": { "const": "boss_control_config" },
+            "rules": { "type": "array", "items": { "type": "object" } }
+          }
+        }
+      ]
+    },
+    "wing_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "wingId", "name", "stage", "quality", "classReq", "damageReduction", "damageBonus", "chopEfficiency", "critRate", "hpBonus"],
+          "properties": {
+            "table": { "const": "wing_config" },
+            "wingId": { "type": "string" },
+            "name": { "type": "string" },
+            "stage": { "type": "integer", "minimum": 1, "maximum": 4 },
+            "quality": { "enum": ["blue", "purple", "orange", "orange_plus"] },
+            "classReq": { "type": "string" },
+            "damageReduction": { "type": "number", "minimum": 0, "maximum": 1 },
+            "damageBonus": { "type": "number", "minimum": 0, "maximum": 1 },
+            "chopEfficiency": { "type": "number", "minimum": 0, "maximum": 1 },
+            "critRate": { "type": "number", "minimum": 0, "maximum": 1 },
+            "hpBonus": { "type": "number", "minimum": 0 },
+            "upgradeRule": {
+              "type": "object",
+              "properties": {
+                "fromStage": { "type": "integer", "minimum": 1, "maximum": 3 },
+                "toStage": { "type": "integer", "minimum": 2, "maximum": 4 },
+                "featherCost": { "type": "integer", "minimum": 0 },
+                "goldCost": { "type": "integer", "minimum": 0 },
+                "successRate": { "type": "number", "minimum": 0, "maximum": 1 },
+                "blessPerFail": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "pet_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "petId", "name", "quality", "stage", "classReq", "atkBonus", "defBonus", "hpBonus", "critRateBonus", "leechBonus"],
+          "properties": {
+            "table": { "const": "pet_config" },
+            "petId": { "type": "string" },
+            "name": { "type": "string" },
+            "quality": { "enum": ["blue", "purple", "orange", "orange_plus"] },
+            "stage": { "type": "integer", "minimum": 1, "maximum": 4 },
+            "classReq": { "type": "string" },
+            "atkBonus": { "type": "number", "minimum": 0 },
+            "defBonus": { "type": "number", "minimum": 0 },
+            "hpBonus": { "type": "number", "minimum": 0 },
+            "critRateBonus": { "type": "number", "minimum": 0, "maximum": 1 },
+            "leechBonus": { "type": "number", "minimum": 0, "maximum": 1 },
+            "upgradeRule": {
+              "type": "object",
+              "properties": {
+                "fromStage": { "type": "integer", "minimum": 1, "maximum": 3 },
+                "toStage": { "type": "integer", "minimum": 2, "maximum": 4 },
+                "petFoodCost": { "type": "integer", "minimum": 0 },
+                "goldCost": { "type": "integer", "minimum": 0 },
+                "successRate": { "type": "number", "minimum": 0, "maximum": 1 }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "mount_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "mountId", "name", "quality", "stage", "classReq", "speedBonus", "atkBonus", "defBonus", "hpBonus", "dodgeBonus"],
+          "properties": {
+            "table": { "const": "mount_config" },
+            "mountId": { "type": "string" },
+            "name": { "type": "string" },
+            "quality": { "enum": ["blue", "purple", "orange", "orange_plus"] },
+            "stage": { "type": "integer", "minimum": 1, "maximum": 4 },
+            "classReq": { "type": "string" },
+            "speedBonus": { "type": "number", "minimum": 0, "maximum": 1 },
+            "atkBonus": { "type": "number", "minimum": 0 },
+            "defBonus": { "type": "number", "minimum": 0 },
+            "hpBonus": { "type": "number", "minimum": 0 },
+            "dodgeBonus": { "type": "number", "minimum": 0, "maximum": 1 },
+            "upgradeRule": {
+              "type": "object",
+              "properties": {
+                "fromStage": { "type": "integer", "minimum": 1, "maximum": 3 },
+                "toStage": { "type": "integer", "minimum": 2, "maximum": 4 },
+                "mountFoodCost": { "type": "integer", "minimum": 0 },
+                "goldCost": { "type": "integer", "minimum": 0 },
+                "successRate": { "type": "number", "minimum": 0, "maximum": 1 }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "vip_config": {
+      "allOf": [
+        { "$ref": "#/$defs/base_config" },
+        {
+          "type": "object",
+          "required": ["table", "vipLevel", "name", "rechargeRequired", "comboLimit", "dailyDungeonExtra", "dailyBossExtra", "expBonus", "dropBonus", "privileges"],
+          "properties": {
+            "table": { "const": "vip_config" },
+            "vipLevel": { "type": "integer", "minimum": 0, "maximum": 15 },
+            "name": { "type": "string" },
+            "rechargeRequired": { "type": "integer", "minimum": 0 },
+            "comboLimit": { "type": "integer", "minimum": 1 },
+            "dailyDungeonExtra": { "type": "integer", "minimum": 0 },
+            "dailyBossExtra": { "type": "integer", "minimum": 0 },
+            "expBonus": { "type": "number", "minimum": 0, "maximum": 1 },
+            "dropBonus": { "type": "number", "minimum": 0, "maximum": 1 },
+            "privileges": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+          }
+        }
+      ]
+    }
+  }
+}

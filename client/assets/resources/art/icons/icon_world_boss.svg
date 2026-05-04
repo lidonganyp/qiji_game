@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="world boss icon">
+  <rect width="256" height="256" rx="36" fill="#120f13"/>
+  <circle cx="128" cy="128" r="92" fill="#20151c" stroke="#8b3340" stroke-width="7"/>
+  <path d="M65 91l31-37 17 31h30l17-31 31 37-24 23 12 70-51 28-51-28 12-70z" fill="#4a1f27" stroke="#f07866" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M101 124l22 11-24 13M155 124l-22 11 24 13" fill="none" stroke="#ffd0b9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M113 173h30" stroke="#ff8b5c" stroke-width="7" stroke-linecap="round"/>
+</svg>

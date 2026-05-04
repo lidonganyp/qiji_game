@@ -1,0 +1,186 @@
+{
+  "configVersion": "2026.05.03.001",
+  "generatedBy": "m0-world-dungeon-social",
+  "comment": "NPC配置数据",
+  "records": [
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "npc_N001",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "铁匠·老陈",
+      "table": "npc_config",
+      "npcId": "N001",
+      "name": "铁匠·老陈",
+      "mapId": "M01",
+      "position": { "x": 120, "y": 80 },
+      "functions": ["equipment_forge", "equipment_refine", "equipment_dismantle"],
+      "dialogues": [
+        { "trigger": "first_meet", "text": "年轻人，想打造一把趁手的兵器吗？" },
+        { "trigger": "refine_success", "text": "好！这把武器淬炼得不错！" },
+        { "trigger": "refine_fail", "text": "淬炼失败乃常事，再接再厉。" }
+      ]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "npc_N002",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "药师·青莲",
+      "table": "npc_config",
+      "npcId": "N002",
+      "name": "药师·青莲",
+      "mapId": "M01",
+      "position": { "x": 200, "y": 150 },
+      "functions": ["potion_shop", "potion_craft"],
+      "dialogues": [
+        { "trigger": "first_meet", "text": "冒险路上，丹药必不可少。" },
+        { "trigger": "low_hp", "text": "你的伤势不轻，来瓶回血丹吧。" }
+      ]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "npc_N003",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "传送师·灵风",
+      "table": "npc_config",
+      "npcId": "N003",
+      "name": "传送师·灵风",
+      "mapId": "M01",
+      "position": { "x": 300, "y": 100 },
+      "functions": ["map_teleport", "dungeon_entry"],
+      "dialogues": [
+        { "trigger": "first_meet", "text": "想去哪里？我送你一程。" },
+        { "trigger": "new_map_unlock", "text": "新的传送点已经开启，要试试吗？" }
+      ]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "npc_N004",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "行会管理员·铁心",
+      "table": "npc_config",
+      "npcId": "N004",
+      "name": "行会管理员·铁心",
+      "mapId": "M01",
+      "position": { "x": 400, "y": 200 },
+      "functions": ["guild_create", "guild_join", "guild_manage"],
+      "dialogues": [
+        { "trigger": "first_meet", "text": "独行侠走不远，加入行会吧！" },
+        { "trigger": "guild_created", "text": "恭喜！你的行会正式成立了！" }
+      ]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "npc_N005",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "任务使者·云游",
+      "table": "npc_config",
+      "npcId": "N005",
+      "name": "任务使者·云游",
+      "mapId": "M01",
+      "position": { "x": 250, "y": 250 },
+      "functions": ["daily_task", "achievement_claim", "quest_board"],
+      "dialogues": [
+        { "trigger": "first_meet", "text": "完成每日任务，奖励丰厚哦！" },
+        { "trigger": "all_daily_done", "text": "今天的任务都完成了，明天再来吧。" }
+      ]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "npc_N006",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "商人·金满堂",
+      "table": "npc_config",
+      "npcId": "N006",
+      "name": "商人·金满堂",
+      "mapId": "M01",
+      "position": { "x": 350, "y": 300 },
+      "functions": ["shop", "trade_market", "auction"],
+      "dialogues": [
+        { "trigger": "first_meet", "text": "好东西不等人，快来看看！" },
+        { "trigger": "big_purchase", "text": "大客户！下次给你打折！" }
+      ]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "npc_N007",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "排行榜使·天机",
+      "table": "npc_config",
+      "npcId": "N007",
+      "name": "排行榜使·天机",
+      "mapId": "M01",
+      "position": { "x": 450, "y": 150 },
+      "functions": ["leaderboard_view", "rank_reward_claim"],
+      "dialogues": [
+        { "trigger": "first_meet", "text": "想知道谁是最强者吗？" },
+        { "trigger": "rank_up", "text": "你的排名上升了，继续保持！" }
+      ]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "npc_N008",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "宠物商人·灵兽",
+      "table": "npc_config",
+      "npcId": "N008",
+      "name": "宠物商人·灵兽",
+      "mapId": "M03",
+      "position": { "x": 180, "y": 220 },
+      "functions": ["pet_shop", "pet_evolve", "pet_feed"],
+      "dialogues": [
+        { "trigger": "first_meet", "text": "这些小家伙们需要一个好主人。" }
+      ]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "npc_N009",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "宝石工匠·晶灵",
+      "table": "npc_config",
+      "npcId": "N009",
+      "name": "宝石工匠·晶灵",
+      "mapId": "M02",
+      "position": { "x": 220, "y": 180 },
+      "functions": ["gem_embed", "gem_remove", "gem_combine"],
+      "dialogues": [
+        { "trigger": "first_meet", "text": "宝石的力量，超乎你的想象。" }
+      ]
+    },
+    {
+      "configVersion": "2026.05.03.001",
+      "id": "npc_N010",
+      "enabled": true,
+      "effectiveAt": "2026-05-03T00:00:00.000Z",
+      "updatedBy": "m0-baseline",
+      "comment": "转生使者·轮回",
+      "table": "npc_config",
+      "npcId": "N010",
+      "name": "转生使者·轮回",
+      "mapId": "M07",
+      "position": { "x": 300, "y": 300 },
+      "functions": ["rebirth", "rebirth_preview"],
+      "dialogues": [
+        { "trigger": "first_meet", "text": "转生是新的开始，你准备好了吗？" },
+        { "trigger": "rebirth_ready", "text": "你的修为已足够，是否进行转生？" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="smith order icon">
+  <rect width="256" height="256" rx="36" fill="#121313"/>
+  <circle cx="128" cy="128" r="92" fill="#1b1c1b" stroke="#80613a" stroke-width="7"/>
+  <path d="M65 162h126l-20 38H85z" fill="#2c3336" stroke="#c28a43" stroke-width="6"/>
+  <path d="M84 88h67l21 25-52 52-56-56z" fill="#55616a" stroke="#d5a15a" stroke-width="6"/>
+  <path d="M151 56l49 49-19 19-49-49z" fill="#8b5a32" stroke="#e1b36d" stroke-width="5"/>
+  <path d="M72 57h52v28H72z" fill="#d6c49b" stroke="#8b6a3b" stroke-width="5"/>
+</svg>

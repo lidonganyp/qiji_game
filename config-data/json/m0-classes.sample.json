@@ -1,0 +1,62 @@
+[
+  {
+    "configVersion": "2026.05.03.001",
+    "id": "class_sword_001",
+    "enabled": true,
+    "effectiveAt": "2026-05-03T00:00:00.000Z",
+    "updatedBy": "m0-baseline",
+    "comment": "剑修",
+    "table": "class_config",
+    "classId": "class_sword_001",
+    "name": "剑修",
+    "baseAttrs": { "strength": 25, "intelligence": 8, "agility": 10, "stamina": 18, "spirit": 12, "hp": 360, "qi": 120 },
+    "growthAttrs": { "strength": 2.0, "intelligence": 0.3, "agility": 0.5, "stamina": 1.8, "spirit": 1.0, "hp": 36, "qi": 10 },
+    "mainAttr": "strength",
+    "skillIds": ["sword_duanyue", "sword_battlecry", "sword_soulpierce", "sword_bloodseal", "sword_thunder", "sword_dragonscale", "sword_wargod"]
+  },
+  {
+    "configVersion": "2026.05.03.001",
+    "id": "class_mage_001",
+    "enabled": true,
+    "effectiveAt": "2026-05-03T00:00:00.000Z",
+    "updatedBy": "m0-baseline",
+    "comment": "魔修",
+    "table": "class_config",
+    "classId": "class_mage_001",
+    "name": "魔修",
+    "baseAttrs": { "strength": 10, "intelligence": 26, "agility": 12, "stamina": 12, "spirit": 15, "hp": 240, "qi": 150 },
+    "growthAttrs": { "strength": 0.5, "intelligence": 2.2, "agility": 0.8, "stamina": 1.2, "spirit": 1.5, "hp": 24, "qi": 15 },
+    "mainAttr": "intelligence",
+    "skillIds": ["mage_fireball", "mage_darkwave", "mage_iceshield", "mage_focus", "mage_meteor", "mage_elementtide", "mage_doomstar"]
+  },
+  {
+    "configVersion": "2026.05.03.001",
+    "id": "class_archer_001",
+    "enabled": true,
+    "effectiveAt": "2026-05-03T00:00:00.000Z",
+    "updatedBy": "m0-baseline",
+    "comment": "弓修",
+    "table": "class_config",
+    "classId": "class_archer_001",
+    "name": "弓修",
+    "baseAttrs": { "strength": 12, "intelligence": 10, "agility": 25, "stamina": 15, "spirit": 14, "hp": 300, "qi": 140 },
+    "growthAttrs": { "strength": 0.8, "intelligence": 0.5, "agility": 2.0, "stamina": 1.5, "spirit": 1.2, "hp": 30, "qi": 12 },
+    "mainAttr": "agility",
+    "skillIds": ["archer_multishot", "archer_eagleeye", "archer_icearrow", "archer_windbless", "archer_starshot", "archer_spirit", "archer_featherstorm"]
+  },
+  {
+    "configVersion": "2026.05.03.001",
+    "id": "class_hybrid_001",
+    "enabled": true,
+    "effectiveAt": "2026-05-03T00:00:00.000Z",
+    "updatedBy": "m0-baseline",
+    "comment": "魔剑仙",
+    "table": "class_config",
+    "classId": "class_hybrid_001",
+    "name": "魔剑仙",
+    "baseAttrs": { "strength": 20, "intelligence": 20, "agility": 20, "stamina": 20, "spirit": 20, "hp": 300, "qi": 150 },
+    "growthAttrs": { "strength": 1.5, "intelligence": 1.5, "agility": 1.5, "stamina": 1.5, "spirit": 1.5, "hp": 30, "qi": 15 },
+    "mainAttr": "all",
+    "skillIds": ["hybrid_dualform", "hybrid_chaosmeridian", "hybrid_flameblade", "hybrid_thunderfield", "hybrid_unity"]
+  }
+]
