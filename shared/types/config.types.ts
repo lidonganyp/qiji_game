@@ -129,3 +129,47 @@ export interface RebirthConfig extends ConfigRecord {
   successRate: number;
   expMultiplier: number;
 }
+
+export interface EquipmentAffixConfig extends ConfigRecord {
+  table: "equipment_affix_config";
+  affixId: string;
+  quality: "white" | "green" | "blue" | "purple" | "orange" | "red";
+  statType: string;
+  minValue: number;
+  maxValue: number;
+  weight: number;
+  buildTag: string;
+  stackable: boolean;
+}
+
+export interface EquipmentBuildConfig extends ConfigRecord {
+  table: "equipment_build_config";
+  buildId: string;
+  buildType?: "crit" | "leech" | "fire_rain" | "counter" | "loot" | "refine";
+  buildNameKey: string;
+  requiredAffixes: string[];
+  requiredSlots?: string[];
+  minAffixCount?: number;
+  effects: Record<string, number>;
+  shareTagKey: string;
+  recommendRule?: Record<string, unknown>;
+  riskControl: {
+    requireEconomicSimulation: boolean;
+    maxDropIncrease: number;
+    allowUnboundAssetBoost: boolean;
+  };
+}
+
+export interface MonsterConfig extends ConfigRecord {
+  table: "monster_config";
+  monsterId: string;
+  monsterType: "normal" | "elite" | "boss";
+  mapId: string;
+  level: number;
+  element: string;
+  skills: string[];
+  dropGroupId: string;
+  hp: number;
+  atk: number;
+  def: number;
+}
