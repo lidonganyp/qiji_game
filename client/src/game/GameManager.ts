@@ -13,7 +13,7 @@ import type { WingState } from "../../../shared/types/wing.types.js";
 import type { PetState } from "../../../shared/types/pet.types.js";
 import type { MountState } from "../../../shared/types/mount.types.js";
 import type { VipState } from "../../../shared/types/vip.types.js";
-import type { MailState } from "../../../shared/types/mail.types.js";
+import type { MailState, MailType } from "../../../shared/types/mail.types.js";
 import type { TradeListing } from "../../../shared/types/trade.types.js";
 import type { LeaderboardState, LeaderboardType } from "../../../shared/types/leaderboard.types.js";
 
@@ -550,7 +550,7 @@ export class GameManager {
   }
 
   sendPlayerMail(
-    mailType: import("../../../shared/types/mail.types.js").MailType,
+    mailType: MailType,
     senderName: string,
     subject: string,
     body: string,

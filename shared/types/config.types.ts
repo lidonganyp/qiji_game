@@ -7,9 +7,16 @@ export interface ForgeStageConfig extends ConfigRecord {
   table: "forge_stage_config";
   stageId: string;
   stageNo: number;
+  mapId: string;
+  monsterGroupId: string;
+  bossId?: string;
   dropGroupId: string;
   choicePoolId: string;
   durationSec: number;
+  entryCost?: Array<{ itemId: string; amount: number }>;
+  unlockCond?: Record<string, unknown>;
+  firstClearRewards?: Array<{ itemId: string; amount: number }>;
+  failRule?: "keep_bound_materials" | "no_reward" | "partial_reward";
 }
 
 export interface ForgeChoiceConfig extends ConfigRecord {
@@ -18,7 +25,10 @@ export interface ForgeChoiceConfig extends ConfigRecord {
   poolId: string;
   choiceType: "attack" | "defense" | "drop" | "refine" | "utility";
   weight: number;
+  effect: Record<string, unknown>;
   textKey: string;
+  recommendRule?: Record<string, unknown>;
+  durationScope?: "current_run" | "today" | "tutorial_only";
 }
 
 export interface DropGroupConfig extends ConfigRecord {
