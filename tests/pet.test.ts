@@ -10,6 +10,7 @@ import {
   getActivePetBonuses,
   PET_DEFINITIONS
 } from "../shared/domain/pet.js";
+import { FakePetCloudFunction } from "../server/cloudfunctions/pet/index.js";
 
 describe("Pet Domain", () => {
   describe("createPetState", () => {
@@ -110,6 +111,40 @@ describe("Pet Domain", () => {
       state = activatePet(state, "pet_black_crystal");
       const bonuses = getActivePetBonuses(state);
       expect(bonuses.chopAtkBonus).toBe(0.05);
+    });
+  });
+
+  describe("FakePetCloudFunction", () => {
+    const meta = {
+      requestId: "pet-upgrade-001",
+      roleId: "role_pet_cloud_001",
+      configVersion: "2026.05.03.001",
+      timestamp: 1777800000000,
+      nonce: "pet"
+    };
+
+    it("keeps repeated upgrade requests idempotent", () => {
+      const pet = new FakePetCloudFunction();
+      pet.grantPet(meta.roleId, "pet_black_crystal");
+
+      const first = pet.upgrade({ meta, petId: "pet_black_crystal" });
+      const second = pet.upgrade({ meta, petId: "pet_black_crystal" });
+      const listed = pet.list({ meta: { ...meta, requestId: "pet-list-after-upgrade" } });
+
+      expect(first).toEqual(second);
+      expect(listed.data?.state.pets.find((item) => item.petId === "pet_black_crystal")?.level).toBe(2);
+    });
+
+    it("rejects conflicting pet upgrade idempotency keys", () => {
+      const pet = new FakePetCloudFunction();
+      pet.grantPet(meta.roleId, "pet_black_crystal");
+      pet.grantPet(meta.roleId, "pet_holy_wing");
+
+      expect(pet.upgrade({ meta, petId: "pet_black_crystal" }).ok).toBe(true);
+      expect(pet.upgrade({ meta, petId: "pet_holy_wing" })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_PET_IDEMPOTENCY_CONFLICT"
+      });
     });
   });
 });

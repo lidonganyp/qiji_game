@@ -25,13 +25,22 @@ export class FakeLeaderboardCloudFunction {
 
   query(request: LeaderboardQueryRequest): ApiResult<LeaderboardQueryResponse> {
     const state = this.getState(request.type);
-    const page = request.page ?? 1;
-    const pageSize = request.pageSize ?? 20;
+    const page = Number.isInteger(request.page) && request.page && request.page > 0 ? request.page : 1;
+    const pageSize = Number.isInteger(request.pageSize) && request.pageSize && request.pageSize > 0
+      ? Math.min(request.pageSize, 100)
+      : 20;
     const result = queryLeaderboard(state, request.meta.roleId, page, pageSize);
     return { ok: true, data: { ...result, type: request.type } };
   }
 
   update(request: LeaderboardUpdateRequest): ApiResult<LeaderboardUpdateResponse> {
+    if (request.roleId !== request.meta.roleId) {
+      return { ok: false, errorCode: "ERR_ROLE_MISMATCH", messageKey: "error.role_mismatch" };
+    }
+    if (!Number.isFinite(request.value) || !Number.isInteger(request.value) || request.value < 0) {
+      return { ok: false, errorCode: "ERR_INVALID_LEADERBOARD_VALUE", messageKey: "error.invalid_leaderboard_value" };
+    }
+
     const state = this.getState(request.type);
     const result = updateLeaderboard(state, request.roleId, request.roleName, request.value, request.guildName);
     this.leaderboards.set(request.type, result.state);

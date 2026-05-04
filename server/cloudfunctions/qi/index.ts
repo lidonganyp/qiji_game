@@ -19,6 +19,7 @@ import {
 
 export class FakeQiCloudFunction {
   private qiStates: Map<string, QiState> = new Map();
+  private consumeRequests = new Map<string, { skillId: string; skillLevel: number; response: QiConsumeResponse }>();
 
   info(request: QiInfoRequest): ApiResult<QiInfoResponse> {
     const roleId = request.meta.roleId;
@@ -35,8 +36,25 @@ export class FakeQiCloudFunction {
 
   consume(request: QiConsumeRequest): ApiResult<QiConsumeResponse> {
     const roleId = request.meta.roleId;
+    const requestKey = `${roleId}:${request.meta.requestId}:qi-consume`;
+    const existing = this.consumeRequests.get(requestKey);
+    if (existing) {
+      if (existing.skillId !== request.skillId || existing.skillLevel !== request.skillLevel) {
+        return { ok: false, errorCode: "ERR_QI_IDEMPOTENCY_CONFLICT", messageKey: "error.qi_idempotency_conflict" };
+      }
+
+      return { ok: true, data: { ...existing.response } };
+    }
+
+    if (!Number.isInteger(request.skillLevel) || request.skillLevel <= 0) {
+      return { ok: false, errorCode: "ERR_INVALID_SKILL_LEVEL", messageKey: "error.invalid_skill_level" };
+    }
+
     const state = this.ensureState(roleId);
     const cost = getSkillQiCost(request.skillId, request.skillLevel);
+    if (cost <= 0) {
+      return { ok: false, errorCode: "ERR_SKILL_NOT_FOUND", messageKey: "error.skill_not_found" };
+    }
 
     if (!canAffordQi(state, cost)) {
       return { ok: false, errorCode: "ERR_INSUFFICIENT_QI", messageKey: "error.insufficient_qi" };
@@ -45,15 +63,17 @@ export class FakeQiCloudFunction {
     const qiBefore = state.currentQi;
     const newState = consumeQi(state, cost);
     this.qiStates.set(roleId, newState);
+    const response = {
+      success: true,
+      qiBefore,
+      qiAfter: newState.currentQi,
+      actualCost: qiBefore - newState.currentQi
+    };
+    this.consumeRequests.set(requestKey, { skillId: request.skillId, skillLevel: request.skillLevel, response });
 
     return {
       ok: true,
-      data: {
-        success: true,
-        qiBefore,
-        qiAfter: newState.currentQi,
-        actualCost: qiBefore - newState.currentQi
-      }
+      data: { ...response }
     };
   }
 

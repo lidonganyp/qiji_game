@@ -59,11 +59,12 @@ export function findEquippedInSlot(equipment: EquipmentInstance[], slot: string)
   return equipment.find((e) => e.equipped && e.slot === slot);
 }
 
-export function equipItem(
+export function equipItemToSlot(
   state: PlayerAssetState,
   equipId: string,
   targetSlot: string,
-  operationId: string
+  operationId: string,
+  createdAt: number = 0
 ): { state: PlayerAssetState; ledgerEntry: AssetLedgerEntry; battleScoreDelta: number } | null {
   if (state.appliedOperations.includes(operationId)) {
     return null;
@@ -80,7 +81,7 @@ export function equipItem(
 
   if (existingEquipped) {
     const existingIndex = newEquipment.findIndex((e) => e.equipId === existingEquipped.equipId);
-    newEquipment[existingIndex] = { ...existingEquipped, equipped: false, slot: "main_weapon" as EquipmentInstance["slot"] };
+    newEquipment[existingIndex] = { ...existingEquipped, equipped: false };
   }
 
   newEquipment[equipIndex] = { ...equip, equipped: true, slot: targetSlot as EquipmentInstance["slot"] };
@@ -99,7 +100,7 @@ export function equipItem(
     itemId: equipId,
     amount: 1,
     bindRule: equip.bindRule,
-    createdAt: Date.now()
+    createdAt
   };
 
   return {
@@ -109,10 +110,11 @@ export function equipItem(
   };
 }
 
-export function unequipItem(
+export function unequipItemFromSlot(
   state: PlayerAssetState,
   equipId: string,
-  operationId: string
+  operationId: string,
+  createdAt: number = 0
 ): { state: PlayerAssetState; ledgerEntry: AssetLedgerEntry } | null {
   if (state.appliedOperations.includes(operationId)) {
     return null;
@@ -125,7 +127,7 @@ export function unequipItem(
   if (!equip.equipped) return null;
 
   const newEquipment = [...state.equipment];
-  newEquipment[equipIndex] = { ...equip, equipped: false, slot: "main_weapon" as EquipmentInstance["slot"] };
+  newEquipment[equipIndex] = { ...equip, equipped: false };
 
   const newState: PlayerAssetState = {
     ...state,
@@ -141,16 +143,17 @@ export function unequipItem(
     itemId: equipId,
     amount: 1,
     bindRule: equip.bindRule,
-    createdAt: Date.now()
+    createdAt
   };
 
   return { state: newState, ledgerEntry };
 }
 
-export function decomposeItems(
+export function decomposeEquipmentItems(
   state: PlayerAssetState,
   equipIds: string[],
-  operationId: string
+  operationId: string,
+  createdAt: number = 0
 ): { state: PlayerAssetState; ledgerEntries: AssetLedgerEntry[]; rewards: ForgeReward[]; removedEquipIds: string[] } | null {
   if (state.appliedOperations.includes(operationId)) {
     return null;
@@ -195,7 +198,7 @@ export function decomposeItems(
     itemId: equipId,
     amount: 1,
     bindRule: "bound" as const,
-    createdAt: Date.now()
+    createdAt
   }));
 
   return { state: newState, ledgerEntries, rewards, removedEquipIds };

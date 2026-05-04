@@ -10,6 +10,7 @@ import {
   getActiveWingBonuses,
   WING_DEFINITIONS
 } from "../shared/domain/wing.js";
+import { FakeWingCloudFunction } from "../server/cloudfunctions/wing/index.js";
 
 describe("Wing Domain", () => {
   describe("createWingState", () => {
@@ -150,6 +151,66 @@ describe("Wing Domain", () => {
       expect(bonuses.damageReduction).toBe(0.22);
       expect(bonuses.damageBonus).toBe(0.15);
       expect(bonuses.hpBonus).toBe(5000);
+    });
+  });
+
+  describe("FakeWingCloudFunction", () => {
+    it("uses a deterministic server seed for upgrades", () => {
+      const first = new FakeWingCloudFunction();
+      const second = new FakeWingCloudFunction();
+      const meta = {
+        requestId: "wing-upgrade-deterministic",
+        roleId: "role_wing_deterministic",
+        configVersion: "2026.05.03.001",
+        timestamp: 1777800000000,
+        nonce: "wing"
+      };
+
+      first.equip({ meta, wingId: "wing_sword_3" });
+      second.equip({ meta, wingId: "wing_sword_3" });
+
+      const firstUpgrade = first.upgrade({ meta, targetWingId: "wing_sword_3" });
+      const secondUpgrade = second.upgrade({ meta, targetWingId: "wing_sword_3" });
+
+      expect(firstUpgrade).toEqual(secondUpgrade);
+    });
+
+    it("keeps repeated upgrade requests idempotent", () => {
+      const wing = new FakeWingCloudFunction();
+      const meta = {
+        requestId: "wing-upgrade-repeat",
+        roleId: "role_wing_idem",
+        configVersion: "2026.05.03.001",
+        timestamp: 1777800000000,
+        nonce: "wing"
+      };
+
+      wing.equip({ meta, wingId: "wing_sword_3" });
+
+      const first = wing.upgrade({ meta, targetWingId: "wing_sword_3" });
+      const second = wing.upgrade({ meta, targetWingId: "wing_sword_3" });
+
+      expect(first).toEqual(second);
+      expect(first.data?.state.blessValue).toBe(20);
+      expect(second.data?.state.blessValue).toBe(20);
+    });
+
+    it("rejects conflicting wing upgrade idempotency keys", () => {
+      const wing = new FakeWingCloudFunction();
+      const meta = {
+        requestId: "wing-upgrade-conflict",
+        roleId: "role_wing_conflict",
+        configVersion: "2026.05.03.001",
+        timestamp: 1777800000000,
+        nonce: "wing"
+      };
+
+      wing.equip({ meta, wingId: "wing_sword_3" });
+      expect(wing.upgrade({ meta, targetWingId: "wing_sword_3" }).ok).toBe(true);
+
+      const conflict = wing.upgrade({ meta, targetWingId: "wing_sword_2" });
+
+      expect(conflict).toMatchObject({ ok: false, errorCode: "ERR_WING_IDEMPOTENCY_CONFLICT" });
     });
   });
 });

@@ -15,6 +15,7 @@ import {
 
 export class FakeMountCloudFunction {
   private mountStates = new Map<string, MountState>();
+  private upgradeRequests = new Map<string, { mountId: string; response: MountUpgradeResponse }>();
 
   private getState(roleId: string): MountState {
     let state = this.mountStates.get(roleId);
@@ -43,12 +44,35 @@ export class FakeMountCloudFunction {
   }
 
   upgrade(request: MountUpgradeRequest): ApiResult<MountUpgradeResponse> {
+    const requestKey = `${request.meta.roleId}:${request.meta.requestId}:mount-upgrade`;
+    const existing = this.upgradeRequests.get(requestKey);
+    if (existing) {
+      if (existing.mountId !== request.mountId) {
+        return { ok: false, errorCode: "ERR_MOUNT_IDEMPOTENCY_CONFLICT", messageKey: "error.mount_idempotency_conflict" };
+      }
+
+      return { ok: true, data: cloneMountUpgradeResponse(existing.response) };
+    }
+
     const state = this.getState(request.meta.roleId);
     const result = upgradeMount(state, request.mountId);
     if (!result) {
       return { ok: false, errorCode: "mount_upgrade_failed" };
     }
     this.mountStates.set(request.meta.roleId, result.state);
-    return { ok: true, data: { state: result.state, newLevel: result.newLevel, cost: result.cost } };
+    const response = { state: result.state, newLevel: result.newLevel, cost: result.cost };
+    this.upgradeRequests.set(requestKey, { mountId: request.mountId, response });
+    return { ok: true, data: cloneMountUpgradeResponse(response) };
   }
+}
+
+function cloneMountUpgradeResponse(response: MountUpgradeResponse): MountUpgradeResponse {
+  return {
+    state: {
+      activeMountId: response.state.activeMountId,
+      mounts: response.state.mounts.map((mount) => ({ ...mount }))
+    },
+    newLevel: response.newLevel,
+    cost: { ...response.cost }
+  };
 }

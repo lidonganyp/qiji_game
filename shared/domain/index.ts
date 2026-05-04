@@ -17,9 +17,9 @@ export * from "./achieve.js";
 export * from "./refine.js";
 
 export {
-  equipItem,
-  unequipItem,
-  decomposeItems,
+  equipItemToSlot,
+  unequipItemFromSlot,
+  decomposeEquipmentItems,
   buildEquipmentListResponse,
   canEquipToSlot,
   findEquippedInSlot,
@@ -113,3 +113,11 @@ export {
 } from "./snapshot.js";
 
 export * from "./economy.js";
+
+export {
+  CROSS_SERVER_CONFIG,
+  getCrossServerScope,
+  shouldEnableCrossServerFeature,
+  generateCrossServerPlayerRef,
+  validateCrossServerTrade
+} from "./cross-server.js";

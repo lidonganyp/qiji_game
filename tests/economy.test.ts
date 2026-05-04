@@ -9,7 +9,7 @@ import { claimDailyRefineStones, createVipState } from "../shared/domain/vip.js"
 import { ACHIEVEMENT_DEFINITIONS, BATTLE_PASS_LEVELS, CHECK_IN_REWARDS } from "../shared/domain/achieve.js";
 import { ACTIVITY_REWARDS, DAILY_TASK_DEFINITIONS } from "../shared/domain/daily.js";
 import { createEquipmentInstance, createPlayerAssetState } from "../shared/domain/assets.js";
-import { decomposeItems } from "../shared/domain/equipment.js";
+import { decomposeEquipmentItems } from "../shared/domain/equipment.js";
 import { loadConfigRecords } from "../tools/config-pub/load-records.js";
 
 const records = loadConfigRecords("config-data/json");
@@ -96,6 +96,6 @@ function decomposeOrangeEquipmentRewards() {
     })
   ];
 
-  const result = decomposeItems(state, ["equip_economy_orange"], "economy:decompose");
+  const result = decomposeEquipmentItems(state, ["equip_economy_orange"], "economy:decompose", 1777800000000);
   return result?.rewards ?? [];
 }

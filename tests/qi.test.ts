@@ -7,6 +7,7 @@ import {
   regenQi,
   getQiPercentage
 } from "../shared/domain/qi.js";
+import { FakeQiCloudFunction } from "../server/cloudfunctions/qi/index.js";
 
 describe("shared/domain qi", () => {
   describe("createQiState", () => {
@@ -104,6 +105,14 @@ describe("shared/domain qi", () => {
       const next = regenQi(state, 10);
       expect(next.currentQi).toBe(100);
     });
+
+    it("ignores non-positive elapsed seconds", () => {
+      const state = createQiState(150, 2);
+      state.currentQi = 50;
+
+      expect(regenQi(state, -10).currentQi).toBe(50);
+      expect(regenQi(state, 0).currentQi).toBe(50);
+    });
   });
 
   describe("getQiPercentage", () => {
@@ -121,6 +130,60 @@ describe("shared/domain qi", () => {
     it("returns 0 when max qi is 0", () => {
       const state = createQiState(0, 2);
       expect(getQiPercentage(state)).toBe(0);
+    });
+  });
+
+  describe("FakeQiCloudFunction", () => {
+    const meta = {
+      requestId: "qi-cloud-001",
+      roleId: "role_qi_cloud_001",
+      configVersion: "2026.05.03.001",
+      timestamp: 1777800000000,
+      nonce: "qi"
+    };
+
+    it("rejects unknown skills and invalid levels", () => {
+      const qi = new FakeQiCloudFunction();
+
+      expect(qi.consume({ meta, skillId: "unknown_skill", skillLevel: 1 })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_SKILL_NOT_FOUND"
+      });
+      expect(qi.consume({ meta: { ...meta, requestId: "qi-cloud-invalid-level" }, skillId: "sword_duanyue", skillLevel: 0 })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_INVALID_SKILL_LEVEL"
+      });
+    });
+
+    it("keeps repeated qi consume requests idempotent", () => {
+      const qi = new FakeQiCloudFunction();
+      const request = { meta, skillId: "sword_duanyue", skillLevel: 1 };
+
+      const first = qi.consume(request);
+      const second = qi.consume(request);
+      const current = qi.info({ meta: { ...meta, requestId: "qi-cloud-info" } });
+
+      expect(first).toEqual(second);
+      expect(first.data?.qiAfter).toBe(135);
+      expect(current.data?.state.currentQi).toBe(135);
+    });
+
+    it("rejects conflicting qi consume idempotency keys", () => {
+      const qi = new FakeQiCloudFunction();
+      expect(qi.consume({ meta, skillId: "sword_duanyue", skillLevel: 1 }).ok).toBe(true);
+
+      expect(qi.consume({ meta, skillId: "sword_thunder", skillLevel: 1 })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_QI_IDEMPOTENCY_CONFLICT"
+      });
+    });
+
+    it("does not reduce qi on negative regen elapsed seconds", () => {
+      const qi = new FakeQiCloudFunction();
+
+      const result = qi.regen({ meta, elapsedSec: -10 });
+
+      expect(result).toMatchObject({ ok: true, data: { qiBefore: 150, qiAfter: 150, regenAmount: 0 } });
     });
   });
 });

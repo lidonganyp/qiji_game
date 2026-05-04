@@ -15,6 +15,10 @@ export class FakeRebirthCloudFunction {
 
   constructor(private readonly records: ConfigRecord[]) {}
 
+  setPlayerLevel(roleId: string, level: number): void {
+    this.playerLevels.set(roleId, level);
+  }
+
   info(request: RebirthInfoRequest): ApiResult<RebirthInfoResponse> {
     const roleId = request.meta.roleId;
     const state = this.ensureState(roleId);
@@ -38,53 +42,57 @@ export class FakeRebirthCloudFunction {
   }
 
   attempt(request: RebirthAttemptRequest): ApiResult<RebirthAttemptResponse> {
-    const roleId = request.meta.roleId;
-    const state = this.ensureState(roleId);
-    const playerLevel = this.playerLevels.get(roleId) ?? 1;
-    const nextDef = this.getNextRebirth(state.rebirthLevel);
+    try {
+      const roleId = request.meta.roleId;
+      const state = this.ensureState(roleId);
+      const playerLevel = this.playerLevels.get(roleId) ?? 1;
+      const nextDef = this.getNextRebirth(state.rebirthLevel);
 
-    if (!nextDef) {
-      return { ok: false, errorCode: "ERR_NO_NEXT_REBIRTH", messageKey: "error.no_next_rebirth" };
-    }
+      if (!nextDef) {
+        return { ok: false, errorCode: "ERR_NO_NEXT_REBIRTH", messageKey: "error.no_next_rebirth" };
+      }
 
-    const check = canRebirth(state, nextDef, playerLevel, true);
-    if (!check.can) {
-      return { ok: false, errorCode: "ERR_REBIRTH_REQUIREMENTS", messageKey: "error.rebirth_requirements" };
-    }
+      const check = canRebirth(state, nextDef, playerLevel, true);
+      if (!check.can) {
+        return { ok: false, errorCode: "ERR_REBIRTH_REQUIREMENTS", messageKey: "error.rebirth_requirements" };
+      }
 
-    const seed = `${request.meta.configVersion}:rebirth:${roleId}:${nextDef.rebirthLevel}`;
-    const result = attemptRebirth(state, nextDef, request.useProtectionCharm, seed);
+      const seed = `${request.meta.configVersion}:rebirth:${roleId}:${nextDef.rebirthLevel}`;
+      const result = attemptRebirth(state, nextDef, request.useProtectionCharm, seed);
 
-    if (!result.success) {
+      if (!result.success) {
+        return {
+          ok: true,
+          data: {
+            success: false,
+            previousLevel: state.rebirthLevel,
+            newLevel: state.rebirthLevel,
+            attrBonusGained: 0,
+            newComboLimit: state.comboLimit,
+            unlockedMaps: [],
+            newExpMultiplier: state.expMultiplier
+          }
+        };
+      }
+
+      this.rebirthStates.set(roleId, result.newState);
+      this.playerLevels.set(roleId, 1);
+
       return {
         ok: true,
         data: {
-          success: false,
+          success: true,
           previousLevel: state.rebirthLevel,
-          newLevel: state.rebirthLevel,
-          attrBonusGained: 0,
-          newComboLimit: state.comboLimit,
-          unlockedMaps: [],
-          newExpMultiplier: state.expMultiplier
+          newLevel: result.newState.rebirthLevel,
+          attrBonusGained: nextDef.attrBonus,
+          newComboLimit: result.newState.comboLimit,
+          unlockedMaps: nextDef.unlockMaps,
+          newExpMultiplier: result.newState.expMultiplier
         }
       };
+    } catch (err) {
+      return { ok: false, errorCode: "ERR_INTERNAL", messageKey: "error.internal" };
     }
-
-    this.rebirthStates.set(roleId, result.newState);
-    this.playerLevels.set(roleId, 1);
-
-    return {
-      ok: true,
-      data: {
-        success: true,
-        previousLevel: state.rebirthLevel,
-        newLevel: result.newState.rebirthLevel,
-        attrBonusGained: nextDef.attrBonus,
-        newComboLimit: result.newState.comboLimit,
-        unlockedMaps: nextDef.unlockMaps,
-        newExpMultiplier: result.newState.expMultiplier
-      }
-    };
   }
 
   private ensureState(roleId: string) {

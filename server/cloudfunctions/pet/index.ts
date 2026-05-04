@@ -15,6 +15,7 @@ import {
 
 export class FakePetCloudFunction {
   private petStates = new Map<string, PetState>();
+  private upgradeRequests = new Map<string, { petId: string; response: PetUpgradeResponse }>();
 
   private getState(roleId: string): PetState {
     let state = this.petStates.get(roleId);
@@ -43,12 +44,35 @@ export class FakePetCloudFunction {
   }
 
   upgrade(request: PetUpgradeRequest): ApiResult<PetUpgradeResponse> {
+    const requestKey = `${request.meta.roleId}:${request.meta.requestId}:pet-upgrade`;
+    const existing = this.upgradeRequests.get(requestKey);
+    if (existing) {
+      if (existing.petId !== request.petId) {
+        return { ok: false, errorCode: "ERR_PET_IDEMPOTENCY_CONFLICT", messageKey: "error.pet_idempotency_conflict" };
+      }
+
+      return { ok: true, data: clonePetUpgradeResponse(existing.response) };
+    }
+
     const state = this.getState(request.meta.roleId);
     const result = upgradePet(state, request.petId);
     if (!result) {
       return { ok: false, errorCode: "pet_upgrade_failed" };
     }
     this.petStates.set(request.meta.roleId, result.state);
-    return { ok: true, data: { state: result.state, newLevel: result.newLevel, cost: result.cost } };
+    const response = { state: result.state, newLevel: result.newLevel, cost: result.cost };
+    this.upgradeRequests.set(requestKey, { petId: request.petId, response });
+    return { ok: true, data: clonePetUpgradeResponse(response) };
   }
+}
+
+function clonePetUpgradeResponse(response: PetUpgradeResponse): PetUpgradeResponse {
+  return {
+    state: {
+      activePetId: response.state.activePetId,
+      pets: response.state.pets.map((pet) => ({ ...pet }))
+    },
+    newLevel: response.newLevel,
+    cost: { ...response.cost }
+  };
 }

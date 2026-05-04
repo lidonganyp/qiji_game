@@ -133,12 +133,12 @@ export function createAchievementState(): AchievementState {
   return { achievements, totalPoints: 0 };
 }
 
-export function createCheckInState(): CheckInState {
+export function createCheckInState(nowMs: number = 0): CheckInState {
   return {
     currentDay: 1,
     checkedInDays: [],
     lastCheckInAt: 0,
-    cycleStartAt: Date.now()
+    cycleStartAt: nowMs
   };
 }
 
@@ -158,6 +158,10 @@ export function updateAchievement(
   achievementId: string,
   increment: number
 ): { state: AchievementState; newlyCompletedTiers: number[] } {
+  if (!Number.isInteger(increment) || increment <= 0) {
+    return { state, newlyCompletedTiers: [] };
+  }
+
   return updateAchievementValue(state, achievementId, increment, "increment");
 }
 
@@ -235,6 +239,10 @@ export function addBattlePassExp(
   state: BattlePassState,
   exp: number
 ): { state: BattlePassState; newUnlocks: BattlePassLevel[] } {
+  if (!Number.isInteger(exp) || exp <= 0) {
+    return { state, newUnlocks: [] };
+  }
+
   let currentExp = state.currentExp + exp;
   let currentLevel = state.currentLevel;
   const newUnlocks: BattlePassLevel[] = [];

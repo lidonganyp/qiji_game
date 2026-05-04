@@ -9,6 +9,7 @@ import {
   upgradeMount,
   getActiveMountBonuses
 } from "../shared/domain/mount.js";
+import { FakeMountCloudFunction } from "../server/cloudfunctions/mount/index.js";
 
 describe("Mount Domain", () => {
   describe("createMountState", () => {
@@ -82,6 +83,40 @@ describe("Mount Domain", () => {
       state = activateMount(state, "mount_unicorn");
       const bonuses = getActiveMountBonuses(state);
       expect(bonuses.offlineBonus).toBe(0.05);
+    });
+  });
+
+  describe("FakeMountCloudFunction", () => {
+    const meta = {
+      requestId: "mount-upgrade-001",
+      roleId: "role_mount_cloud_001",
+      configVersion: "2026.05.03.001",
+      timestamp: 1777800000000,
+      nonce: "mount"
+    };
+
+    it("keeps repeated upgrade requests idempotent", () => {
+      const mount = new FakeMountCloudFunction();
+      mount.grantMount(meta.roleId, "mount_unicorn");
+
+      const first = mount.upgrade({ meta, mountId: "mount_unicorn" });
+      const second = mount.upgrade({ meta, mountId: "mount_unicorn" });
+      const listed = mount.list({ meta: { ...meta, requestId: "mount-list-after-upgrade" } });
+
+      expect(first).toEqual(second);
+      expect(listed.data?.state.mounts.find((item) => item.mountId === "mount_unicorn")?.level).toBe(2);
+    });
+
+    it("rejects conflicting mount upgrade idempotency keys", () => {
+      const mount = new FakeMountCloudFunction();
+      mount.grantMount(meta.roleId, "mount_unicorn");
+      mount.grantMount(meta.roleId, "mount_ghost_horse");
+
+      expect(mount.upgrade({ meta, mountId: "mount_unicorn" }).ok).toBe(true);
+      expect(mount.upgrade({ meta, mountId: "mount_ghost_horse" })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_MOUNT_IDEMPOTENCY_CONFLICT"
+      });
     });
   });
 });

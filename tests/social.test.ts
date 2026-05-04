@@ -9,13 +9,9 @@ import {
   calculateGuildLevelUpCost,
   createWarStateMachine,
   advanceWarPhase,
-  canRegisterForWar,
-  validateTradePrice,
-  calculateTradeTax,
-  calculateStallFee,
-  getDailyTradeLimit,
-  getDailyListLimit
+  canRegisterForWar
 } from "../shared/domain/social.js";
+import { FakeSocialCloudFunction } from "../server/cloudfunctions/social/index.js";
 import type { ChatChannel, GuildRole, WarPhase } from "../shared/types/social.types.js";
 
 describe("social domain", () => {
@@ -230,33 +226,46 @@ describe("social domain", () => {
     });
   });
 
-  describe("trade functions", () => {
-    it("validates price within range", () => {
-      expect(validateTradePrice(100, 50, 300).valid).toBe(true);
+  describe("FakeSocialCloudFunction", () => {
+    const meta = {
+      requestId: "chat-send-001",
+      roleId: "role_chat_cloud_001",
+      configVersion: "2026.05.03.001",
+      timestamp: 1777800000000,
+      nonce: "chat"
+    };
+
+    it("rejects client system chat messages", () => {
+      const social = new FakeSocialCloudFunction();
+
+      expect(social.sendChat({ meta, channel: "system", content: "notice" })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_CHAT_SYSTEM_FORBIDDEN"
+      });
     });
 
-    it("rejects price below minimum", () => {
-      expect(validateTradePrice(25, 50, 300).valid).toBe(false);
+    it("keeps repeated chat send requests idempotent", () => {
+      const social = new FakeSocialCloudFunction();
+      social.setProfile(meta.roleId, { level: 30 });
+
+      const request = { meta, channel: "world" as const, content: "hello" };
+      const first = social.sendChat(request);
+      const second = social.sendChat(request);
+      const history = social.getHistory("world");
+
+      expect(first).toEqual(second);
+      expect(history.data?.messages).toHaveLength(1);
     });
 
-    it("rejects price above maximum", () => {
-      expect(validateTradePrice(400, 50, 300).valid).toBe(false);
-    });
+    it("rejects conflicting chat idempotency keys", () => {
+      const social = new FakeSocialCloudFunction();
+      social.setProfile(meta.roleId, { level: 30 });
+      expect(social.sendChat({ meta, channel: "world", content: "hello" }).ok).toBe(true);
 
-    it("calculates 5% trade tax", () => {
-      expect(calculateTradeTax(1000)).toBe(50);
-    });
-
-    it("calculates stall fee", () => {
-      expect(calculateStallFee(3)).toBe(300);
-    });
-
-    it("calculates daily trade limit with VIP", () => {
-      expect(getDailyTradeLimit(3, 2)).toBe(5);
-    });
-
-    it("calculates daily list limit with VIP", () => {
-      expect(getDailyListLimit(3, 2)).toBe(5);
+      expect(social.sendChat({ meta, channel: "world", content: "changed" })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_CHAT_IDEMPOTENCY_CONFLICT"
+      });
     });
   });
 });

@@ -7,6 +7,7 @@ import {
   resetDailyTasks,
   calcOfflineGains
 } from "../shared/domain/daily.js";
+import { FakeDailyCloudFunction } from "../server/cloudfunctions/daily/index.js";
 
 describe("shared/domain daily", () => {
   describe("createDailyTaskState", () => {
@@ -57,6 +58,15 @@ describe("shared/domain daily", () => {
     it("returns unchanged for unknown task", () => {
       const state = createDailyTaskState();
       const result = updateTaskProgress(state, "unknown_task", 10);
+      expect(result.completed).toBe(false);
+    });
+
+    it("ignores non-positive increments", () => {
+      const state = createDailyTaskState();
+      const result = updateTaskProgress(state, "daily_chop_100", -10);
+      const task = result.state.tasks.find((t) => t.taskId === "daily_chop_100")!;
+
+      expect(task.currentCount).toBe(0);
       expect(result.completed).toBe(false);
     });
   });
@@ -140,6 +150,46 @@ describe("shared/domain daily", () => {
 
       expect(result.expGained).toBe(500);
       expect(result.goldGained).toBe(250);
+    });
+  });
+
+  describe("FakeDailyCloudFunction", () => {
+    const meta = {
+      requestId: "daily-update-001",
+      roleId: "role_daily_cloud_001",
+      configVersion: "2026.05.03.001",
+      timestamp: 1777800000000,
+      nonce: "daily"
+    };
+
+    it("rejects invalid task increments", () => {
+      const daily = new FakeDailyCloudFunction();
+
+      expect(daily.updateTask({ meta, taskId: "daily_chop_100", increment: -1 })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_INVALID_TASK_INCREMENT"
+      });
+    });
+
+    it("keeps repeated task updates idempotent", () => {
+      const daily = new FakeDailyCloudFunction();
+
+      const first = daily.updateTask({ meta, taskId: "daily_chop_100", increment: 20 });
+      const second = daily.updateTask({ meta, taskId: "daily_chop_100", increment: 20 });
+
+      expect(first).toEqual(second);
+      expect(first.data?.task.currentCount).toBe(20);
+      expect(second.data?.task.currentCount).toBe(20);
+    });
+
+    it("rejects conflicting task update idempotency keys", () => {
+      const daily = new FakeDailyCloudFunction();
+      expect(daily.updateTask({ meta, taskId: "daily_chop_100", increment: 20 }).ok).toBe(true);
+
+      expect(daily.updateTask({ meta, taskId: "daily_chat_3", increment: 1 })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_DAILY_IDEMPOTENCY_CONFLICT"
+      });
     });
   });
 });

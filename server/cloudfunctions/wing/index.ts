@@ -11,10 +11,12 @@ import {
   equipWing,
   type WingState
 } from "../../../shared/domain/wing.js";
+import { hashSeed } from "../../../shared/domain/random.js";
 
 export class FakeWingCloudFunction {
   private wingStates = new Map<string, WingState>();
   private playerClasses = new Map<string, string>();
+  private upgradeRequests = new Map<string, { targetWingId: string; response: WingUpgradeResponse }>();
 
   setPlayerClass(roleId: string, classReq: string): void {
     this.playerClasses.set(roleId, classReq);
@@ -39,12 +41,22 @@ export class FakeWingCloudFunction {
   }
 
   upgrade(request: WingUpgradeRequest): ApiResult<WingUpgradeResponse> {
+    const requestKey = `${request.meta.roleId}:${request.meta.requestId}:wing-upgrade`;
+    const existing = this.upgradeRequests.get(requestKey);
+    if (existing) {
+      if (existing.targetWingId !== request.targetWingId) {
+        return { ok: false, errorCode: "ERR_WING_IDEMPOTENCY_CONFLICT", messageKey: "error.wing_idempotency_conflict" };
+      }
+
+      return { ok: true, data: cloneWingUpgradeResponse(existing.response) };
+    }
+
     const state = this.getState(request.meta.roleId);
     if (!state.wingId) {
       return { ok: false, errorCode: "no_wing_equipped" };
     }
 
-    const seed = Math.floor(Math.random() * 10000);
+    const seed = hashSeed(`${request.meta.configVersion}:wing:${request.meta.roleId}:${request.meta.requestId}:${request.targetWingId}:${state.stage}`);
     const result = attemptWingUpgrade(state, request.targetWingId, seed);
 
     if (result.success) {
@@ -57,12 +69,16 @@ export class FakeWingCloudFunction {
         equipped: true
       };
       this.wingStates.set(request.meta.roleId, newState);
-      return { ok: true, data: { result, state: newState } };
+      const response = { result, state: newState };
+      this.upgradeRequests.set(requestKey, { targetWingId: request.targetWingId, response });
+      return { ok: true, data: cloneWingUpgradeResponse(response) };
     }
 
     const newState = { ...state, blessValue: result.newBlessValue };
     this.wingStates.set(request.meta.roleId, newState);
-    return { ok: true, data: { result, state: newState } };
+    const response = { result, state: newState };
+    this.upgradeRequests.set(requestKey, { targetWingId: request.targetWingId, response });
+    return { ok: true, data: cloneWingUpgradeResponse(response) };
   }
 
   equip(request: WingEquipRequest): ApiResult<WingEquipResponse> {
@@ -71,4 +87,11 @@ export class FakeWingCloudFunction {
     this.wingStates.set(request.meta.roleId, newState);
     return { ok: true, data: { state: newState } };
   }
+}
+
+function cloneWingUpgradeResponse(response: WingUpgradeResponse): WingUpgradeResponse {
+  return {
+    result: { ...response.result },
+    state: { ...response.state }
+  };
 }

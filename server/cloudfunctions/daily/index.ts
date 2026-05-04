@@ -20,20 +20,38 @@ import {
 export class FakeDailyCloudFunction {
   private taskStates: Map<string, DailyTaskState> = new Map();
   private offlineStates: Map<string, ReturnType<typeof createOfflineGainState>> = new Map();
+  private taskUpdateRequests = new Map<string, { taskId: string; increment: number; response: DailyTaskUpdateResponse }>();
 
   updateTask(request: DailyTaskUpdateRequest): ApiResult<DailyTaskUpdateResponse> {
     const roleId = request.meta.roleId;
+    const requestKey = `${roleId}:${request.meta.requestId}:daily-update`;
+    const existing = this.taskUpdateRequests.get(requestKey);
+    if (existing) {
+      if (existing.taskId !== request.taskId || existing.increment !== request.increment) {
+        return { ok: false, errorCode: "ERR_DAILY_IDEMPOTENCY_CONFLICT", messageKey: "error.daily_idempotency_conflict" };
+      }
+
+      return { ok: true, data: cloneTaskUpdateResponse(existing.response) };
+    }
+
+    if (!Number.isInteger(request.increment) || request.increment <= 0) {
+      return { ok: false, errorCode: "ERR_INVALID_TASK_INCREMENT", messageKey: "error.invalid_task_increment" };
+    }
+
     const state = this.ensureTaskState(roleId, request.meta.timestamp);
     const result = updateTaskProgress(state, request.taskId, request.increment);
 
     this.taskStates.set(roleId, result.state);
+    const task = result.state.tasks.find((t) => t.taskId === request.taskId) ?? result.state.tasks[0];
+    const response = {
+      task,
+      completed: result.completed
+    };
+    this.taskUpdateRequests.set(requestKey, { taskId: request.taskId, increment: request.increment, response });
 
     return {
       ok: true,
-      data: {
-        task: result.state.tasks.find((t) => t.taskId === request.taskId) ?? result.state.tasks[0],
-        completed: result.completed
-      }
+      data: cloneTaskUpdateResponse(response)
     };
   }
 
@@ -93,4 +111,11 @@ export class FakeDailyCloudFunction {
     }
     return this.offlineStates.get(roleId)!;
   }
+}
+
+function cloneTaskUpdateResponse(response: DailyTaskUpdateResponse): DailyTaskUpdateResponse {
+  return {
+    task: { ...response.task },
+    completed: response.completed
+  };
 }

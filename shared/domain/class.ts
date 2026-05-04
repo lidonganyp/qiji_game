@@ -31,20 +31,6 @@ export function calculateAttrs(
   };
 }
 
-export function getAttrPerPoint(classDef: ClassDefinition): Record<string, number> {
-  return {
-    strength: 4.5,
-    intelligence: 4.5,
-    agility: 0.3,
-    stamina: 20,
-    spirit: 10
-  };
-}
-
-export function getLevelUpAttrPoints(classDef: ClassDefinition): number {
-  return classDef.mainAttr === "all" ? 7 : 5;
-}
-
 export function calculateBattleScore(attrs: PlayerAttrs, classDef: ClassDefinition): number {
   const atk = classDef.attackType === "magical"
     ? attrs.intelligence * 4.5

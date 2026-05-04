@@ -24,6 +24,8 @@ interface ForgeRunState {
   choices: ForgeChoiceConfig[];
   recommendedChoiceId: string;
   selectedChoiceId?: string;
+  completed?: boolean;
+  completeResponse?: ForgeCompleteResponse;
 }
 
 export class FakeForgeCloudFunction {
@@ -38,106 +40,129 @@ export class FakeForgeCloudFunction {
   }
 
   enter(request: ForgeEnterRequest): ApiResult<ForgeEnterResponse> {
-    const stage = this.findOne<ForgeStageConfig>("forge_stage_config", "stageId", request.stageId);
-    if (!stage) {
-      return error("ERR_CONFIG_MISSING", "error.config_missing");
-    }
-
-    const choices = this.records.filter(
-      (record): record is ForgeChoiceConfig =>
-        record.table === "forge_choice_config" && record.poolId === stage.choicePoolId
-    );
-
-    if (choices.length !== 3) {
-      return error("ERR_BUILD_CONFIG_MISSING", "error.build_config_missing");
-    }
-
-    const runId = `${request.meta.roleId}:${stage.stageId}:${request.meta.requestId}`;
-    const recommendedChoiceId = resolveRecommendedChoiceId(choices);
-
-    this.runs.set(runId, {
-      runId,
-      stage,
-      choices,
-      recommendedChoiceId
-    });
-
-    return {
-      ok: true,
-      data: {
-        runId,
-        stageId: stage.stageId,
-        stageNo: stage.stageNo,
-        durationSec: stage.durationSec,
-        recommendedChoiceId,
-        choices: choices.map((choice) => ({
-          choiceId: choice.choiceId,
-          choiceType: choice.choiceType,
-          textKey: choice.textKey,
-          recommended: choice.choiceId === recommendedChoiceId
-        }))
+    try {
+      const stage = this.findOne<ForgeStageConfig>("forge_stage_config", "stageId", request.stageId);
+      if (!stage) {
+        return error("ERR_CONFIG_MISSING", "error.config_missing");
       }
-    };
+
+      const choices = this.records.filter(
+        (record): record is ForgeChoiceConfig =>
+          record.table === "forge_choice_config" && record.poolId === stage.choicePoolId
+      );
+
+      if (choices.length !== 3) {
+        return error("ERR_BUILD_CONFIG_MISSING", "error.build_config_missing");
+      }
+
+      const runId = `${request.meta.roleId}:${stage.stageId}:${request.meta.requestId}`;
+      const recommendedChoiceId = resolveRecommendedChoiceId(choices);
+
+      this.runs.set(runId, {
+        runId,
+        stage,
+        choices,
+        recommendedChoiceId
+      });
+
+      return {
+        ok: true,
+        data: {
+          runId,
+          stageId: stage.stageId,
+          stageNo: stage.stageNo,
+          durationSec: stage.durationSec,
+          recommendedChoiceId,
+          choices: choices.map((choice) => ({
+            choiceId: choice.choiceId,
+            choiceType: choice.choiceType,
+            textKey: choice.textKey,
+            recommended: choice.choiceId === recommendedChoiceId
+          }))
+        }
+      };
+    } catch (err) {
+      return error("ERR_INTERNAL", "error.internal");
+    }
   }
 
   choose(request: ForgeChooseRequest): ApiResult<ForgeChooseResponse> {
-    const run = this.runs.get(request.runId);
-    if (!run) {
-      return error("ERR_CONFIG_MISSING", "error.config_missing");
-    }
-
-    const result = resolveForgeChoice({
-      choices: run.choices.map(toDomainChoice),
-      seed: request.runId,
-      selectedChoiceId: request.choiceId,
-      recommendedChoiceId: run.recommendedChoiceId,
-      timedOut: request.timedOut
-    });
-
-    run.selectedChoiceId = result.choiceId;
-
-    return {
-      ok: true,
-      data: {
-        runId: run.runId,
-        choiceId: result.choiceId,
-        source: result.source
+    try {
+      const run = this.runs.get(request.runId);
+      if (!run) {
+        return error("ERR_CONFIG_MISSING", "error.config_missing");
       }
-    };
+      if (run.completed) {
+        return error("ERR_FORGE_RUN_COMPLETED", "error.forge_run_completed");
+      }
+
+      const result = resolveForgeChoice({
+        choices: run.choices.map(toDomainChoice),
+        seed: request.runId,
+        selectedChoiceId: request.choiceId,
+        recommendedChoiceId: run.recommendedChoiceId,
+        timedOut: request.timedOut
+      });
+
+      run.selectedChoiceId = result.choiceId;
+
+      return {
+        ok: true,
+        data: {
+          runId: run.runId,
+          choiceId: result.choiceId,
+          source: result.source
+        }
+      };
+    } catch (err) {
+      return error("ERR_INTERNAL", "error.internal");
+    }
   }
 
   complete(request: ForgeCompleteRequest): ApiResult<ForgeCompleteResponse> {
-    const run = this.runs.get(request.runId);
-    if (!run) {
-      return error("ERR_CONFIG_MISSING", "error.config_missing");
-    }
+    try {
+      const run = this.runs.get(request.runId);
+      if (!run) {
+        return error("ERR_CONFIG_MISSING", "error.config_missing");
+      }
+      if (run.completed && run.completeResponse) {
+        return {
+          ok: true,
+          data: {
+            ...run.completeResponse,
+            assetApplied: false,
+            rewards: run.completeResponse.rewards.map((reward) => ({ ...reward })),
+            ledgerEntries: run.completeResponse.ledgerEntries.map((entry) => ({ ...entry })),
+            assetSnapshot: JSON.parse(JSON.stringify(run.completeResponse.assetSnapshot)),
+            eventNames: [...run.completeResponse.eventNames]
+          }
+        };
+      }
 
-    const choiceId = run.selectedChoiceId ?? run.recommendedChoiceId;
-    const dropGroup = this.findOne<DropGroupConfig>(
-      "drop_group_config",
-      "dropGroupId",
-      run.stage.dropGroupId
-    );
+      const choiceId = run.selectedChoiceId ?? run.recommendedChoiceId;
+      const dropGroup = this.findOne<DropGroupConfig>(
+        "drop_group_config",
+        "dropGroupId",
+        run.stage.dropGroupId
+      );
 
-    if (!dropGroup) {
-      return error("ERR_CONFIG_MISSING", "error.config_missing");
-    }
+      if (!dropGroup) {
+        return error("ERR_CONFIG_MISSING", "error.config_missing");
+      }
 
-    const rewards = resolveRewards(dropGroup, `${request.runId}:${choiceId}`);
-    const grant = this.assetStore.grantRewards({
-      roleId: request.meta.roleId,
-      rewards,
-      source: "forge",
-      operationId: `forge:${request.runId}:complete`,
-      createdAt: request.meta.timestamp
-    });
-    if (!grant.ok) {
-      return error(grant.errorCode, grant.messageKey);
-    }
+      const rewards = resolveRewards(dropGroup, `${request.runId}:${choiceId}`);
+      const grant = this.assetStore.grantRewards({
+        roleId: request.meta.roleId,
+        rewards,
+        source: "forge",
+        operationId: `forge:${request.runId}:complete`,
+        createdAt: request.meta.timestamp
+      });
+      if (!grant.ok) {
+        return error(grant.errorCode, grant.messageKey);
+      }
 
-    return {
-      ok: true,
-      data: {
+      const response: ForgeCompleteResponse = {
         runId: run.runId,
         stageId: run.stage.stageId,
         choiceId,
@@ -146,8 +171,17 @@ export class FakeForgeCloudFunction {
         ledgerEntries: grant.ledgerEntries,
         assetSnapshot: grant.state,
         eventNames: ["forge_run_enter", "forge_choice", "forge_run_complete"]
-      }
-    };
+      };
+      run.completed = true;
+      run.completeResponse = response;
+
+      return {
+        ok: true,
+        data: response
+      };
+    } catch (err) {
+      return error("ERR_INTERNAL", "error.internal");
+    }
   }
 
   private findOne<T extends ConfigRecord>(

@@ -17,13 +17,15 @@ vi.mock("wx-server-sdk", () => ({
 import { GameManager } from "../client/src/game/GameManager.js";
 import { FakeBossCloudFunction } from "../server/cloudfunctions/boss/index.js";
 import { FakeDungeonCloudFunction } from "../server/cloudfunctions/dungeon/index.js";
+import { FakeRebirthCloudFunction } from "../server/cloudfunctions/rebirth/index.js";
+import { FakeSkillCloudFunction } from "../server/cloudfunctions/skill/index.js";
 import { FakeSocialCloudFunction } from "../server/cloudfunctions/social/index.js";
 import { applyDamage, createBossState } from "../shared/domain/boss.js";
 import { createEquipmentInstance, createPlayerAssetState } from "../shared/domain/assets.js";
 import { attemptRefine } from "../shared/domain/refine.js";
 import type { ApiRequestMeta } from "../shared/types/api.types.js";
 import type { ClassDefinition } from "../shared/types/class.types.js";
-import type { RefineConfig } from "../shared/types/config.types.js";
+import type { RefineConfig, RebirthConfig, SkillConfig } from "../shared/types/config.types.js";
 import type { WorldBoss } from "../shared/types/world.types.js";
 
 const meta: ApiRequestMeta = {
@@ -86,6 +88,34 @@ describe("security hardening regressions", () => {
 
     expect(result).toEqual({ success: false, reason: "seller_role_mismatch" });
     expect(manager.snapshot().tradeListings).toHaveLength(0);
+  });
+
+  it("rejects cloud skill casts before unlock requirements are met", () => {
+    const skill = new FakeSkillCloudFunction([lockedSkillConfig()]);
+    const result = skill.cast({
+      meta,
+      skillId: "locked_skill",
+      context: {
+        comboCount: 99,
+        bossHpPercent: 100,
+        playerHpPercent: 100,
+        playerQiPercent: 100,
+        isDungeon: false
+      }
+    });
+
+    expect(result).toMatchObject({ ok: false, errorCode: "ERR_SKILL_NOT_UNLOCKED" });
+  });
+
+  it("allows rebirth cloud attempts after sandbox player level is set", () => {
+    const rebirth = new FakeRebirthCloudFunction([rebirthConfig()]);
+    rebirth.setPlayerLevel(meta.roleId, 50);
+
+    const result = rebirth.attempt({ meta, useProtectionCharm: true });
+
+    expect(result.ok).toBe(true);
+    expect(result.data?.success).toBe(true);
+    expect(result.data?.newLevel).toBe(1);
   });
 
   it("enforces local trade listing price and daily limits", () => {
@@ -277,5 +307,40 @@ function refineConfig(): RefineConfig {
     costItems: [{ itemId: "item_refine_stone", amount: 1 }],
     costCurrency: { item_lingshi: 10 },
     failRule: "keep"
+  };
+}
+
+function lockedSkillConfig(): SkillConfig {
+  return {
+    table: "skill_config",
+    skillId: "locked_skill",
+    classId: "class_sword_001",
+    name: "Locked Skill",
+    skillType: "active",
+    effectType: "direct_damage",
+    unlockCondition: "level",
+    unlockValue: 80,
+    maxLevel: 5,
+    baseEffect: { damageMultiplier: 2 },
+    perLevelGrowth: {},
+    cooldownSec: 0,
+    triggerCondition: { type: "combo_threshold", value: 10 },
+    descriptionKey: "skill.locked"
+  };
+}
+
+function rebirthConfig(): RebirthConfig {
+  return {
+    table: "rebirth_config",
+    rebirthLevel: 1,
+    name: "First Rebirth",
+    levelRequirement: 50,
+    equipRequirement: "any",
+    pillCost: 0,
+    attrBonus: 100,
+    comboLimit: 20,
+    unlockMaps: ["M02"],
+    successRate: 1,
+    expMultiplier: 1.2
   };
 }

@@ -8,7 +8,8 @@ const forbidden = [
   { pattern: /\bwx\./, label: "wx global usage" },
   { pattern: /\bwx\.cloud\b/, label: "cloud SDK usage" },
   { pattern: /\blocalStorage\b/, label: "localStorage usage" },
-  { pattern: /\bMath\.random\s*\(/, label: "implicit random usage" }
+  { pattern: /\bMath\.random\s*\(/, label: "implicit random usage" },
+  { pattern: /\bDate\.now\s*\(/, label: "implicit time usage" }
 ];
 
 const files = listTypeScriptFiles(root);
@@ -50,4 +51,3 @@ function listTypeScriptFiles(directory: string): string[] {
 
   return files;
 }
-

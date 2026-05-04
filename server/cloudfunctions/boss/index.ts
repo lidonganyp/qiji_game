@@ -34,29 +34,33 @@ export class FakeBossCloudFunction {
   }
 
   attack(request: { meta: { roleId: string }; bossId: string; damage?: number; power?: number }): ApiResult<{ boss: BossState; damageDealt: number }> {
-    const boss = this.activeBosses.get(request.bossId);
-    if (!boss || !isBossAttackable(boss, Date.now())) {
-      return { ok: false, errorCode: "boss_not_active" };
+    try {
+      const boss = this.activeBosses.get(request.bossId);
+      if (!boss || !isBossAttackable(boss, Date.now())) {
+        return { ok: false, errorCode: "boss_not_active" };
+      }
+
+      if (request.damage !== undefined) {
+        return { ok: false, errorCode: "client_damage_rejected", messageKey: "error.client_damage_rejected" };
+      }
+
+      const damage = resolveServerDamage(request.power);
+      if (damage <= 0) {
+        return { ok: false, errorCode: "invalid_damage" };
+      }
+
+      const hpBefore = boss.hp;
+      const updated = applyDamage(boss, request.meta.roleId, damage);
+      const damageDealt = hpBefore - updated.hp;
+      this.activeBosses.set(request.bossId, updated);
+
+      return {
+        ok: true,
+        data: { boss: updated, damageDealt }
+      };
+    } catch (err) {
+      return { ok: false, errorCode: "ERR_INTERNAL" };
     }
-
-    if (request.damage !== undefined) {
-      return { ok: false, errorCode: "client_damage_rejected", messageKey: "error.client_damage_rejected" };
-    }
-
-    const damage = resolveServerDamage(request.power);
-    if (damage <= 0) {
-      return { ok: false, errorCode: "invalid_damage" };
-    }
-
-    const hpBefore = boss.hp;
-    const updated = applyDamage(boss, request.meta.roleId, damage);
-    const damageDealt = hpBefore - updated.hp;
-    this.activeBosses.set(request.bossId, updated);
-
-    return {
-      ok: true,
-      data: { boss: updated, damageDealt }
-    };
   }
 
   state(request: { meta: { roleId: string }; bossId: string }): ApiResult<{ boss: BossState | null }> {
@@ -68,31 +72,35 @@ export class FakeBossCloudFunction {
   }
 
   reward(request: { meta: { roleId: string }; bossId: string }): ApiResult<{ rank: number; rewards: Array<{ itemId: string; amount: number }> }> {
-    const claimKey = `${request.bossId}:${request.meta.roleId}`;
-    const existing = this.claimedRewards.get(claimKey);
-    if (existing) {
-      return { ok: true, data: existing };
+    try {
+      const claimKey = `${request.bossId}:${request.meta.roleId}`;
+      const existing = this.claimedRewards.get(claimKey);
+      if (existing) {
+        return { ok: true, data: existing };
+      }
+
+      const boss = this.activeBosses.get(request.bossId);
+      if (!boss || boss.status !== "dead") {
+        return { ok: false, errorCode: "boss_not_defeated" };
+      }
+
+      const config = this.bossConfigs.find((b) => b.bossId === request.bossId);
+      if (!config) return { ok: false, errorCode: "boss_config_not_found" };
+
+      const result = calcBossReward(config.dropSystem, boss.damageMap, request.meta.roleId);
+      if (result.rank <= 0) {
+        return { ok: false, errorCode: "no_participation" };
+      }
+
+      this.claimedRewards.set(claimKey, result);
+
+      return {
+        ok: true,
+        data: { rank: result.rank, rewards: result.rewards }
+      };
+    } catch (err) {
+      return { ok: false, errorCode: "ERR_INTERNAL" };
     }
-
-    const boss = this.activeBosses.get(request.bossId);
-    if (!boss || boss.status !== "dead") {
-      return { ok: false, errorCode: "boss_not_defeated" };
-    }
-
-    const config = this.bossConfigs.find((b) => b.bossId === request.bossId);
-    if (!config) return { ok: false, errorCode: "boss_config_not_found" };
-
-    const result = calcBossReward(config.dropSystem, boss.damageMap, request.meta.roleId);
-    if (result.rank <= 0) {
-      return { ok: false, errorCode: "no_participation" };
-    }
-
-    this.claimedRewards.set(claimKey, result);
-
-    return {
-      ok: true,
-      data: { rank: result.rank, rewards: result.rewards }
-    };
   }
 }
 

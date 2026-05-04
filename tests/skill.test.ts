@@ -178,14 +178,14 @@ describe("shared/domain skill", () => {
     });
 
     it("respects cooldown", () => {
-      const state = createSkillState();
+      const state = unlockSkill(createSkillState(), mockSkill, Date.now());
       const now = Date.now();
       const afterCast = castSkill(mockSkill, state, baseContext, now);
       expect(checkTrigger(mockSkill, { ...baseContext, comboCount: 15 }, afterCast.state, now + 1000)).toBe(false);
     });
 
     it("triggers after cooldown expires", () => {
-      const state = createSkillState();
+      const state = unlockSkill(createSkillState(), mockSkill, Date.now());
       const now = Date.now();
       const afterCast = castSkill(mockSkill, state, baseContext, now);
       expect(checkTrigger(mockSkill, { ...baseContext, comboCount: 15 }, afterCast.state, now + 6000)).toBe(true);

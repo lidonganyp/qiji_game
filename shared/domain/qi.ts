@@ -51,6 +51,10 @@ export function consumeQi(state: QiState, cost: number): QiState {
 }
 
 export function regenQi(state: QiState, elapsedSec: number): QiState {
+  if (!Number.isFinite(elapsedSec) || elapsedSec <= 0) {
+    return state;
+  }
+
   const totalRegen = (state.qiRegenPerSec + state.qiRegenBonus) * elapsedSec;
   const newQi = Math.min(state.maxQi, state.currentQi + totalRegen);
 

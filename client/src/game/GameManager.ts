@@ -622,6 +622,9 @@ export class GameManager {
     }
 
     const listing = createTradeListing(listingId, sellerRoleId, itemId, itemName, quantity, price, currency, nowMs);
+    if (!listing) {
+      return { success: false, reason: "invalid_listing" };
+    }
     this.state.tradeListings.push(listing);
     return { success: true, listing };
   }

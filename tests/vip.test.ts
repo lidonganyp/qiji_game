@@ -15,6 +15,7 @@ import {
   activateLifetimeCard,
   VIP_LEVELS
 } from "../shared/domain/vip.js";
+import { FakeVipCloudFunction } from "../server/cloudfunctions/vip/index.js";
 
 describe("VIP Domain", () => {
   describe("createVipState", () => {
@@ -130,6 +131,51 @@ describe("VIP Domain", () => {
       const state = createVipState();
       const newState = activateLifetimeCard(state);
       expect(newState.lifetimeCard).toBe(true);
+    });
+  });
+
+  describe("FakeVipCloudFunction", () => {
+    const meta = {
+      requestId: "vip-recharge-001",
+      roleId: "role_vip_cloud_001",
+      configVersion: "2026.05.03.001",
+      timestamp: 1777800000000,
+      nonce: "vip"
+    };
+
+    it("rejects invalid recharge amounts", () => {
+      const vip = new FakeVipCloudFunction();
+
+      expect(vip.recharge({ meta, amount: 0 })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_INVALID_RECHARGE_AMOUNT"
+      });
+      expect(vip.recharge({ meta: { ...meta, requestId: "vip-recharge-negative" }, amount: -1 })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_INVALID_RECHARGE_AMOUNT"
+      });
+    });
+
+    it("keeps repeated recharge requests idempotent", () => {
+      const vip = new FakeVipCloudFunction();
+
+      const first = vip.recharge({ meta, amount: 100 });
+      const second = vip.recharge({ meta, amount: 100 });
+      const listed = vip.list({ meta: { ...meta, requestId: "vip-list-after-recharge" } });
+
+      expect(first).toEqual(second);
+      expect(listed.data?.state.totalRecharged).toBe(100);
+      expect(listed.data?.state.vipLevel).toBe(4);
+    });
+
+    it("rejects conflicting recharge idempotency keys", () => {
+      const vip = new FakeVipCloudFunction();
+      expect(vip.recharge({ meta, amount: 100 }).ok).toBe(true);
+
+      expect(vip.recharge({ meta, amount: 300 })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_VIP_IDEMPOTENCY_CONFLICT"
+      });
     });
   });
 });

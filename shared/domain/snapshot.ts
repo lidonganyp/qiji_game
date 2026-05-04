@@ -96,13 +96,14 @@ export function buildSnapshotResponse(
   level: number,
   classId: string,
   assetState: PlayerAssetState,
-  redDots: Array<{ entryKey: string; count: number; priority: "low" | "medium" | "high" | "urgent" }>
+  redDots: Array<{ entryKey: string; count: number; priority: "low" | "medium" | "high" | "urgent" }>,
+  nowMs: number = request.meta.timestamp
 ): SnapshotGetResponse {
   const ledgerDelta = filterLedgerDelta(assetState.ledger, request.lastLedgerSeq?.toString());
   const latestLedgerId = getLatestLedgerId(assetState.ledger);
 
   return {
-    serverTime: Date.now(),
+    serverTime: nowMs,
     role: createRoleSnapshot(roleId, name, level, classId),
     balances: { ...assetState.balances },
     inventorySummary: buildInventorySummary(assetState),

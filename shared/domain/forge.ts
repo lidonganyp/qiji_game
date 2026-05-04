@@ -1,7 +1,7 @@
 import { pickWeightedIndex } from "./random.js";
+import type { ForgeChoiceType, ForgeChoiceSource } from "../types/forge.types.js";
 
-export type ForgeChoiceType = "attack" | "defense" | "drop" | "refine" | "utility";
-export type ForgeChoiceSource = "manual" | "recommended_timeout" | "deterministic_weighted";
+export type { ForgeChoiceType, ForgeChoiceSource };
 
 export interface ForgeChoice {
   choiceId: string;

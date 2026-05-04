@@ -53,7 +53,17 @@ export function createTradeListing(
   price: number,
   currency: "xiwei_unbound" | "lingshi",
   nowMs: number
-): TradeListing {
+): TradeListing | null {
+  if (!sellerRoleId || !itemId || !itemName) {
+    return null;
+  }
+  if (!Number.isInteger(quantity) || quantity <= 0) {
+    return null;
+  }
+  if (!Number.isInteger(price) || price <= 0) {
+    return null;
+  }
+
   return {
     listingId,
     sellerRoleId,
@@ -72,6 +82,10 @@ export function buyFromListing(
   listing: TradeListing,
   buyerRoleId: string
 ): { success: boolean; tax: number; reason?: string } {
+  if (!Number.isInteger(listing.quantity) || listing.quantity <= 0 || !Number.isInteger(listing.price) || listing.price <= 0) {
+    return { success: false, tax: 0, reason: "invalid_listing" };
+  }
+
   if (listing.status !== "active") {
     return { success: false, tax: 0, reason: "listing_not_active" };
   }

@@ -113,7 +113,11 @@ export function castSkill(
   nowMs: number
 ): { state: SkillState; effects: SkillCastEffect[] } {
   const skill = state.skills.find((s) => s.skillId === config.skillId);
-  const level = skill?.level ?? 1;
+  if (!skill || skill.level <= 0) {
+    return { state, effects: [] };
+  }
+
+  const level = skill.level;
   const effect = getSkillEffect(config, level);
   const effects = resolveEffects(config, effect, context);
 

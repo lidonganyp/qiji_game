@@ -1,6 +1,8 @@
 import type { ApiRequestMeta } from "./api.types.js";
 import type { AssetLedgerEntry, PlayerAssetState } from "./asset.types.js";
-import type { ForgeChoiceSource, ForgeChoiceType } from "../domain/forge.js";
+
+export type ForgeChoiceType = "attack" | "defense" | "drop" | "refine" | "utility";
+export type ForgeChoiceSource = "manual" | "recommended_timeout" | "deterministic_weighted";
 
 export interface ForgeChoiceView {
   choiceId: string;

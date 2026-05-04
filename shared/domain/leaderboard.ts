@@ -22,7 +22,8 @@ export function updateLeaderboard(
   roleId: string,
   roleName: string,
   value: number,
-  guildName?: string
+  guildName?: string,
+  nowMs: number = 0
 ): { state: LeaderboardState; newRank: number } {
   const filtered = state.entries.filter((e) => e.roleId !== roleId);
 
@@ -42,7 +43,7 @@ export function updateLeaderboard(
   const newRank = ranked.find((e) => e.roleId === roleId)?.rank ?? 0;
 
   return {
-    state: { ...state, entries: ranked, lastUpdatedAt: Date.now() },
+    state: { ...state, entries: ranked, lastUpdatedAt: nowMs },
     newRank
   };
 }

@@ -179,4 +179,22 @@ describe("MVP payment sandbox", () => {
     expect(second.data?.order.roleId).toBe("role_pay_b");
     expect(first.data?.order.orderId).not.toBe(second.data?.order.orderId);
   });
+
+  it("rejects create-order idempotency conflicts", () => {
+    const payment = new FakePaymentCloudFunction(loadConfigRecords("config-data/json"));
+
+    const first = payment.createOrder({
+      meta: { ...meta, requestId: "pay-create-conflict" },
+      productId: "shop_mvp_sandbox_lingshi_001",
+      scene: "mvp_sandbox"
+    });
+    const second = payment.createOrder({
+      meta: { ...meta, requestId: "pay-create-conflict" },
+      productId: "missing_product",
+      scene: "mvp_sandbox"
+    });
+
+    expect(first.ok).toBe(true);
+    expect(second).toMatchObject({ ok: false, errorCode: "ERR_PAY_IDEMPOTENCY_CONFLICT" });
+  });
 });

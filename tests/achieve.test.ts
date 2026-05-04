@@ -9,6 +9,7 @@ import {
   addBattlePassExp,
   claimBattlePassReward
 } from "../shared/domain/achieve.js";
+import { FakeAchieveCloudFunction } from "../server/cloudfunctions/achieve/index.js";
 
 describe("shared/domain achieve", () => {
   describe("createAchievementState", () => {
@@ -61,6 +62,15 @@ describe("shared/domain achieve", () => {
     it("returns unchanged for unknown achievement", () => {
       const state = createAchievementState();
       const result = updateAchievement(state, "unknown_ach", 100);
+      expect(result.newlyCompletedTiers).toHaveLength(0);
+    });
+
+    it("ignores non-positive increments", () => {
+      const state = createAchievementState();
+      const result = updateAchievement(state, "ach_total_chops", -100);
+      const ach = result.state.achievements.find((a) => a.achievementId === "ach_total_chops")!;
+
+      expect(ach.currentValue).toBe(0);
       expect(result.newlyCompletedTiers).toHaveLength(0);
     });
   });
@@ -145,6 +155,14 @@ describe("shared/domain achieve", () => {
 
       expect(result.state.currentLevel).toBe(50);
     });
+
+    it("ignores non-positive battle pass exp", () => {
+      const state = createBattlePassState("season_001");
+      const result = addBattlePassExp(state, -100);
+
+      expect(result.state).toBe(state);
+      expect(result.newUnlocks).toHaveLength(0);
+    });
   });
 
   describe("claimBattlePassReward", () => {
@@ -171,6 +189,76 @@ describe("shared/domain achieve", () => {
       const result = claimBattlePassReward(state, 1, "premium");
 
       expect(result.rewards).toHaveLength(0);
+    });
+  });
+
+  describe("FakeAchieveCloudFunction", () => {
+    const meta = {
+      requestId: "ach-cloud-001",
+      roleId: "role_ach_cloud_001",
+      configVersion: "2026.05.03.001",
+      timestamp: 1777800000000,
+      nonce: "achieve"
+    };
+
+    it("rejects invalid and unknown achievement updates", () => {
+      const achieve = new FakeAchieveCloudFunction();
+
+      expect(achieve.updateAchievement({ meta, achievementId: "ach_total_chops", increment: 0 })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_INVALID_ACHIEVEMENT_INCREMENT"
+      });
+      expect(achieve.updateAchievement({
+        meta: { ...meta, requestId: "ach-cloud-unknown" },
+        achievementId: "unknown_ach",
+        increment: 1
+      })).toMatchObject({ ok: false, errorCode: "ERR_ACHIEVEMENT_NOT_FOUND" });
+    });
+
+    it("keeps repeated achievement updates idempotent", () => {
+      const achieve = new FakeAchieveCloudFunction();
+
+      const first = achieve.updateAchievement({ meta, achievementId: "ach_total_chops", increment: 500 });
+      const second = achieve.updateAchievement({ meta, achievementId: "ach_total_chops", increment: 500 });
+
+      expect(first).toEqual(second);
+      expect(first.data?.achievement.currentValue).toBe(500);
+    });
+
+    it("rejects conflicting achievement idempotency keys", () => {
+      const achieve = new FakeAchieveCloudFunction();
+      expect(achieve.updateAchievement({ meta, achievementId: "ach_total_chops", increment: 500 }).ok).toBe(true);
+
+      expect(achieve.updateAchievement({ meta, achievementId: "ach_boss_kills", increment: 1 })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_ACHIEVEMENT_IDEMPOTENCY_CONFLICT"
+      });
+    });
+
+    it("keeps repeated battle pass exp updates idempotent", () => {
+      const achieve = new FakeAchieveCloudFunction();
+      const bpMeta = { ...meta, requestId: "bp-exp-001" };
+
+      const first = achieve.addBattlePassExp({ meta: bpMeta, exp: 500 });
+      const second = achieve.addBattlePassExp({ meta: bpMeta, exp: 500 });
+
+      expect(first).toEqual(second);
+      expect(first.data?.newLevel).toBeGreaterThan(1);
+    });
+
+    it("rejects invalid and conflicting battle pass exp updates", () => {
+      const achieve = new FakeAchieveCloudFunction();
+      const bpMeta = { ...meta, requestId: "bp-exp-conflict" };
+
+      expect(achieve.addBattlePassExp({ meta: bpMeta, exp: 0 })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_INVALID_BP_EXP"
+      });
+      expect(achieve.addBattlePassExp({ meta: bpMeta, exp: 100 }).ok).toBe(true);
+      expect(achieve.addBattlePassExp({ meta: bpMeta, exp: 200 })).toMatchObject({
+        ok: false,
+        errorCode: "ERR_BP_IDEMPOTENCY_CONFLICT"
+      });
     });
   });
 });

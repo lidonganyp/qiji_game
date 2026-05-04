@@ -18,7 +18,7 @@ export function createVipState(): VipState {
   return { vipLevel: 0, totalRecharged: 0, monthlyCardExpiry: 0, lifetimeCard: false, dailyRefineClaimed: false };
 }
 
-export function getVipLevelDefinition(level: number): VipLevelDefinition | undefined {
+function getVipLevelDefinition(level: number): VipLevelDefinition | undefined {
   return VIP_LEVELS.find((v) => v.vipLevel === level);
 }
 
@@ -57,16 +57,6 @@ export function getBackpackBonus(state: VipState): number {
 export function getExtraDungeonCount(state: VipState): number {
   const def = getVipLevelDefinition(state.vipLevel);
   return def?.extraDungeonCount ?? 0;
-}
-
-export function getStallSlots(state: VipState): number {
-  const def = getVipLevelDefinition(state.vipLevel);
-  return def?.stallSlots ?? 3;
-}
-
-export function getTradeSlots(state: VipState): number {
-  const def = getVipLevelDefinition(state.vipLevel);
-  return def?.tradeSlots ?? 3;
 }
 
 export function getDailyRefineStones(state: VipState): number {

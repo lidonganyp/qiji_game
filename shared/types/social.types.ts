@@ -1,5 +1,4 @@
 import type { ApiRequestMeta } from "./api.types.js";
-import type { TradeStatus } from "./trade.types.js";
 
 export type ChatChannel = "world" | "guild" | "private" | "war_alliance" | "system" | "trade";
 

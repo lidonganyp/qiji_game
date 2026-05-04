@@ -6,6 +6,7 @@ import {
   getTopN,
   getLeaderboardRewards
 } from "../shared/domain/leaderboard.js";
+import { FakeLeaderboardCloudFunction } from "../server/cloudfunctions/leaderboard/index.js";
 
 describe("Leaderboard Domain", () => {
   describe("createLeaderboardState", () => {
@@ -86,6 +87,51 @@ describe("Leaderboard Domain", () => {
 
     it("should return empty for rank > 10", () => {
       expect(getLeaderboardRewards("power", 11)).toEqual([]);
+    });
+  });
+
+  describe("FakeLeaderboardCloudFunction", () => {
+    const meta = {
+      requestId: "leaderboard-update-001",
+      roleId: "role_leaderboard_001",
+      configVersion: "2026.05.03.001",
+      timestamp: 1777800000000,
+      nonce: "leaderboard"
+    };
+
+    it("rejects updates for a different role", () => {
+      const leaderboard = new FakeLeaderboardCloudFunction();
+
+      expect(leaderboard.update({
+        meta,
+        type: "power",
+        roleId: "another_role",
+        roleName: "other",
+        value: 100
+      })).toMatchObject({ ok: false, errorCode: "ERR_ROLE_MISMATCH" });
+    });
+
+    it("rejects invalid leaderboard values", () => {
+      const leaderboard = new FakeLeaderboardCloudFunction();
+
+      expect(leaderboard.update({
+        meta,
+        type: "power",
+        roleId: meta.roleId,
+        roleName: "player",
+        value: -1
+      })).toMatchObject({ ok: false, errorCode: "ERR_INVALID_LEADERBOARD_VALUE" });
+    });
+
+    it("caps query page size", () => {
+      const leaderboard = new FakeLeaderboardCloudFunction();
+      expect(leaderboard.update({ meta, type: "power", roleId: meta.roleId, roleName: "player", value: 100 }).ok).toBe(true);
+
+      const result = leaderboard.query({ meta, type: "power", page: 0, pageSize: 1000 });
+
+      expect(result.ok).toBe(true);
+      expect(result.data?.page).toBe(1);
+      expect(result.data?.entries.length).toBeLessThanOrEqual(100);
     });
   });
 });

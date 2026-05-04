@@ -28,9 +28,25 @@ export class FakeAchieveCloudFunction {
   private achieveStates: Map<string, AchievementState> = new Map();
   private checkInStates: Map<string, CheckInState> = new Map();
   private battlePassStates: Map<string, BattlePassState> = new Map();
+  private achievementUpdateRequests = new Map<string, { achievementId: string; increment: number; response: AchievementUpdateResponse }>();
+  private battlePassExpRequests = new Map<string, { exp: number; response: BattlePassExpResponse }>();
 
   updateAchievement(request: AchievementUpdateRequest): ApiResult<AchievementUpdateResponse> {
     const roleId = request.meta.roleId;
+    const requestKey = `${roleId}:${request.meta.requestId}:achievement-update`;
+    const existing = this.achievementUpdateRequests.get(requestKey);
+    if (existing) {
+      if (existing.achievementId !== request.achievementId || existing.increment !== request.increment) {
+        return { ok: false, errorCode: "ERR_ACHIEVEMENT_IDEMPOTENCY_CONFLICT", messageKey: "error.achievement_idempotency_conflict" };
+      }
+
+      return { ok: true, data: cloneAchievementUpdateResponse(existing.response) };
+    }
+
+    if (!Number.isInteger(request.increment) || request.increment <= 0) {
+      return { ok: false, errorCode: "ERR_INVALID_ACHIEVEMENT_INCREMENT", messageKey: "error.invalid_achievement_increment" };
+    }
+
     const state = this.ensureAchieveState(roleId);
     const result = updateAchievement(state, request.achievementId, request.increment);
 
@@ -46,14 +62,19 @@ export class FakeAchieveCloudFunction {
       };
     });
 
-    return {
-      ok: true,
-      data: {
-        achievement: result.state.achievements.find((a) => a.achievementId === request.achievementId)!,
-        newlyCompletedTiers: result.newlyCompletedTiers,
-        rewards
-      }
+    const achievement = result.state.achievements.find((a) => a.achievementId === request.achievementId);
+    if (!achievement) {
+      return { ok: false, errorCode: "ERR_ACHIEVEMENT_NOT_FOUND", messageKey: "error.achievement_not_found" };
+    }
+
+    const response = {
+      achievement,
+      newlyCompletedTiers: result.newlyCompletedTiers,
+      rewards
     };
+    this.achievementUpdateRequests.set(requestKey, { achievementId: request.achievementId, increment: request.increment, response });
+
+    return { ok: true, data: cloneAchievementUpdateResponse(response) };
   }
 
   doCheckIn(request: CheckInRequest): ApiResult<CheckInResponse> {
@@ -80,21 +101,34 @@ export class FakeAchieveCloudFunction {
 
   addBattlePassExp(request: BattlePassExpRequest): ApiResult<BattlePassExpResponse> {
     const roleId = request.meta.roleId;
+    const requestKey = `${roleId}:${request.meta.requestId}:battle-pass-exp`;
+    const existing = this.battlePassExpRequests.get(requestKey);
+    if (existing) {
+      if (existing.exp !== request.exp) {
+        return { ok: false, errorCode: "ERR_BP_IDEMPOTENCY_CONFLICT", messageKey: "error.bp_idempotency_conflict" };
+      }
+
+      return { ok: true, data: cloneBattlePassExpResponse(existing.response) };
+    }
+
+    if (!Number.isInteger(request.exp) || request.exp <= 0) {
+      return { ok: false, errorCode: "ERR_INVALID_BP_EXP", messageKey: "error.invalid_bp_exp" };
+    }
+
     const state = this.ensureBattlePassState(roleId);
     const previousLevel = state.currentLevel;
     const result = addBattlePassExp(state, request.exp);
 
     this.battlePassStates.set(roleId, result.state);
-
-    return {
-      ok: true,
-      data: {
-        previousLevel,
-        newLevel: result.state.currentLevel,
-        currentExp: result.state.currentExp,
-        newUnlocks: result.newUnlocks
-      }
+    const response = {
+      previousLevel,
+      newLevel: result.state.currentLevel,
+      currentExp: result.state.currentExp,
+      newUnlocks: result.newUnlocks
     };
+    this.battlePassExpRequests.set(requestKey, { exp: request.exp, response });
+
+    return { ok: true, data: cloneBattlePassExpResponse(response) };
   }
 
   claimBattlePass(request: BattlePassClaimRequest): ApiResult<BattlePassClaimResponse> {
@@ -138,4 +172,31 @@ export class FakeAchieveCloudFunction {
     }
     return this.battlePassStates.get(roleId)!;
   }
+}
+
+function cloneAchievementUpdateResponse(response: AchievementUpdateResponse): AchievementUpdateResponse {
+  return {
+    achievement: {
+      ...response.achievement,
+      completedTiers: [...response.achievement.completedTiers]
+    },
+    newlyCompletedTiers: [...response.newlyCompletedTiers],
+    rewards: response.rewards.map((reward) => ({
+      ...reward,
+      items: reward.items.map((item) => ({ ...item }))
+    }))
+  };
+}
+
+function cloneBattlePassExpResponse(response: BattlePassExpResponse): BattlePassExpResponse {
+  return {
+    previousLevel: response.previousLevel,
+    newLevel: response.newLevel,
+    currentExp: response.currentExp,
+    newUnlocks: response.newUnlocks.map((unlock) => ({
+      ...unlock,
+      freeRewards: unlock.freeRewards.map((reward) => ({ ...reward })),
+      premiumRewards: unlock.premiumRewards.map((reward) => ({ ...reward }))
+    }))
+  };
 }

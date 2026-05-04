@@ -26,6 +26,13 @@ export class FakeSkillCloudFunction {
 
   constructor(private readonly records: ConfigRecord[]) {}
 
+  setPlayerProgress(roleId: string, progress: { classId?: string; level?: number; rebirth?: number }): void {
+    const player = this.ensurePlayer(roleId, progress.classId ?? "class_sword_001");
+    player.classId = progress.classId ?? player.classId;
+    player.level = progress.level ?? player.level;
+    player.rebirth = progress.rebirth ?? player.rebirth;
+  }
+
   list(request: SkillListRequest): ApiResult<SkillListResponse> {
     const roleId = request.meta.roleId;
     const player = this.ensurePlayer(roleId, "class_sword_001");
@@ -61,61 +68,75 @@ export class FakeSkillCloudFunction {
   }
 
   upgrade(request: SkillUpgradeRequest): ApiResult<SkillUpgradeResponse> {
-    const roleId = request.meta.roleId;
-    const player = this.ensurePlayer(roleId, "class_sword_001");
-    const config = this.findSkillConfig(request.skillId);
+    try {
+      const roleId = request.meta.roleId;
+      const player = this.ensurePlayer(roleId, "class_sword_001");
+      const config = this.findSkillConfig(request.skillId);
 
-    if (!config) {
-      return { ok: false, errorCode: "ERR_SKILL_NOT_FOUND", messageKey: "error.skill_not_found" };
-    }
-
-    const skill = player.state.skills.find((s) => s.skillId === request.skillId);
-    if (!skill) {
-      return { ok: false, errorCode: "ERR_SKILL_NOT_UNLOCKED", messageKey: "error.skill_not_unlocked" };
-    }
-
-    if (!canUpgradeSkill(player.state, config)) {
-      return { ok: false, errorCode: "ERR_SKILL_MAX_LEVEL", messageKey: "error.skill_max_level" };
-    }
-
-    const cost = getUpgradeCost(config, skill.level);
-    skill.level += 1;
-    const newEffect = getSkillEffect(config, skill.level);
-
-    return {
-      ok: true,
-      data: {
-        skill: { ...skill },
-        newEffect,
-        cost
+      if (!config) {
+        return { ok: false, errorCode: "ERR_SKILL_NOT_FOUND", messageKey: "error.skill_not_found" };
       }
-    };
+
+      const skill = player.state.skills.find((s) => s.skillId === request.skillId);
+      if (!skill) {
+        return { ok: false, errorCode: "ERR_SKILL_NOT_UNLOCKED", messageKey: "error.skill_not_unlocked" };
+      }
+
+      if (!canUpgradeSkill(player.state, config)) {
+        return { ok: false, errorCode: "ERR_SKILL_MAX_LEVEL", messageKey: "error.skill_max_level" };
+      }
+
+      const cost = getUpgradeCost(config, skill.level);
+      skill.level += 1;
+      const newEffect = getSkillEffect(config, skill.level);
+
+      return {
+        ok: true,
+        data: {
+          skill: { ...skill },
+          newEffect,
+          cost
+        }
+      };
+    } catch (err) {
+      return { ok: false, errorCode: "ERR_INTERNAL", messageKey: "error.internal" };
+    }
   }
 
   cast(request: SkillCastRequest): ApiResult<SkillCastResponse> {
-    const roleId = request.meta.roleId;
-    const player = this.ensurePlayer(roleId, "class_sword_001");
-    const nowMs = request.meta.timestamp;
-    const config = this.findSkillConfig(request.skillId);
+    try {
+      const roleId = request.meta.roleId;
+      const player = this.ensurePlayer(roleId, "class_sword_001");
+      const nowMs = request.meta.timestamp;
+      const config = this.findSkillConfig(request.skillId);
 
-    if (!config) {
-      return { ok: false, errorCode: "ERR_SKILL_NOT_FOUND", messageKey: "error.skill_not_found" };
-    }
+      if (!config) {
+        return { ok: false, errorCode: "ERR_SKILL_NOT_FOUND", messageKey: "error.skill_not_found" };
+      }
 
-    if (!checkTrigger(config, request.context, player.state, nowMs)) {
+      this.autoUnlockSkills(player, nowMs);
+      const skill = player.state.skills.find((s) => s.skillId === request.skillId);
+      if (!skill) {
+        return { ok: false, errorCode: "ERR_SKILL_NOT_UNLOCKED", messageKey: "error.skill_not_unlocked" };
+      }
+
+      if (!checkTrigger(config, request.context, player.state, nowMs)) {
+        return {
+          ok: true,
+          data: { cast: false, effects: [] }
+        };
+      }
+
+      const result = castSkill(config, player.state, request.context, nowMs);
+      player.state = result.state;
+
       return {
         ok: true,
-        data: { cast: false, effects: [] }
+        data: { cast: true, effects: result.effects }
       };
+    } catch (err) {
+      return { ok: false, errorCode: "ERR_INTERNAL", messageKey: "error.internal" };
     }
-
-    const result = castSkill(config, player.state, request.context, nowMs);
-    player.state = result.state;
-
-    return {
-      ok: true,
-      data: { cast: true, effects: result.effects }
-    };
   }
 
   private ensurePlayer(roleId: string, classId: string) {

@@ -101,7 +101,8 @@ export function generateShareContent(
 
 export function createShareResponse(
   request: ShareGenerateRequest,
-  shareId: string
+  shareId: string,
+  nowMs: number = request.meta.timestamp
 ): ShareGenerateResponse | null {
   const template = SHARE_TEMPLATES[request.templateId];
   if (!template) return null;
@@ -119,6 +120,6 @@ export function createShareResponse(
     title: content.title,
     body: content.body,
     allowedChannels: template.allowedChannels,
-    expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
+    expiresAt: nowMs + 7 * 24 * 60 * 60 * 1000
   };
 }

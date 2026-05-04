@@ -115,6 +115,22 @@ describe("M0 local forge adapter flow", () => {
     );
     expect(secondComplete.data?.assetSnapshot.ledger).toHaveLength(1);
   });
+
+  it("does not allow changing choice after completion", () => {
+    const adapter = new LocalForgeAdapter(new FakeForgeCloudFunction(loadConfigRecords("config-data/json")));
+    const enter = adapter.enter({ meta: { ...meta, requestId: "test-run-completed-choice" }, stageId: "forge_stage_001" });
+    expect(enter.ok).toBe(true);
+
+    const firstComplete = adapter.complete({ meta, runId: enter.data!.runId });
+    const lateChoose = adapter.choose({ meta, runId: enter.data!.runId, choiceId: "forge_choice_drop_001" });
+    const secondComplete = adapter.complete({ meta, runId: enter.data!.runId });
+
+    expect(firstComplete.ok).toBe(true);
+    expect(lateChoose).toMatchObject({ ok: false, errorCode: "ERR_FORGE_RUN_COMPLETED" });
+    expect(secondComplete.ok).toBe(true);
+    expect(secondComplete.data?.choiceId).toBe(firstComplete.data?.choiceId);
+    expect(secondComplete.data?.rewards).toEqual(firstComplete.data?.rewards);
+  });
 });
 
 function moveForgeChoiceToFront(records: ConfigRecord[], choiceId: string): ConfigRecord[] {

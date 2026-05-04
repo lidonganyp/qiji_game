@@ -17,6 +17,7 @@ import {
 export class FakeSocialCloudFunction {
   private messages: ChatMessage[] = [];
   private messageIdCounter = 0;
+  private chatRequests = new Map<string, { channel: ChatChannel; content: string; response: ChatSendResponse }>();
   private rateLimits: Map<string, ChatRateLimitState> = new Map();
   private friends: Map<string, FriendInfo[]> = new Map();
   private profiles: Map<string, { level: number; isVip: boolean }> = new Map();
@@ -27,6 +28,20 @@ export class FakeSocialCloudFunction {
 
   sendChat(request: ChatSendRequest): ApiResult<ChatSendResponse> {
     const roleId = request.meta.roleId;
+    const requestKey = `${roleId}:${request.meta.requestId}:chat-send`;
+    const existing = this.chatRequests.get(requestKey);
+    if (existing) {
+      if (existing.channel !== request.channel || existing.content !== request.content) {
+        return { ok: false, errorCode: "ERR_CHAT_IDEMPOTENCY_CONFLICT", messageKey: "chat.idempotency_conflict" };
+      }
+
+      return { ok: true, data: { ...existing.response } };
+    }
+
+    if (request.channel === "system") {
+      return { ok: false, errorCode: "ERR_CHAT_SYSTEM_FORBIDDEN", messageKey: "chat.system_forbidden" };
+    }
+
     const profile = this.profiles.get(roleId) ?? { level: 1, isVip: false };
 
     const rateLimitKey = `${roleId}:${request.channel}`;
@@ -60,20 +75,24 @@ export class FakeSocialCloudFunction {
 
     this.messages.push(message);
 
+    const response = {
+      messageId,
+      filteredContent: message.content,
+      serverTime: message.serverTime
+    };
+    this.chatRequests.set(requestKey, { channel: request.channel, content: request.content, response });
+
     return {
       ok: true,
-      data: {
-        messageId,
-        filteredContent: message.content,
-        serverTime: message.serverTime
-      }
+      data: { ...response }
     };
   }
 
   getHistory(channel: ChatChannel, limit: number = 50): ApiResult<{ messages: ChatMessage[] }> {
+    const resolvedLimit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 100) : 50;
     const filtered = this.messages
       .filter((m) => m.channel === channel)
-      .slice(-limit);
+      .slice(-resolvedLimit);
 
     return { ok: true, data: { messages: filtered } };
   }

@@ -11,6 +11,7 @@ import {
   cancelListing,
   expireListings
 } from "../shared/domain/trade.js";
+import { FakeTradeCloudFunction } from "../server/cloudfunctions/trade/index.js";
 
 describe("Trade Domain", () => {
   describe("calculateTradeTax", () => {
@@ -81,16 +82,22 @@ describe("Trade Domain", () => {
     it("should create a listing", () => {
       const now = Date.now();
       const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now);
-      expect(listing.listingId).toBe("L1");
-      expect(listing.status).toBe("active");
-      expect(listing.expiresAt).toBeGreaterThan(now);
+      expect(listing?.listingId).toBe("L1");
+      expect(listing?.status).toBe("active");
+      expect(listing?.expiresAt).toBeGreaterThan(now);
+    });
+
+    it("should reject invalid listing values", () => {
+      const now = Date.now();
+      expect(createTradeListing("L1", "seller1", "item1", "神剑", 1, 0, "lingshi", now)).toBeNull();
+      expect(createTradeListing("L2", "seller1", "item1", "神剑", 0, 1000, "lingshi", now)).toBeNull();
     });
   });
 
   describe("buyFromListing", () => {
     it("should allow buying active listing", () => {
       const now = Date.now();
-      const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now);
+      const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now)!;
       const result = buyFromListing(listing, "buyer1");
       expect(result.success).toBe(true);
       expect(result.tax).toBe(50);
@@ -98,14 +105,14 @@ describe("Trade Domain", () => {
 
     it("should not allow buying own listing", () => {
       const now = Date.now();
-      const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now);
+      const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now)!;
       const result = buyFromListing(listing, "seller1");
       expect(result.success).toBe(false);
     });
 
     it("should not allow buying sold listing", () => {
       const now = Date.now();
-      const listing = { ...createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now), status: "sold" as const };
+      const listing = { ...createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now)!, status: "sold" as const };
       const result = buyFromListing(listing, "buyer1");
       expect(result.success).toBe(false);
     });
@@ -114,13 +121,13 @@ describe("Trade Domain", () => {
   describe("cancelListing", () => {
     it("should allow owner to cancel", () => {
       const now = Date.now();
-      const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now);
+      const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now)!;
       expect(cancelListing(listing, "seller1").success).toBe(true);
     });
 
     it("should not allow non-owner to cancel", () => {
       const now = Date.now();
-      const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now);
+      const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now)!;
       expect(cancelListing(listing, "other").success).toBe(false);
     });
   });
@@ -128,9 +135,49 @@ describe("Trade Domain", () => {
   describe("expireListings", () => {
     it("should expire old listings", () => {
       const now = Date.now();
-      const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now - 25 * 60 * 60 * 1000);
+      const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now - 25 * 60 * 60 * 1000)!;
       const result = expireListings([listing], now);
       expect(result[0].status).toBe("expired");
+    });
+  });
+
+  describe("FakeTradeCloudFunction", () => {
+    const meta = {
+      requestId: "trade-cloud-001",
+      roleId: "role_trade_cloud_001",
+      configVersion: "2026.05.03.001",
+      timestamp: 1777800000000,
+      nonce: "trade"
+    };
+
+    it("caps list page size and normalizes invalid pages", () => {
+      const trade = new FakeTradeCloudFunction();
+      trade.setVipLevel(meta.roleId, 200);
+      for (let index = 0; index < 120; index += 1) {
+        const listed = trade.listItem({
+          meta: { ...meta, requestId: `trade-list-${index}` },
+          itemId: `item_${index}`,
+          price: 100 + index,
+          currency: "lingshi"
+        });
+        expect(listed.ok).toBe(true);
+      }
+
+      const result = trade.list({ meta, page: 0, pageSize: 1000 });
+
+      expect(result.ok).toBe(true);
+      expect(result.data?.page).toBe(1);
+      expect(result.data?.listings).toHaveLength(100);
+      expect(result.data?.total).toBe(120);
+    });
+
+    it("rejects invalid listing prices at the cloud boundary", () => {
+      const trade = new FakeTradeCloudFunction();
+
+      expect(trade.listItem({ meta, itemId: "item_bad", price: 0, currency: "lingshi" })).toMatchObject({
+        ok: false,
+        errorCode: "invalid_price"
+      });
     });
   });
 });

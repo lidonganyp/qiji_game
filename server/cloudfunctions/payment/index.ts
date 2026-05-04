@@ -13,6 +13,7 @@ import { InMemoryAssetStore } from "../../runtime/inMemoryAssetStore.js";
 
 interface PaymentOrderRecord extends PaymentOrderView {
   requestId: string;
+  scene: ShopPayCreateRequest["scene"];
   rewards: ForgeReward[];
 }
 
@@ -27,89 +28,101 @@ export class FakePaymentCloudFunction {
   ) {}
 
   createOrder(request: ShopPayCreateRequest): ApiResult<ShopPayCreateResponse> {
-    const requestKey = paymentRequestKey(request.meta.roleId, request.meta.requestId);
-    const existingOrderId = this.requestIndex.get(requestKey);
-    if (existingOrderId) {
-      const existing = this.orders.get(existingOrderId);
-      if (existing) {
-        return okCreateResponse(request.meta.requestId, existing);
+    try {
+      const requestKey = paymentRequestKey(request.meta.roleId, request.meta.requestId);
+      const existingOrderId = this.requestIndex.get(requestKey);
+      if (existingOrderId) {
+        const existing = this.orders.get(existingOrderId);
+        if (existing) {
+          if (existing.productId !== request.productId || existing.scene !== request.scene) {
+            return error("ERR_PAY_IDEMPOTENCY_CONFLICT", "error.pay_idempotency_conflict");
+          }
+          return okCreateResponse(request.meta.requestId, existing);
+        }
       }
+
+      const product = this.findProduct(request.productId);
+      if (!product || product.payType !== "iap" || product.currencyType !== "cny") {
+        return error("ERR_CONFIG_MISSING", "error.config_missing");
+      }
+
+      const orderId = `${request.meta.roleId}:${product.productId}:${request.meta.requestId}`;
+      const order: PaymentOrderRecord = {
+        orderId,
+        requestId: request.meta.requestId,
+        scene: request.scene,
+        roleId: request.meta.roleId,
+        productId: product.productId,
+        amount: product.price,
+        currencyType: "cny",
+        status: "created",
+        rewards: product.items.map((item) => ({
+          itemId: item.itemId,
+          amount: item.amount,
+          bindRule: "bound"
+        }))
+      };
+
+      this.orders.set(orderId, order);
+      this.requestIndex.set(requestKey, orderId);
+
+      return okCreateResponse(request.meta.requestId, order);
+    } catch (err) {
+      return error("ERR_INTERNAL", "error.internal");
     }
-
-    const product = this.findProduct(request.productId);
-    if (!product || product.payType !== "iap" || product.currencyType !== "cny") {
-      return error("ERR_CONFIG_MISSING", "error.config_missing");
-    }
-
-    const orderId = `${request.meta.roleId}:${product.productId}:${request.meta.requestId}`;
-    const order: PaymentOrderRecord = {
-      orderId,
-      requestId: request.meta.requestId,
-      roleId: request.meta.roleId,
-      productId: product.productId,
-      amount: product.price,
-      currencyType: "cny",
-      status: "created",
-      rewards: product.items.map((item) => ({
-        itemId: item.itemId,
-        amount: item.amount,
-        bindRule: "bound"
-      }))
-    };
-
-    this.orders.set(orderId, order);
-    this.requestIndex.set(requestKey, orderId);
-
-    return okCreateResponse(request.meta.requestId, order);
   }
 
   callback(request: PayCallbackRequest): ApiResult<PayCallbackResponse> {
-    if (request.sandboxSignature !== "sandbox-ok") {
-      return error("ERR_PAY_INVALID_SIGNATURE", "error.pay_invalid_signature");
-    }
-
-    const order = this.orders.get(request.orderId);
-    if (!order) {
-      return error("ERR_CONFIG_MISSING", "error.config_missing");
-    }
-
-    const existingOrderId = this.channelIndex.get(request.channelTradeNo);
-    if (existingOrderId && existingOrderId !== request.orderId) {
-      return error("ERR_PAY_DUPLICATE_CALLBACK", "error.pay_duplicate_callback");
-    }
-
-    if (order.status === "risk_hold") {
-      return error("ERR_PAY_RISK_HOLD", "error.pay_risk_hold");
-    }
-
-    if (order.status === "delivered") {
-      if (isSameSuccessfulCallback(order, request)) {
-        return this.deliverOrder(order, request.timestamp);
+    try {
+      if (request.sandboxSignature !== "sandbox-ok") {
+        return error("ERR_PAY_INVALID_SIGNATURE", "error.pay_invalid_signature");
       }
-      return error("ERR_PAY_ORDER_CLOSED", "error.pay_order_closed");
-    }
 
-    if (order.status !== "created") {
-      return error("ERR_PAY_ORDER_CLOSED", "error.pay_order_closed");
-    }
+      const order = this.orders.get(request.orderId);
+      if (!order) {
+        return error("ERR_CONFIG_MISSING", "error.config_missing");
+      }
 
-    if (request.status !== "success") {
-      order.status = "risk_hold";
-      return error("ERR_PAY_ORDER_CLOSED", "error.pay_order_closed");
-    }
+      const existingOrderId = this.channelIndex.get(request.channelTradeNo);
+      if (existingOrderId && existingOrderId !== request.orderId) {
+        return error("ERR_PAY_DUPLICATE_CALLBACK", "error.pay_duplicate_callback");
+      }
 
-    if (request.paidAmount !== order.amount) {
-      order.status = "risk_hold";
+      if (order.status === "risk_hold") {
+        return error("ERR_PAY_RISK_HOLD", "error.pay_risk_hold");
+      }
+
+      if (order.status === "delivered") {
+        if (isSameSuccessfulCallback(order, request)) {
+          return this.deliverOrder(order, request.timestamp);
+        }
+        return error("ERR_PAY_ORDER_CLOSED", "error.pay_order_closed");
+      }
+
+      if (order.status !== "created") {
+        return error("ERR_PAY_ORDER_CLOSED", "error.pay_order_closed");
+      }
+
+      if (request.status !== "success") {
+        order.status = "risk_hold";
+        return error("ERR_PAY_ORDER_CLOSED", "error.pay_order_closed");
+      }
+
+      if (request.paidAmount !== order.amount) {
+        order.status = "risk_hold";
+        order.channelTradeNo = request.channelTradeNo;
+        this.channelIndex.set(request.channelTradeNo, order.orderId);
+        return error("ERR_PAY_AMOUNT_MISMATCH", "error.pay_amount_mismatch");
+      }
+
+      order.status = "paid";
       order.channelTradeNo = request.channelTradeNo;
       this.channelIndex.set(request.channelTradeNo, order.orderId);
-      return error("ERR_PAY_AMOUNT_MISMATCH", "error.pay_amount_mismatch");
+
+      return this.deliverOrder(order, request.timestamp);
+    } catch (err) {
+      return error("ERR_INTERNAL", "error.internal");
     }
-
-    order.status = "paid";
-    order.channelTradeNo = request.channelTradeNo;
-    this.channelIndex.set(request.channelTradeNo, order.orderId);
-
-    return this.deliverOrder(order, request.timestamp);
   }
 
   private deliverOrder(order: PaymentOrderRecord, createdAt: number): ApiResult<PayCallbackResponse> {

@@ -22,7 +22,7 @@ export const ACTIVITY_REWARDS: ActivityReward[] = [
   { pointsRequired: 200, rewards: [{ itemId: "legendary_chest_01", amount: 1 }], claimed: false }
 ];
 
-export function createDailyTaskState(): DailyTaskState {
+export function createDailyTaskState(nowMs: number = 0): DailyTaskState {
   const tasks: DailyTaskProgress[] = DAILY_TASK_DEFINITIONS.map((def) => ({
     taskId: def.taskId,
     currentCount: 0,
@@ -33,13 +33,13 @@ export function createDailyTaskState(): DailyTaskState {
   return {
     tasks,
     activityPoints: 0,
-    lastResetAt: Date.now()
+    lastResetAt: nowMs
   };
 }
 
-export function createOfflineGainState(): OfflineGainState {
+export function createOfflineGainState(nowMs: number = 0): OfflineGainState {
   return {
-    lastOnlineAt: Date.now(),
+    lastOnlineAt: nowMs,
     maxOfflineHours: 12,
     efficiencyRate: 0.5
   };
@@ -50,6 +50,10 @@ export function updateTaskProgress(
   taskId: string,
   increment: number
 ): { state: DailyTaskState; completed: boolean } {
+  if (!Number.isInteger(increment) || increment <= 0) {
+    return { state, completed: false };
+  }
+
   const taskIndex = state.tasks.findIndex((t) => t.taskId === taskId);
   if (taskIndex === -1) return { state, completed: false };
 
