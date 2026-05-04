@@ -114,7 +114,7 @@ export function buildSnapshotResponse(
       equippedCount: assetState.equipment.filter((e) => e.equipped).length,
       buildTags: extractBuildTags(assetState.equipment)
     },
-    ledgerSeq: latestLedgerId ? parseInt(latestLedgerId.split("_").pop() ?? "0", 10) : 0,
+    ledgerSeq: assetState.ledger.length,
     ledgerDelta,
     redDots
   };

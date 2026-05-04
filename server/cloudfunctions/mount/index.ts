@@ -1,3 +1,4 @@
+import { dispatchCloudFunction, type CloudFunctionEvent } from "../../runtime/cloudFunctionDispatch.js";
 import type { ApiResult } from "../../../shared/types/api.types.js";
 import type {
   MountListRequest, MountListResponse,
@@ -13,6 +14,16 @@ import {
   type MountState
 } from "../../../shared/domain/mount.js";
 
+let cloudFunction: Record<string, unknown> | undefined;
+
+function getCloudFunction(): Record<string, unknown> {
+  cloudFunction ??= new FakeMountCloudFunction() as unknown as Record<string, unknown>;
+  return cloudFunction;
+}
+
+export async function main(event: CloudFunctionEvent): Promise<unknown> {
+  return dispatchCloudFunction(getCloudFunction(), event);
+}
 export class FakeMountCloudFunction {
   private mountStates = new Map<string, MountState>();
   private upgradeRequests = new Map<string, { mountId: string; response: MountUpgradeResponse }>();

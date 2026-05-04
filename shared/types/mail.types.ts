@@ -1,3 +1,5 @@
+import type { AssetLedgerEntry, PlayerAssetState } from "./asset.types.js";
+
 export type MailType = "system" | "guild" | "trade" | "compensation" | "payment" | "season";
 
 export interface MailAttachment {
@@ -49,6 +51,9 @@ export interface MailClaimAttachmentRequest {
 export interface MailClaimAttachmentResponse {
   claimedItems: { itemId: string; amount: number }[];
   mail: MailItem;
+  assetApplied: boolean;
+  ledgerEntries: AssetLedgerEntry[];
+  assetSnapshot: PlayerAssetState;
 }
 
 export interface MailClaimAllRequest {
@@ -58,6 +63,9 @@ export interface MailClaimAllRequest {
 export interface MailClaimAllResponse {
   claimedItems: { itemId: string; amount: number }[];
   unclaimedMails: number;
+  assetApplied: boolean;
+  ledgerEntries: AssetLedgerEntry[];
+  assetSnapshot: PlayerAssetState;
 }
 
 export interface MailDeleteRequest {

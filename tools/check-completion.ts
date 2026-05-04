@@ -43,7 +43,11 @@ const checks: CompletionCheck[] = [
   },
   {
     area: "deployable cloud functions",
-    status: deployManifest.length > 0 && deployManifest.every((name) => cloudFunctions.withMain.includes(name)) ? "ready" : "blocked",
+    status: deployManifest.length > 0
+      && deployManifest.every((name) => cloudFunctions.withMain.includes(name))
+      && cloudFunctions.fakeOnly.length === 0
+      ? "ready"
+      : "blocked",
     detail: `manifest=${deployManifest.join(",")}; withMain=${cloudFunctions.withMain.join(",") || "none"}; fakeOnly=${cloudFunctions.fakeOnly.join(",") || "none"}`
   },
   {

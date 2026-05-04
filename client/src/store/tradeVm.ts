@@ -42,7 +42,7 @@ export class TradeVm {
     return this.snapshot();
   }
 
-  listItem(itemId: string, price: number, currency: "xiwei_unbound" | "lingshi"): TradeVmState {
+  listItem(itemId: string, price: number, currency: "xianyu_unbound" | "lingshi"): TradeVmState {
     const result = this.adapter.listItem({ meta: this.metaFactory(), itemId, price, currency });
     if (!result.ok || !result.data) {
       this.vmState = { ...this.vmState, errorCode: result.errorCode };

@@ -4,9 +4,8 @@
  * @LastEditors: bansomin
  * @LastEditTime: 2024-03-31 01:20:18
  */
-import { oops } from "db://oops-framework/core/Oops";
-import { AsyncQueue, NextFunction } from "db://oops-framework/libs/collection/AsyncQueue";
-import { ecs } from "db://oops-framework/libs/ecs/ECS";
+import { AsyncQueue, ecs, oops } from "../../../oops/OopsBridge";
+import type { NextFunction } from "../../../oops/OopsBridge";
 import { Initialize } from "../Initialize";
 import { LoadingViewComp } from "../view/LoadingViewComp";
 

@@ -1,3 +1,4 @@
+import { dispatchCloudFunction, type CloudFunctionEvent } from "../../runtime/cloudFunctionDispatch.js";
 import type { ApiResult } from "../../../shared/types/api.types.js";
 import type {
   DailyTaskUpdateRequest,
@@ -16,11 +17,26 @@ import {
   resetDailyTasks,
   calcOfflineGains
 } from "../../../shared/domain/daily.js";
+import { InMemoryAssetStore } from "../../runtime/inMemoryAssetStore.js";
+import { applyRewardAssets, toBoundRewards } from "../../runtime/rewardAssets.js";
 
+let cloudFunction: Record<string, unknown> | undefined;
+
+function getCloudFunction(): Record<string, unknown> {
+  cloudFunction ??= new FakeDailyCloudFunction() as unknown as Record<string, unknown>;
+  return cloudFunction;
+}
+
+export async function main(event: CloudFunctionEvent): Promise<unknown> {
+  return dispatchCloudFunction(getCloudFunction(), event);
+}
 export class FakeDailyCloudFunction {
   private taskStates: Map<string, DailyTaskState> = new Map();
   private offlineStates: Map<string, ReturnType<typeof createOfflineGainState>> = new Map();
   private taskUpdateRequests = new Map<string, { taskId: string; increment: number; response: DailyTaskUpdateResponse }>();
+  private taskClaimRequests = new Map<string, { taskId: string; response: DailyTaskClaimResponse }>();
+
+  constructor(private readonly assetStore = new InMemoryAssetStore()) {}
 
   updateTask(request: DailyTaskUpdateRequest): ApiResult<DailyTaskUpdateResponse> {
     const roleId = request.meta.roleId;
@@ -57,6 +73,15 @@ export class FakeDailyCloudFunction {
 
   claimTask(request: DailyTaskClaimRequest): ApiResult<DailyTaskClaimResponse> {
     const roleId = request.meta.roleId;
+    const requestKey = `${roleId}:${request.meta.requestId}:daily-claim`;
+    const existing = this.taskClaimRequests.get(requestKey);
+    if (existing) {
+      if (existing.taskId !== request.taskId) {
+        return { ok: false, errorCode: "ERR_DAILY_IDEMPOTENCY_CONFLICT", messageKey: "error.daily_idempotency_conflict" };
+      }
+      return { ok: true, data: cloneTaskClaimResponse(existing.response) };
+    }
+
     const state = this.ensureTaskState(roleId, request.meta.timestamp);
     const result = claimTaskReward(state, request.taskId);
 
@@ -64,18 +89,33 @@ export class FakeDailyCloudFunction {
       return { ok: false, errorCode: "ERR_TASK_NOT_COMPLETED", messageKey: "error.task_not_completed" };
     }
 
+    const assets = applyRewardAssets({
+      assetStore: this.assetStore,
+      roleId,
+      rewards: toBoundRewards(result.definition.rewardItems),
+      source: "daily",
+      operationId: `daily:${request.taskId}:${state.lastResetAt}:claim`,
+      createdAt: request.meta.timestamp
+    });
+    if (!assets.ok || !assets.data) {
+      return { ok: false, errorCode: assets.errorCode, messageKey: assets.messageKey };
+    }
+
     this.taskStates.set(roleId, result.state);
+    const response = {
+      task: result.state.tasks.find((t) => t.taskId === request.taskId)!,
+      rewards: {
+        exp: result.definition.rewardExp,
+        gold: result.definition.rewardGold,
+        items: result.definition.rewardItems
+      },
+      ...assets.data
+    };
+    this.taskClaimRequests.set(requestKey, { taskId: request.taskId, response });
 
     return {
       ok: true,
-      data: {
-        task: result.state.tasks.find((t) => t.taskId === request.taskId)!,
-        rewards: {
-          exp: result.definition.rewardExp,
-          gold: result.definition.rewardGold,
-          items: result.definition.rewardItems
-        }
-      }
+      data: cloneTaskClaimResponse(response)
     };
   }
 
@@ -117,5 +157,30 @@ function cloneTaskUpdateResponse(response: DailyTaskUpdateResponse): DailyTaskUp
   return {
     task: { ...response.task },
     completed: response.completed
+  };
+}
+
+function cloneTaskClaimResponse(response: DailyTaskClaimResponse): DailyTaskClaimResponse {
+  return {
+    task: { ...response.task },
+    rewards: {
+      exp: response.rewards.exp,
+      gold: response.rewards.gold,
+      items: response.rewards.items.map((item) => ({ ...item }))
+    },
+    assetApplied: response.assetApplied,
+    ledgerEntries: response.ledgerEntries.map((entry) => ({ ...entry })),
+    assetSnapshot: {
+      roleId: response.assetSnapshot.roleId,
+      balances: { ...response.assetSnapshot.balances },
+      inventory: response.assetSnapshot.inventory.map((stack) => ({ ...stack })),
+      equipment: response.assetSnapshot.equipment.map((equipment) => ({
+        ...equipment,
+        affixes: equipment.affixes.map((affix) => ({ ...affix })),
+        buildTags: [...equipment.buildTags]
+      })),
+      ledger: response.assetSnapshot.ledger.map((entry) => ({ ...entry })),
+      appliedOperations: [...response.assetSnapshot.appliedOperations]
+    }
   };
 }

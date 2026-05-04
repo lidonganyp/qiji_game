@@ -585,7 +585,7 @@ export class GameManager {
     itemName: string,
     quantity: number,
     price: number,
-    currency: "xiwei_unbound" | "lingshi",
+    currency: "xianyu_unbound" | "lingshi",
     nowMs: number,
     options?: {
       referencePrice?: number;

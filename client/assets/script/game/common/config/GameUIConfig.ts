@@ -4,8 +4,8 @@
  * @LastEditTime: 2023-02-15 09:38:36
  */
 
-import { LayerType } from "db://oops-framework/core/gui/layer/LayerEnum";
-import { UIConfig } from "db://oops-framework/core/gui/layer/UIConfig";
+import { LayerType } from "../../../oops/OopsBridge";
+import type { UIConfig } from "../../../oops/OopsBridge";
 
 /** 界面唯一标识（方便服务器通过编号数据触发界面打开） */
 export enum UIID {

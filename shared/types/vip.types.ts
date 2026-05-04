@@ -1,3 +1,5 @@
+import type { AssetLedgerEntry, PlayerAssetState } from "./asset.types.js";
+
 export interface VipLevelDefinition {
   vipLevel: number;
   totalRecharge: number;
@@ -45,4 +47,7 @@ export interface VipClaimDailyRequest {
 export interface VipClaimDailyResponse {
   state: VipState;
   rewards: { itemId: string; amount: number }[];
+  assetApplied: boolean;
+  ledgerEntries: AssetLedgerEntry[];
+  assetSnapshot: PlayerAssetState;
 }

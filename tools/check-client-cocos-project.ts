@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const clientRoot = join(process.cwd(), "client");
@@ -21,6 +21,10 @@ const requiredPaths = [
 
 const missing = requiredPaths.filter((relativePath) => !existsSync(join(clientRoot, relativePath)));
 const scriptFiles = listTypeScriptFiles(join(clientRoot, "assets", "script"));
+const enabledSkyboxes = findEnabledSkyboxes([
+  join(clientRoot, "assets", "main.scene"),
+  join(clientRoot, "library")
+]);
 
 const result = {
   name: packageJson.name,
@@ -29,11 +33,13 @@ const result = {
   requiredCreatorVersion: "3.8.7",
   missing,
   scriptFileCount: scriptFiles.length,
+  enabledSkyboxes,
   status:
     packageJson.name === "oops-game-kit" &&
     packageJson.creator?.version === "3.8.7" &&
     missing.length === 0 &&
-    scriptFiles.length > 0
+    scriptFiles.length > 0 &&
+    enabledSkyboxes.length === 0
       ? "ready"
       : "invalid"
 };
@@ -56,4 +62,48 @@ function listTypeScriptFiles(dir: string): string[] {
     }
     return entry.isFile() && entry.name.endsWith(".ts") ? [fullPath] : [];
   });
+}
+
+function findEnabledSkyboxes(paths: string[]): string[] {
+  return paths.flatMap((path) => {
+    if (!existsSync(path)) {
+      return [];
+    }
+
+    if (statSync(path).isFile()) {
+      return skyboxEnabledInFile(path) ? [path] : [];
+    }
+
+    const entries = readdirSync(path, { withFileTypes: true });
+    return entries.flatMap((entry) => {
+      const fullPath = join(path, entry.name);
+      if (entry.isDirectory()) {
+        return findEnabledSkyboxes([fullPath]);
+      }
+      if (!entry.isFile() || (!entry.name.endsWith(".json") && !entry.name.endsWith(".scene"))) {
+        return [];
+      }
+      return skyboxEnabledInFile(fullPath) ? [fullPath] : [];
+    });
+  });
+}
+
+function skyboxEnabledInFile(path: string): boolean {
+  const content = readFileSync(path, "utf8");
+  if (!content.includes('"cc.SkyboxInfo"')) {
+    return false;
+  }
+
+  const value = JSON.parse(content) as unknown;
+  const records = Array.isArray(value) ? value : [value];
+  return records.some(
+    (record) =>
+      isRecord(record) &&
+      record.__type__ === "cc.SkyboxInfo" &&
+      record._enabled === true
+  );
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }

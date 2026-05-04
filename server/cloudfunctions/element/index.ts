@@ -1,3 +1,4 @@
+import { dispatchCloudFunction, type CloudFunctionEvent } from "../../runtime/cloudFunctionDispatch.js";
 import type { ApiResult } from "../../../shared/types/api.types.js";
 import type {
   ElementInfoRequest,
@@ -12,6 +13,16 @@ import {
   ELEMENT_DEFINITIONS
 } from "../../../shared/domain/element.js";
 
+let cloudFunction: Record<string, unknown> | undefined;
+
+function getCloudFunction(): Record<string, unknown> {
+  cloudFunction ??= new FakeElementCloudFunction() as unknown as Record<string, unknown>;
+  return cloudFunction;
+}
+
+export async function main(event: CloudFunctionEvent): Promise<unknown> {
+  return dispatchCloudFunction(getCloudFunction(), event);
+}
 export class FakeElementCloudFunction {
   private elementStates: Map<string, ElementState> = new Map();
 

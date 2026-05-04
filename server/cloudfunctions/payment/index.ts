@@ -1,3 +1,4 @@
+import { dispatchCloudFunction, type CloudFunctionEvent } from "../../runtime/cloudFunctionDispatch.js";
 import type { ApiResult } from "../../../shared/types/api.types.js";
 import type { ConfigRecord, ShopConfig } from "../../../shared/types/config.types.js";
 import type { ForgeReward } from "../../../shared/types/forge.types.js";
@@ -17,6 +18,16 @@ interface PaymentOrderRecord extends PaymentOrderView {
   rewards: ForgeReward[];
 }
 
+let cloudFunction: Record<string, unknown> | undefined;
+
+function getCloudFunction(): Record<string, unknown> {
+  cloudFunction ??= new FakePaymentCloudFunction([]) as unknown as Record<string, unknown>;
+  return cloudFunction;
+}
+
+export async function main(event: CloudFunctionEvent): Promise<unknown> {
+  return dispatchCloudFunction(getCloudFunction(), event);
+}
 export class FakePaymentCloudFunction {
   private readonly orders = new Map<string, PaymentOrderRecord>();
   private readonly requestIndex = new Map<string, string>();

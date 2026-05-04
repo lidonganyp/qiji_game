@@ -89,16 +89,8 @@ export {
 } from "./share.js";
 
 export {
-  createPaymentOrder,
   getProduct,
-  isOrderExpired,
-  markOrderPaid,
-  markOrderDelivered,
-  markOrderRiskHold,
-  getOrderRewards,
-  validatePayCallback,
-  buildPayCallbackResponse,
-  generateOrderId
+  getOrderRewards
 } from "./payment.js";
 
 export {

@@ -1,8 +1,5 @@
 import { _decorator } from "cc";
-import { gui } from "db://oops-framework/core/gui/Gui";
-import { LayerType } from "db://oops-framework/core/gui/layer/LayerEnum";
-import { ecs } from "db://oops-framework/libs/ecs/ECS";
-import { CCView } from "db://oops-framework/module/common/CCView";
+import { CCView, ecs, gui, LayerType } from "../../../oops/OopsBridge";
 import { Account } from "../Account";
 
 const { ccclass, property } = _decorator;

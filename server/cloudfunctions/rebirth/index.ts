@@ -1,3 +1,4 @@
+import { dispatchCloudFunction, type CloudFunctionEvent } from "../../runtime/cloudFunctionDispatch.js";
 import type { ApiResult } from "../../../shared/types/api.types.js";
 import type { ConfigRecord, RebirthConfig } from "../../../shared/types/config.types.js";
 import type {
@@ -9,6 +10,16 @@ import type {
 } from "../../../shared/types/rebirth.types.js";
 import { createRebirthState, canRebirth, attemptRebirth } from "../../../shared/domain/rebirth.js";
 
+let cloudFunction: Record<string, unknown> | undefined;
+
+function getCloudFunction(): Record<string, unknown> {
+  cloudFunction ??= new FakeRebirthCloudFunction([]) as unknown as Record<string, unknown>;
+  return cloudFunction;
+}
+
+export async function main(event: CloudFunctionEvent): Promise<unknown> {
+  return dispatchCloudFunction(getCloudFunction(), event);
+}
 export class FakeRebirthCloudFunction {
   private rebirthStates: Map<string, ReturnType<typeof createRebirthState>> = new Map();
   private playerLevels: Map<string, number> = new Map();

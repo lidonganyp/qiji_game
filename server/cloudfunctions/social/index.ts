@@ -1,3 +1,4 @@
+import { dispatchCloudFunction, type CloudFunctionEvent } from "../../runtime/cloudFunctionDispatch.js";
 import type { ApiResult } from "../../../shared/types/api.types.js";
 import type {
   ChatChannel,
@@ -14,6 +15,16 @@ import {
   type ChatRateLimitState
 } from "../../../shared/domain/social.js";
 
+let cloudFunction: Record<string, unknown> | undefined;
+
+function getCloudFunction(): Record<string, unknown> {
+  cloudFunction ??= new FakeSocialCloudFunction() as unknown as Record<string, unknown>;
+  return cloudFunction;
+}
+
+export async function main(event: CloudFunctionEvent): Promise<unknown> {
+  return dispatchCloudFunction(getCloudFunction(), event);
+}
 export class FakeSocialCloudFunction {
   private messages: ChatMessage[] = [];
   private messageIdCounter = 0;

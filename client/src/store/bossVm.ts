@@ -1,11 +1,20 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
+import type { AssetLedgerEntry, PlayerAssetState } from "../../../shared/types/asset.types.js";
 import type { BossState } from "../../../shared/domain/boss.js";
+
+interface BossRewardResponse {
+  rank: number;
+  rewards: Array<{ itemId: string; amount: number }>;
+  assetApplied: boolean;
+  ledgerEntries: AssetLedgerEntry[];
+  assetSnapshot: PlayerAssetState;
+}
 
 export interface BossAdapter {
   spawn(request: { meta: { roleId: string }; bossId: string }): ApiResult<{ boss: BossState }>;
   attack(request: { meta: { roleId: string }; bossId: string; power: number }): ApiResult<{ boss: BossState; damageDealt: number }>;
   state(request: { meta: { roleId: string }; bossId: string }): ApiResult<{ boss: BossState | null }>;
-  reward(request: { meta: { roleId: string }; bossId: string }): ApiResult<{ rank: number; rewards: Array<{ itemId: string; amount: number }> }>;
+  reward(request: { meta: { roleId: string; timestamp?: number }; bossId: string }): ApiResult<BossRewardResponse>;
 }
 
 export type BossVmStatus = "idle" | "spawned" | "fighting" | "dead" | "rewarded" | "error";
@@ -13,7 +22,7 @@ export type BossVmStatus = "idle" | "spawned" | "fighting" | "dead" | "rewarded"
 export interface BossVmState {
   status: BossVmStatus;
   boss: BossState | null;
-  lastReward: { rank: number; rewards: Array<{ itemId: string; amount: number }> } | null;
+  lastReward: BossRewardResponse | null;
   errorCode?: string;
 }
 

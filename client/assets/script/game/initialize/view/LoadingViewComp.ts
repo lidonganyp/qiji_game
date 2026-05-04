@@ -5,11 +5,7 @@
  * @LastEditTime: 2024-03-31 01:17:02
  */
 import { _decorator } from "cc";
-import { gui } from "db://oops-framework/core/gui/Gui";
-import { LayerType } from "db://oops-framework/core/gui/layer/LayerEnum";
-import { oops } from "db://oops-framework/core/Oops";
-import { ecs } from "db://oops-framework/libs/ecs/ECS";
-import { CCViewVM } from "db://oops-framework/module/common/CCViewVM";
+import { CCViewVM, ecs, gui, LayerType, oops } from "../../../oops/OopsBridge";
 import { DemoViewComp } from "../../account/view/DemoViewComp";
 import { smc } from "../../common/SingletonModuleComp";
 import { Initialize } from "../Initialize";

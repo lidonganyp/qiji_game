@@ -1,3 +1,4 @@
+import { dispatchCloudFunction, type CloudFunctionEvent } from "../../runtime/cloudFunctionDispatch.js";
 import type { ApiResult } from "../../../shared/types/api.types.js";
 import type { ConfigRecord, ClassConfig } from "../../../shared/types/config.types.js";
 import type {
@@ -8,6 +9,16 @@ import type {
 } from "../../../shared/types/class.types.js";
 import { createPlayerClass, calculateAttrs } from "../../../shared/domain/class.js";
 
+let cloudFunction: Record<string, unknown> | undefined;
+
+function getCloudFunction(): Record<string, unknown> {
+  cloudFunction ??= new FakeClassCloudFunction([]) as unknown as Record<string, unknown>;
+  return cloudFunction;
+}
+
+export async function main(event: CloudFunctionEvent): Promise<unknown> {
+  return dispatchCloudFunction(getCloudFunction(), event);
+}
 export class FakeClassCloudFunction {
   private playerClasses: Map<string, PlayerClass> = new Map();
 

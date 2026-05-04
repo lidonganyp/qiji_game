@@ -38,6 +38,7 @@ function calculateDungeonScore(input) {
 }
 
 // shared/domain/assets.ts
+var MVP_INVENTORY_CAPACITY = 40;
 function createPlayerAssetState(roleId) {
   return {
     roleId,
@@ -51,6 +52,7 @@ function createPlayerAssetState(roleId) {
 function grantRewards(input) {
   if (input.state.appliedOperations.includes(input.operationId)) {
     return {
+      ok: true,
       state: input.state,
       applied: false,
       ledgerEntries: input.state.ledger.filter(
@@ -61,6 +63,9 @@ function grantRewards(input) {
   const balances = { ...input.state.balances };
   const inventory = input.state.inventory.map((stack) => ({ ...stack }));
   const ledgerEntries = [];
+  if (!canFitInventoryRewards(input.state, input.rewards, input.currencyItemIds)) {
+    return assetGrantError(input.state, "ERR_INVENTORY_FULL", "error.inventory_full");
+  }
   input.rewards.forEach((reward, index) => {
     assertPositiveInteger(reward.amount, reward.itemId);
     if (input.currencyItemIds.includes(reward.itemId)) {
@@ -80,6 +85,7 @@ function grantRewards(input) {
     });
   });
   return {
+    ok: true,
     state: {
       roleId: input.state.roleId,
       balances,
@@ -105,6 +111,29 @@ function addInventoryStack(inventory, reward) {
     return;
   }
   inventory.push({ ...reward });
+}
+function canFitInventoryRewards(state, rewards, currencyItemIds) {
+  const inventory = state.inventory.map((stack) => ({ ...stack }));
+  for (const reward of rewards) {
+    if (currencyItemIds.includes(reward.itemId)) {
+      continue;
+    }
+    const existing = inventory.find(
+      (stack) => stack.itemId === reward.itemId && stack.bindRule === reward.bindRule
+    );
+    if (existing) {
+      continue;
+    }
+    const used = inventory.length + state.equipment.filter((item) => !item.equipped).length;
+    if (used >= MVP_INVENTORY_CAPACITY) {
+      return false;
+    }
+    inventory.push({ ...reward });
+  }
+  return true;
+}
+function assetGrantError(state, errorCode, messageKey) {
+  return { ok: false, state, applied: false, ledgerEntries: [], errorCode, messageKey };
 }
 function assertPositiveInteger(amount, itemId) {
   if (!Number.isInteger(amount) || amount <= 0) {
@@ -265,6 +294,9 @@ async function handleComplete(openid, req) {
       createdAt: now,
       currencyItemIds: MVP_CURRENCY_ITEM_IDS
     });
+    if (!grant.ok) {
+      return { errorCode: grant.errorCode, messageKey: grant.messageKey };
+    }
     const completeResult = {
       grade: scoreResult.grade,
       score: scoreResult.score,
@@ -280,6 +312,9 @@ async function handleComplete(openid, req) {
   });
   if (!result) {
     return { success: false, reason: "session_not_in_progress" };
+  }
+  if ("errorCode" in result) {
+    return { success: false, reason: result.errorCode, messageKey: result.messageKey };
   }
   return toDungeonCompleteResponse(existingSession.sessionId, result);
 }
@@ -363,6 +398,9 @@ var FakeDungeonCloudFunction = class {
       operationId: `dungeon:${run.runId}:complete`,
       createdAt: request.meta.timestamp
     });
+    if (!grant.ok) {
+      return { ok: false, errorCode: grant.errorCode, messageKey: grant.messageKey };
+    }
     run.status = "completed";
     run.result = {
       runId: run.runId,
@@ -469,12 +507,21 @@ async function getPersistentAssetState(assetRef, roleId) {
   const existing = await getOptionalDoc(assetRef);
   return existing ?? createPlayerAssetState(roleId);
 }
+function isDocumentNotFoundError(error) {
+  const candidate = error;
+  const code = String(candidate.code ?? candidate.errCode ?? "").toLowerCase();
+  const message = String(candidate.message ?? "").toLowerCase();
+  return code === "database_document_not_exist" || code === "document_not_found" || message.includes("document not exist") || message.includes("document not found");
+}
 async function getOptionalDoc(docRef) {
   try {
     const doc = await docRef.get();
     return doc.data;
-  } catch {
-    return null;
+  } catch (error) {
+    if (isDocumentNotFoundError(error)) {
+      return null;
+    }
+    throw error;
   }
 }
 var InMemoryDungeonAssetStore = class {
@@ -489,11 +536,14 @@ var InMemoryDungeonAssetStore = class {
       createdAt: input.createdAt,
       currencyItemIds: MVP_CURRENCY_ITEM_IDS
     });
-    this.states.set(input.roleId, result.state);
+    if (result.ok) {
+      this.states.set(input.roleId, result.state);
+    }
     return result;
   }
 };
 export {
   FakeDungeonCloudFunction,
+  isDocumentNotFoundError,
   main
 };

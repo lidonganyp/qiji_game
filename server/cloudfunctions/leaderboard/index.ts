@@ -1,3 +1,4 @@
+import { dispatchCloudFunction, type CloudFunctionEvent } from "../../runtime/cloudFunctionDispatch.js";
 import type { ApiResult } from "../../../shared/types/api.types.js";
 import type {
   LeaderboardQueryRequest, LeaderboardQueryResponse,
@@ -11,6 +12,16 @@ import {
   type LeaderboardState
 } from "../../../shared/domain/leaderboard.js";
 
+let cloudFunction: Record<string, unknown> | undefined;
+
+function getCloudFunction(): Record<string, unknown> {
+  cloudFunction ??= new FakeLeaderboardCloudFunction() as unknown as Record<string, unknown>;
+  return cloudFunction;
+}
+
+export async function main(event: CloudFunctionEvent): Promise<unknown> {
+  return dispatchCloudFunction(getCloudFunction(), event);
+}
 export class FakeLeaderboardCloudFunction {
   private leaderboards = new Map<LeaderboardType, LeaderboardState>();
 

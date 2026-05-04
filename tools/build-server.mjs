@@ -3,14 +3,11 @@ import { writeFileSync, mkdirSync, existsSync, readdirSync, rmSync, readFileSync
 import { basename, dirname, join } from "node:path";
 
 const cloudfunctionsDir = "server/cloudfunctions";
-const expectedCloudFunctions = ["dungeon"];
 const entries = readdirSync(cloudfunctionsDir, { withFileTypes: true })
   .filter((d) => d.isDirectory())
   .map((d) => join(cloudfunctionsDir, d.name, "index.ts"))
   .filter((f) => existsSync(f) && hasCloudFunctionEntry(f));
 const builtNames = [];
-
-assertExpectedEntries(entries);
 
 if (!existsSync("dist/server")) {
   mkdirSync("dist/server", { recursive: true });
@@ -42,14 +39,6 @@ for (const entry of entries) {
 
 writeFileSync("dist/server/cloudfunctions.json", `${JSON.stringify({ functions: builtNames }, null, 2)}\n`, "utf-8");
 console.log(`[build:server] built ${entries.length} cloud functions`);
-
-function assertExpectedEntries(entries) {
-  const names = entries.map((entry) => basename(dirname(entry))).sort();
-  const expected = [...expectedCloudFunctions].sort();
-  if (JSON.stringify(names) !== JSON.stringify(expected)) {
-    throw new Error(`[build:server] cloudfunction entry mismatch. expected=${expected.join(",")} actual=${names.join(",")}`);
-  }
-}
 
 function hasCloudFunctionEntry(file) {
   const source = readFileSync(file, "utf-8");

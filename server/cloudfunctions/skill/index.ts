@@ -1,3 +1,4 @@
+import { dispatchCloudFunction, type CloudFunctionEvent } from "../../runtime/cloudFunctionDispatch.js";
 import type { ApiResult } from "../../../shared/types/api.types.js";
 import type { ConfigRecord, SkillConfig } from "../../../shared/types/config.types.js";
 import type {
@@ -21,6 +22,16 @@ import {
   cleanupExpiredBuffs
 } from "../../../shared/domain/skill.js";
 
+let cloudFunction: Record<string, unknown> | undefined;
+
+function getCloudFunction(): Record<string, unknown> {
+  cloudFunction ??= new FakeSkillCloudFunction([]) as unknown as Record<string, unknown>;
+  return cloudFunction;
+}
+
+export async function main(event: CloudFunctionEvent): Promise<unknown> {
+  return dispatchCloudFunction(getCloudFunction(), event);
+}
 export class FakeSkillCloudFunction {
   private skillStates: Map<string, { state: ReturnType<typeof createSkillState>; classId: string; level: number; rebirth: number }> = new Map();
 

@@ -26,7 +26,7 @@
     "build:server": "node tools/build-server.mjs",
     "build": "npm run build:shared && npm run build:client && npm run build:server",
     "deploy:cloudfunctions": "node tools/deploy-cloudfunctions.mjs",
-    "release": "npm run verify && npm run stage:m0 && npm run stage:mvp && npm run build && npm run deploy:cloudfunctions && npm run completion:check",
+    "release": "npm run verify && npm run stage:m0 && npm run stage:mvp && npm run build && npm run completion:check && npm run deploy:cloudfunctions",
     "verify": "npm run typecheck && npm run domain:purity && npm run test && npm run config:validate && npm run m0:forge && npm run mvp:payment && npm run mvp:share && npm run mvp:snapshot && npm run mvp:equipment && npm run mvp:refine && npm run uat:smoke && npm run economy:sim && npm run client:cocos"
   },
   "devDependencies": {

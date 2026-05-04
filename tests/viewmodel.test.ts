@@ -124,7 +124,20 @@ describe("BossVm", () => {
       spawn: vi.fn(() => ok({ boss: bossState })),
       attack: vi.fn(),
       state: vi.fn(),
-      reward: vi.fn(() => ok({ rank: 1, rewards: [{ itemId: "chest", amount: 1 }] }))
+      reward: vi.fn(() => ok({
+        rank: 1,
+        rewards: [{ itemId: "chest", amount: 1 }],
+        assetApplied: true,
+        ledgerEntries: [],
+        assetSnapshot: {
+          roleId: meta.roleId,
+          balances: {},
+          inventory: [{ itemId: "chest", amount: 1, bindRule: "bound" as const }],
+          equipment: [],
+          ledger: [],
+          appliedOperations: []
+        }
+      }))
     };
     const vm = new BossVm(adapter, metaFactory);
     vm.spawn("WB001");

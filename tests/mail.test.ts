@@ -10,6 +10,8 @@ import {
   getUnreadCount,
   getMailsWithUnclaimedAttachments
 } from "../shared/domain/mail.js";
+import { FakeMailCloudFunction } from "../server/cloudfunctions/mail/index.js";
+import { InMemoryAssetStore } from "../server/runtime/inMemoryAssetStore.js";
 
 describe("Mail Domain", () => {
   describe("createMailState", () => {
@@ -136,5 +138,42 @@ describe("Mail Domain", () => {
       const result = sendMail(state, "system", "系统", "标题", "内容", [], now);
       expect(getUnreadCount(result.state)).toBe(1);
     });
+  });
+});
+
+describe("FakeMailCloudFunction", () => {
+  const meta = {
+    requestId: "mail-cloud-001",
+    roleId: "role_mail_cloud_001",
+    configVersion: "2026.05.03.001",
+    timestamp: 1777800000000,
+    nonce: "mail"
+  };
+
+  it("applies claimed attachments to the asset ledger idempotently", () => {
+    const assetStore = new InMemoryAssetStore();
+    const mail = new FakeMailCloudFunction(assetStore);
+    const sent = mail.sendSystemMail({
+      meta,
+      targetRoleId: meta.roleId,
+      subject: "reward",
+      body: "reward",
+      attachments: [{ itemId: "item_refine_stone", amount: 2 }],
+      mailType: "system",
+      expiryDays: 7
+    });
+    expect(sent.ok).toBe(true);
+
+    const claimMeta = { ...meta, requestId: "mail-claim-asset" };
+    const first = mail.claimAttachment({ meta: claimMeta, mailId: sent.data!.mailId });
+    const second = mail.claimAttachment({ meta: claimMeta, mailId: sent.data!.mailId });
+
+    expect(first.ok).toBe(true);
+    expect(second.ok).toBe(true);
+    expect(first.data?.assetApplied).toBe(true);
+    expect(second.data?.assetSnapshot.ledger).toHaveLength(1);
+    expect(assetStore.getSnapshot(meta.roleId).inventory).toEqual([
+      { itemId: "item_refine_stone", amount: 2, bindRule: "bound" }
+    ]);
   });
 });

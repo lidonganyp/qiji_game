@@ -1,4 +1,5 @@
 import type { ApiRequestMeta } from "./api.types.js";
+import type { AssetLedgerEntry, PlayerAssetState } from "./asset.types.js";
 
 export type AchievementId = string;
 
@@ -42,6 +43,9 @@ export interface AchievementUpdateResponse {
   achievement: AchievementProgress;
   newlyCompletedTiers: number[];
   rewards: { tier: number; items: { itemId: string; amount: number }[]; title?: string }[];
+  assetApplied: boolean;
+  ledgerEntries: AssetLedgerEntry[];
+  assetSnapshot: PlayerAssetState;
 }
 
 export type CheckInDay = 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -68,6 +72,9 @@ export interface CheckInResponse {
   rewards: { itemId: string; amount: number }[];
   isSpecial: boolean;
   nextDay: CheckInDay;
+  assetApplied: boolean;
+  ledgerEntries: AssetLedgerEntry[];
+  assetSnapshot: PlayerAssetState;
 }
 
 export type BattlePassType = "free" | "premium";
@@ -110,4 +117,7 @@ export interface BattlePassClaimResponse {
   level: number;
   passType: BattlePassType;
   rewards: { itemId: string; amount: number }[];
+  assetApplied: boolean;
+  ledgerEntries: AssetLedgerEntry[];
+  assetSnapshot: PlayerAssetState;
 }

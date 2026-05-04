@@ -8,6 +8,7 @@ import {
   calcOfflineGains
 } from "../shared/domain/daily.js";
 import { FakeDailyCloudFunction } from "../server/cloudfunctions/daily/index.js";
+import { InMemoryAssetStore } from "../server/runtime/inMemoryAssetStore.js";
 
 describe("shared/domain daily", () => {
   describe("createDailyTaskState", () => {
@@ -190,6 +191,26 @@ describe("shared/domain daily", () => {
         ok: false,
         errorCode: "ERR_DAILY_IDEMPOTENCY_CONFLICT"
       });
+    });
+
+    it("applies claimed task item rewards to the asset ledger idempotently", () => {
+      const assetStore = new InMemoryAssetStore();
+      const daily = new FakeDailyCloudFunction(assetStore);
+      const claimMeta = { ...meta, requestId: "daily-claim-reward" };
+      expect(daily.updateTask({ meta, taskId: "daily_refine_5", increment: 5 }).ok).toBe(true);
+
+      const first = daily.claimTask({ meta: claimMeta, taskId: "daily_refine_5" });
+      const second = daily.claimTask({ meta: claimMeta, taskId: "daily_refine_5" });
+
+      expect(first.ok).toBe(true);
+      expect(second.ok).toBe(true);
+      expect(first.data?.assetApplied).toBe(true);
+      expect(second.data?.assetApplied).toBe(true);
+      expect(first.data?.assetSnapshot.inventory).toEqual([
+        { itemId: "item_refine_stone", amount: 3, bindRule: "bound" }
+      ]);
+      expect(second.data?.assetSnapshot.ledger).toHaveLength(1);
+      expect(assetStore.getSnapshot(meta.roleId).ledger).toHaveLength(1);
     });
   });
 });

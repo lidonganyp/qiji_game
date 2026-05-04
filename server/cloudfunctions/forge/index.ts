@@ -1,3 +1,4 @@
+import { dispatchCloudFunction, type CloudFunctionEvent } from "../../runtime/cloudFunctionDispatch.js";
 import { resolveForgeChoice, type ForgeChoice } from "../../../shared/domain/forge.js";
 import { deterministicUnit, pickWeightedIndex } from "../../../shared/domain/random.js";
 import type { ApiResult } from "../../../shared/types/api.types.js";
@@ -28,6 +29,16 @@ interface ForgeRunState {
   completeResponse?: ForgeCompleteResponse;
 }
 
+let cloudFunction: Record<string, unknown> | undefined;
+
+function getCloudFunction(): Record<string, unknown> {
+  cloudFunction ??= new FakeForgeCloudFunction([]) as unknown as Record<string, unknown>;
+  return cloudFunction;
+}
+
+export async function main(event: CloudFunctionEvent): Promise<unknown> {
+  return dispatchCloudFunction(getCloudFunction(), event);
+}
 export class FakeForgeCloudFunction {
   private readonly records: ConfigRecord[];
   private readonly runs = new Map<string, ForgeRunState>();

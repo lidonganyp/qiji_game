@@ -16,6 +16,8 @@ import {
   getMailAttachmentMaxCount,
   getLeaderboardUpdateInterval
 } from "../shared/domain/retention.js";
+import { FakeRetentionCloudFunction } from "../server/cloudfunctions/retention/index.js";
+import { InMemoryAssetStore } from "../server/runtime/inMemoryAssetStore.js";
 
 describe("retention domain", () => {
   describe("tutorial system", () => {
@@ -252,5 +254,29 @@ describe("retention domain", () => {
     it("unknown type defaults to 60 seconds", () => {
       expect(getLeaderboardUpdateInterval("unknown")).toBe(60000);
     });
+  });
+});
+
+describe("FakeRetentionCloudFunction", () => {
+  const meta = {
+    requestId: "retention-cloud-001",
+    roleId: "role_retention_cloud_001",
+    configVersion: "2026.05.03.001",
+    timestamp: 1777800000000,
+    nonce: "retention"
+  };
+
+  it("applies tutorial rewards to the asset ledger idempotently", () => {
+    const assetStore = new InMemoryAssetStore();
+    const retention = new FakeRetentionCloudFunction(assetStore);
+
+    const first = retention.tutorialComplete({ meta, stepId: "class_select" });
+    const second = retention.tutorialComplete({ meta, stepId: "class_select" });
+
+    expect(first.ok).toBe(true);
+    expect(second.ok).toBe(true);
+    expect(first.data?.assetApplied).toBe(true);
+    expect(second.data).toEqual(first.data);
+    expect(assetStore.getSnapshot(meta.roleId).ledger).toHaveLength(1);
   });
 });

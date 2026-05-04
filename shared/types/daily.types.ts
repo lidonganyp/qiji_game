@@ -1,4 +1,5 @@
 import type { ApiRequestMeta } from "./api.types.js";
+import type { AssetLedgerEntry, PlayerAssetState } from "./asset.types.js";
 
 export type DailyTaskId = string;
 
@@ -49,6 +50,9 @@ export interface DailyTaskClaimRequest {
 export interface DailyTaskClaimResponse {
   task: DailyTaskProgress;
   rewards: { exp: number; gold: number; items: { itemId: string; amount: number }[] };
+  assetApplied: boolean;
+  ledgerEntries: AssetLedgerEntry[];
+  assetSnapshot: PlayerAssetState;
 }
 
 export interface ActivityReward {

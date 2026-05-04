@@ -20,6 +20,7 @@ import { FakeDungeonCloudFunction } from "../server/cloudfunctions/dungeon/index
 import { FakeRebirthCloudFunction } from "../server/cloudfunctions/rebirth/index.js";
 import { FakeSkillCloudFunction } from "../server/cloudfunctions/skill/index.js";
 import { FakeSocialCloudFunction } from "../server/cloudfunctions/social/index.js";
+import { InMemoryAssetStore } from "../server/runtime/inMemoryAssetStore.js";
 import { applyDamage, createBossState } from "../shared/domain/boss.js";
 import { createEquipmentInstance, createPlayerAssetState } from "../shared/domain/assets.js";
 import { attemptRefine } from "../shared/domain/refine.js";
@@ -165,7 +166,8 @@ describe("security hardening regressions", () => {
   });
 
   it("keeps boss reward claiming idempotent", () => {
-    const boss = new FakeBossCloudFunction([bossConfig()]);
+    const assetStore = new InMemoryAssetStore();
+    const boss = new FakeBossCloudFunction([bossConfig()], assetStore);
     const spawn = boss.spawn({ meta, bossId: "WB_TEST" });
     expect(spawn.ok).toBe(true);
 
@@ -180,6 +182,8 @@ describe("security hardening regressions", () => {
     expect(first.ok).toBe(true);
     expect(second.ok).toBe(true);
     expect(second.data).toEqual(first.data);
+    expect(first.data?.assetApplied).toBe(true);
+    expect(assetStore.getSnapshot(meta.roleId).ledger).toHaveLength(2);
   });
 
   it("updates chat rate limit state after a successful send", () => {

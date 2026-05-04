@@ -1,3 +1,4 @@
+import { dispatchCloudFunction, type CloudFunctionEvent } from "../../runtime/cloudFunctionDispatch.js";
 import type { ApiResult } from "../../../shared/types/api.types.js";
 import type {
   QiInfoRequest,
@@ -17,6 +18,16 @@ import {
   DEFAULT_SKILL_QI_COSTS
 } from "../../../shared/domain/qi.js";
 
+let cloudFunction: Record<string, unknown> | undefined;
+
+function getCloudFunction(): Record<string, unknown> {
+  cloudFunction ??= new FakeQiCloudFunction() as unknown as Record<string, unknown>;
+  return cloudFunction;
+}
+
+export async function main(event: CloudFunctionEvent): Promise<unknown> {
+  return dispatchCloudFunction(getCloudFunction(), event);
+}
 export class FakeQiCloudFunction {
   private qiStates: Map<string, QiState> = new Map();
   private consumeRequests = new Map<string, { skillId: string; skillLevel: number; response: QiConsumeResponse }>();

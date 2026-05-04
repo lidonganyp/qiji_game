@@ -51,7 +51,7 @@ export function createTradeListing(
   itemName: string,
   quantity: number,
   price: number,
-  currency: "xiwei_unbound" | "lingshi",
+  currency: "xianyu_unbound" | "lingshi",
   nowMs: number
 ): TradeListing | null {
   if (!sellerRoleId || !itemId || !itemName) {

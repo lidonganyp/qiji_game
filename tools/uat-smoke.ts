@@ -24,9 +24,9 @@ const refine = new FakeRefineCloudFunction(records, assetStore);
 const share = new FakeShareCloudFunction(records);
 const snapshot = new FakeSnapshotCloudFunction(assetStore);
 const leaderboard = new FakeLeaderboardCloudFunction();
-const mail = new FakeMailCloudFunction();
-const trade = new FakeTradeCloudFunction();
-const vip = new FakeVipCloudFunction();
+const mail = new FakeMailCloudFunction(assetStore);
+const trade = new FakeTradeCloudFunction(assetStore);
+const vip = new FakeVipCloudFunction(assetStore);
 const pet = new FakePetCloudFunction();
 const mount = new FakeMountCloudFunction();
 const wing = new FakeWingCloudFunction();
@@ -70,6 +70,20 @@ assetStore.grantRewards({
   rewards: [{ itemId: "item_refine_stone", amount: 10, bindRule: "bound" }],
   source: "gm",
   operationId: "gm:uat-refine-stones",
+  createdAt: baseMeta.timestamp
+});
+assetStore.grantRewards({
+  roleId: baseMeta.roleId,
+  rewards: [{ itemId: "item_refine_stone", amount: 1, bindRule: "unbound" }],
+  source: "gm",
+  operationId: "gm:uat-trade-stone",
+  createdAt: baseMeta.timestamp
+});
+assetStore.grantRewards({
+  roleId: buyerMeta.roleId,
+  rewards: [{ itemId: "item_lingshi", amount: 100, bindRule: "bound" }],
+  source: "gm",
+  operationId: "gm:uat-buyer-lingshi",
   createdAt: baseMeta.timestamp
 });
 

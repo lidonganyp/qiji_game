@@ -10,6 +10,7 @@ import {
   claimBattlePassReward
 } from "../shared/domain/achieve.js";
 import { FakeAchieveCloudFunction } from "../server/cloudfunctions/achieve/index.js";
+import { InMemoryAssetStore } from "../server/runtime/inMemoryAssetStore.js";
 
 describe("shared/domain achieve", () => {
   describe("createAchievementState", () => {
@@ -259,6 +260,38 @@ describe("shared/domain achieve", () => {
         ok: false,
         errorCode: "ERR_BP_IDEMPOTENCY_CONFLICT"
       });
+    });
+
+    it("applies achievement tier rewards to the asset ledger", () => {
+      const assetStore = new InMemoryAssetStore();
+      const achieve = new FakeAchieveCloudFunction(assetStore);
+
+      const result = achieve.updateAchievement({
+        meta: { ...meta, requestId: "ach-tier-reward" },
+        achievementId: "ach_total_chops",
+        increment: 1000
+      });
+
+      expect(result.ok).toBe(true);
+      expect(result.data?.assetApplied).toBe(true);
+      expect(result.data?.assetSnapshot.inventory).toEqual([
+        { itemId: "gold_pouch_01", amount: 1, bindRule: "bound" }
+      ]);
+      expect(assetStore.getSnapshot(meta.roleId).ledger[0]).toMatchObject({ source: "achieve" });
+    });
+
+    it("applies check-in and battle pass rewards to the asset ledger", () => {
+      const assetStore = new InMemoryAssetStore();
+      const achieve = new FakeAchieveCloudFunction(assetStore);
+
+      const checkIn = achieve.doCheckIn({ meta: { ...meta, requestId: "check-in-asset" } });
+      const battlePass = achieve.claimBattlePass({ meta: { ...meta, requestId: "bp-claim-asset" }, level: 1, passType: "free" });
+
+      expect(checkIn.ok).toBe(true);
+      expect(checkIn.data?.assetApplied).toBe(true);
+      expect(battlePass.ok).toBe(true);
+      expect(battlePass.data?.assetApplied).toBe(true);
+      expect(assetStore.getSnapshot(meta.roleId).ledger).toHaveLength(2);
     });
   });
 });

@@ -1,3 +1,4 @@
+import { dispatchCloudFunction, type CloudFunctionEvent } from "../../runtime/cloudFunctionDispatch.js";
 import type { ApiResult } from "../../../shared/types/api.types.js";
 import type {
   AchievementUpdateRequest,
@@ -23,13 +24,29 @@ import {
   ACHIEVEMENT_DEFINITIONS,
   CHECK_IN_REWARDS
 } from "../../../shared/domain/achieve.js";
+import { InMemoryAssetStore } from "../../runtime/inMemoryAssetStore.js";
+import { applyRewardAssets, emptyRewardAssets, toBoundRewards } from "../../runtime/rewardAssets.js";
 
+let cloudFunction: Record<string, unknown> | undefined;
+
+function getCloudFunction(): Record<string, unknown> {
+  cloudFunction ??= new FakeAchieveCloudFunction() as unknown as Record<string, unknown>;
+  return cloudFunction;
+}
+
+export async function main(event: CloudFunctionEvent): Promise<unknown> {
+  return dispatchCloudFunction(getCloudFunction(), event);
+}
 export class FakeAchieveCloudFunction {
   private achieveStates: Map<string, AchievementState> = new Map();
   private checkInStates: Map<string, CheckInState> = new Map();
   private battlePassStates: Map<string, BattlePassState> = new Map();
   private achievementUpdateRequests = new Map<string, { achievementId: string; increment: number; response: AchievementUpdateResponse }>();
   private battlePassExpRequests = new Map<string, { exp: number; response: BattlePassExpResponse }>();
+  private checkInRequests = new Map<string, CheckInResponse>();
+  private battlePassClaimRequests = new Map<string, { level: number; passType: BattlePassClaimRequest["passType"]; response: BattlePassClaimResponse }>();
+
+  constructor(private readonly assetStore = new InMemoryAssetStore()) {}
 
   updateAchievement(request: AchievementUpdateRequest): ApiResult<AchievementUpdateResponse> {
     const roleId = request.meta.roleId;
@@ -50,8 +67,6 @@ export class FakeAchieveCloudFunction {
     const state = this.ensureAchieveState(roleId);
     const result = updateAchievement(state, request.achievementId, request.increment);
 
-    this.achieveStates.set(roleId, result.state);
-
     const rewards = result.newlyCompletedTiers.map((tier) => {
       const def = ACHIEVEMENT_DEFINITIONS.find((d) => d.achievementId === request.achievementId);
       const tierDef = def?.tiers.find((t) => t.tier === tier);
@@ -67,11 +82,26 @@ export class FakeAchieveCloudFunction {
       return { ok: false, errorCode: "ERR_ACHIEVEMENT_NOT_FOUND", messageKey: "error.achievement_not_found" };
     }
 
+    const flatRewards = toBoundRewards(rewards.flatMap((reward) => reward.items));
+    const assets = applyRewardAssets({
+      assetStore: this.assetStore,
+      roleId,
+      rewards: flatRewards,
+      source: "achieve",
+      operationId: `achieve:${request.achievementId}:${result.newlyCompletedTiers.join(",") || "progress"}`,
+      createdAt: request.meta.timestamp
+    });
+    if (!assets.ok || !assets.data) {
+      return { ok: false, errorCode: assets.errorCode, messageKey: assets.messageKey };
+    }
+
     const response = {
       achievement,
       newlyCompletedTiers: result.newlyCompletedTiers,
-      rewards
+      rewards,
+      ...assets.data
     };
+    this.achieveStates.set(roleId, result.state);
     this.achievementUpdateRequests.set(requestKey, { achievementId: request.achievementId, increment: request.increment, response });
 
     return { ok: true, data: cloneAchievementUpdateResponse(response) };
@@ -79,6 +109,12 @@ export class FakeAchieveCloudFunction {
 
   doCheckIn(request: CheckInRequest): ApiResult<CheckInResponse> {
     const roleId = request.meta.roleId;
+    const requestKey = `${roleId}:${request.meta.requestId}:check-in`;
+    const existing = this.checkInRequests.get(requestKey);
+    if (existing) {
+      return { ok: true, data: cloneCheckInResponse(existing) };
+    }
+
     const state = this.ensureCheckInState(roleId);
     const result = checkIn(state, request.meta.timestamp);
 
@@ -86,16 +122,31 @@ export class FakeAchieveCloudFunction {
       return { ok: false, errorCode: "ERR_ALREADY_CHECKED_IN", messageKey: "error.already_checked_in" };
     }
 
+    const assets = applyRewardAssets({
+      assetStore: this.assetStore,
+      roleId,
+      rewards: toBoundRewards(result.reward.rewards),
+      source: "achieve",
+      operationId: `achieve:checkin:${roleId}:${result.reward.day}:${currentDayKey(request.meta.timestamp)}`,
+      createdAt: request.meta.timestamp
+    });
+    if (!assets.ok || !assets.data) {
+      return { ok: false, errorCode: assets.errorCode, messageKey: assets.messageKey };
+    }
+
     this.checkInStates.set(roleId, result.state);
+    const response = {
+      day: result.reward.day,
+      rewards: result.reward.rewards,
+      isSpecial: result.reward.isSpecial,
+      nextDay: result.state.currentDay,
+      ...assets.data
+    };
+    this.checkInRequests.set(requestKey, response);
 
     return {
       ok: true,
-      data: {
-        day: result.reward.day,
-        rewards: result.reward.rewards,
-        isSpecial: result.reward.isSpecial,
-        nextDay: result.state.currentDay
-      }
+      data: cloneCheckInResponse(response)
     };
   }
 
@@ -133,6 +184,15 @@ export class FakeAchieveCloudFunction {
 
   claimBattlePass(request: BattlePassClaimRequest): ApiResult<BattlePassClaimResponse> {
     const roleId = request.meta.roleId;
+    const requestKey = `${roleId}:${request.meta.requestId}:battle-pass-claim`;
+    const existing = this.battlePassClaimRequests.get(requestKey);
+    if (existing) {
+      if (existing.level !== request.level || existing.passType !== request.passType) {
+        return { ok: false, errorCode: "ERR_BP_IDEMPOTENCY_CONFLICT", messageKey: "error.bp_idempotency_conflict" };
+      }
+      return { ok: true, data: cloneBattlePassClaimResponse(existing.response) };
+    }
+
     const state = this.ensureBattlePassState(roleId);
     const result = claimBattlePassReward(state, request.level, request.passType);
 
@@ -140,15 +200,30 @@ export class FakeAchieveCloudFunction {
       return { ok: false, errorCode: "ERR_BP_ALREADY_CLAIMED", messageKey: "error.bp_already_claimed" };
     }
 
+    const assets = applyRewardAssets({
+      assetStore: this.assetStore,
+      roleId,
+      rewards: toBoundRewards(result.rewards),
+      source: "achieve",
+      operationId: `achieve:battle-pass:${state.seasonId}:${request.level}:${request.passType}`,
+      createdAt: request.meta.timestamp
+    });
+    if (!assets.ok || !assets.data) {
+      return { ok: false, errorCode: assets.errorCode, messageKey: assets.messageKey };
+    }
+
     this.battlePassStates.set(roleId, result.state);
+    const response = {
+      level: request.level,
+      passType: request.passType,
+      rewards: result.rewards,
+      ...assets.data
+    };
+    this.battlePassClaimRequests.set(requestKey, { level: request.level, passType: request.passType, response });
 
     return {
       ok: true,
-      data: {
-        level: request.level,
-        passType: request.passType,
-        rewards: result.rewards
-      }
+      data: cloneBattlePassClaimResponse(response)
     };
   }
 
@@ -184,7 +259,33 @@ function cloneAchievementUpdateResponse(response: AchievementUpdateResponse): Ac
     rewards: response.rewards.map((reward) => ({
       ...reward,
       items: reward.items.map((item) => ({ ...item }))
-    }))
+    })),
+    assetApplied: response.assetApplied,
+    ledgerEntries: response.ledgerEntries.map((entry) => ({ ...entry })),
+    assetSnapshot: cloneAssetSnapshot(response.assetSnapshot)
+  };
+}
+
+function cloneCheckInResponse(response: CheckInResponse): CheckInResponse {
+  return {
+    day: response.day,
+    rewards: response.rewards.map((reward) => ({ ...reward })),
+    isSpecial: response.isSpecial,
+    nextDay: response.nextDay,
+    assetApplied: response.assetApplied,
+    ledgerEntries: response.ledgerEntries.map((entry) => ({ ...entry })),
+    assetSnapshot: cloneAssetSnapshot(response.assetSnapshot)
+  };
+}
+
+function cloneBattlePassClaimResponse(response: BattlePassClaimResponse): BattlePassClaimResponse {
+  return {
+    level: response.level,
+    passType: response.passType,
+    rewards: response.rewards.map((reward) => ({ ...reward })),
+    assetApplied: response.assetApplied,
+    ledgerEntries: response.ledgerEntries.map((entry) => ({ ...entry })),
+    assetSnapshot: cloneAssetSnapshot(response.assetSnapshot)
   };
 }
 
@@ -199,4 +300,23 @@ function cloneBattlePassExpResponse(response: BattlePassExpResponse): BattlePass
       premiumRewards: unlock.premiumRewards.map((reward) => ({ ...reward }))
     }))
   };
+}
+
+function cloneAssetSnapshot(snapshot: ReturnType<typeof emptyRewardAssets>["assetSnapshot"]): ReturnType<typeof emptyRewardAssets>["assetSnapshot"] {
+  return {
+    roleId: snapshot.roleId,
+    balances: { ...snapshot.balances },
+    inventory: snapshot.inventory.map((stack) => ({ ...stack })),
+    equipment: snapshot.equipment.map((equipment) => ({
+      ...equipment,
+      affixes: equipment.affixes.map((affix) => ({ ...affix })),
+      buildTags: [...equipment.buildTags]
+    })),
+    ledger: snapshot.ledger.map((entry) => ({ ...entry })),
+    appliedOperations: [...snapshot.appliedOperations]
+  };
+}
+
+function currentDayKey(timestamp: number): string {
+  return new Date(timestamp).toISOString().slice(0, 10);
 }

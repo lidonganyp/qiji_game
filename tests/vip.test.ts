@@ -16,6 +16,7 @@ import {
   VIP_LEVELS
 } from "../shared/domain/vip.js";
 import { FakeVipCloudFunction } from "../server/cloudfunctions/vip/index.js";
+import { InMemoryAssetStore } from "../server/runtime/inMemoryAssetStore.js";
 
 describe("VIP Domain", () => {
   describe("createVipState", () => {
@@ -176,6 +177,40 @@ describe("VIP Domain", () => {
         ok: false,
         errorCode: "ERR_VIP_IDEMPOTENCY_CONFLICT"
       });
+    });
+
+    it("applies VIP daily rewards to the asset ledger", () => {
+      const assetStore = new InMemoryAssetStore();
+      const vip = new FakeVipCloudFunction(assetStore);
+      expect(vip.recharge({ meta, amount: 100 }).ok).toBe(true);
+
+      const claimed = vip.claimDaily({ meta: { ...meta, requestId: "vip-daily-claim" } });
+
+      expect(claimed.ok).toBe(true);
+      expect(claimed.data?.assetApplied).toBe(true);
+      expect(claimed.data?.assetSnapshot.inventory).toEqual([
+        { itemId: "item_refine_stone", amount: 5, bindRule: "bound" }
+      ]);
+      expect(assetStore.getSnapshot(meta.roleId).ledger[0]).toMatchObject({ source: "vip" });
+    });
+
+    it("allows VIP daily rewards again on the next natural day", () => {
+      const assetStore = new InMemoryAssetStore();
+      const vip = new FakeVipCloudFunction(assetStore);
+      expect(vip.recharge({ meta, amount: 100 }).ok).toBe(true);
+
+      const first = vip.claimDaily({ meta: { ...meta, requestId: "vip-daily-day-1" } });
+      const sameDay = vip.claimDaily({ meta: { ...meta, requestId: "vip-daily-day-1-repeat" } });
+      const nextDay = vip.claimDaily({
+        meta: { ...meta, requestId: "vip-daily-day-2", timestamp: meta.timestamp + 24 * 60 * 60 * 1000 }
+      });
+
+      expect(first.ok).toBe(true);
+      expect(sameDay).toMatchObject({ ok: false, errorCode: "ERR_VIP_DAILY_UNAVAILABLE" });
+      expect(nextDay.ok).toBe(true);
+      expect(nextDay.data?.assetSnapshot.inventory).toEqual([
+        { itemId: "item_refine_stone", amount: 10, bindRule: "bound" }
+      ]);
     });
   });
 });

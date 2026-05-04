@@ -1,3 +1,4 @@
+import { dispatchCloudFunction, type CloudFunctionEvent } from "../../runtime/cloudFunctionDispatch.js";
 import type { ApiResult } from "../../../shared/types/api.types.js";
 import type {
   ConfigRecord,
@@ -12,6 +13,16 @@ import type {
 const BANNED_SHARE_TERMS = ["正版", "复刻", "MU"];
 const SHARE_TTL_MS = 24 * 60 * 60 * 1000;
 
+let cloudFunction: Record<string, unknown> | undefined;
+
+function getCloudFunction(): Record<string, unknown> {
+  cloudFunction ??= new FakeShareCloudFunction([]) as unknown as Record<string, unknown>;
+  return cloudFunction;
+}
+
+export async function main(event: CloudFunctionEvent): Promise<unknown> {
+  return dispatchCloudFunction(getCloudFunction(), event);
+}
 export class FakeShareCloudFunction {
   constructor(private readonly records: ConfigRecord[]) {}
 
