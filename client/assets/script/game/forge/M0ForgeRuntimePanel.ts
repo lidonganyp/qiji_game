@@ -141,7 +141,8 @@ import { buildAdminNoPermissionScreen } from "../screens/admin/adminNoPermission
 import {
     DESIGN_W, DESIGN_H, FOOTER_NAV_Y, L, P, SAFE_BOTTOM_Y, TOP_BAR_H, TOP_BAR_Y,
     btn, divider, fillR, g, img, lbl, n, panel,
-    recordAction, recordScreen, recordSelection, recordState, recordStates,
+    recordActiveActionHitAreas,
+    recordAction, recordScreen, recordSelection, recordStates,
 } from "../screens/_shared/draw";
 import {
     buildFeaturePage,
@@ -434,6 +435,7 @@ export class M0ForgeRuntimePanel extends Component {
         const next = this.screenByKey.get(key);
         if (next) next.active = true;
         recordScreen(key);
+        recordActiveActionHitAreas(key, next);
         this.syncRuntimeState();
         this.refreshTopBar();
     }

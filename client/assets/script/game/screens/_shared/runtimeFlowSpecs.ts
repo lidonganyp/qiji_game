@@ -13,7 +13,7 @@ export const RUNTIME_FLOW_SPECS: RuntimeFlowPageSpec[] = [
         rows: [
             ["当前装备", "Xuan Iron Longsword +3"],
             ["推荐替换", "Fine Chest Armor +1"],
-            ["原型节点", "UI-011 装备详情 / 替换"],
+            ["替换建议", "先确认绑定与锁定状态"],
         ],
     },
     {

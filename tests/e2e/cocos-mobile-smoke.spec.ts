@@ -170,16 +170,16 @@ test("Cocos web build defaults to a playable M0 customer runtime", async ({ page
   const mainScreenshot = await page.screenshot({ fullPage: true });
   expect(await countVariedPixels(mainScreenshot)).toBeGreaterThan(1_000);
 
-  await tapCustomerStep(page, "enter forge from home", () => tapDesignPoint(page, 0, 74), {
+  await tapCustomerStep(page, "enter forge from home", () => tapCustomerButton(page, "进入熔炉"), {
     screen: "forge",
     selectedId: "",
     minScreenshotDelta: 500,
   });
-  await tapCustomerStep(page, "choose recommended forge blessing", () => tapDesignPoint(page, -175, -240), {
+  await tapCustomerStep(page, "choose recommended forge blessing", () => tapCustomerButton(page, "选择推荐路线"), {
     selectedId: "forge_choice_thunder_001",
     minScreenshotDelta: 50,
   });
-  await tapCustomerStep(page, "confirm forge choice", () => tapDesignPoint(page, 175, -240), {
+  await tapCustomerStep(page, "confirm forge choice", () => tapCustomerButton(page, "确认选择"), {
     screen: "result",
     minScreenshotDelta: 500,
   });
@@ -197,61 +197,61 @@ test("Cocos web build defaults to a playable M0 customer runtime", async ({ page
   expect(resultRuntime.prototypeScope).toBeUndefined();
   expect(runtimeNumericValue(resultRuntime, "equipment.power")).toBeGreaterThan(0);
 
-  await tapCustomerStep(page, "return to home from forge result", () => tapDesignPoint(page, 175, -148), {
+  await tapCustomerStep(page, "return to home from forge result", () => tapCustomerButton(page, "返回大厅"), {
     screen: "main",
     selectedId: "",
     minScreenshotDelta: 500,
   });
-  await tapCustomerStep(page, "open equipment feature", () => tapDesignPoint(page, -309, -590), {
+  await tapCustomerStep(page, "open equipment feature", () => tapCustomerButton(page, "装备"), {
     screen: "equipment",
     minScreenshotDelta: 500,
   });
-  await tapCustomerStep(page, "apply equipment recommendation", () => tapDesignPoint(page, 178, -308), {
+  await tapCustomerStep(page, "apply equipment recommendation", () => tapCustomerButton(page, "推荐替换"), {
     stateChanges: ["equipment.recommendApplied", "equipment.armorEquipped", "equipment.power"],
     minScreenshotDelta: 40,
   });
   await expect.poll(() => runtimeNumberState(page, "equipment.power")).toBeGreaterThan(1280);
 
-  await tapCustomerStep(page, "return home from equipment", () => tapDesignPoint(page, 0, -590), {
+  await tapCustomerStep(page, "return home from equipment", () => tapCustomerButton(page, "返回大厅"), {
     screen: "main",
     minScreenshotDelta: 500,
   });
-  await tapCustomerStep(page, "open inventory feature", () => tapDesignPoint(page, -206, -590), {
+  await tapCustomerStep(page, "open inventory feature", () => tapCustomerButton(page, "背包"), {
     screen: "bag",
     minScreenshotDelta: 500,
   });
   const oilBefore = await runtimeNumberState(page, "inventory.blessingOil");
-  await tapCustomerStep(page, "use blessing oil from inventory", () => tapDesignPoint(page, 244, 250), {
+  await tapCustomerStep(page, "use blessing oil from inventory", () => tapCustomerButton(page, "使用"), {
     stateChanges: ["inventory.blessingOil"],
     minScreenshotDelta: 40,
   });
   await expect.poll(() => runtimeNumberState(page, "inventory.blessingOil")).toBe(oilBefore - 1);
 
-  await tapCustomerStep(page, "return home from inventory", () => tapDesignPoint(page, 0, -590), {
+  await tapCustomerStep(page, "return home from inventory", () => tapCustomerButton(page, "返回大厅"), {
     screen: "main",
     minScreenshotDelta: 500,
   });
-  await tapCustomerStep(page, "open dungeon feature", () => tapDesignPoint(page, 103, -590), {
+  await tapCustomerStep(page, "open dungeon feature", () => tapCustomerButton(page, "副本"), {
     screen: "dungeon",
     minScreenshotDelta: 500,
   });
   const dungeonTicketsBefore = await runtimeNumberState(page, "dungeon.tickets");
-  await tapCustomerStep(page, "start dungeon and grant rewards", () => tapDesignPoint(page, 178, -308), {
+  await tapCustomerStep(page, "start dungeon and grant rewards", () => tapCustomerButton(page, "进入副本"), {
     stateChanges: ["dungeon.tickets", "dungeon.runs", "dungeon.active", "shop.lingshi"],
     minScreenshotDelta: 40,
   });
   await expect.poll(() => runtimeNumberState(page, "dungeon.tickets")).toBe(dungeonTicketsBefore - 1);
   await expect.poll(() => runtimeNumberState(page, "dungeon.runs")).toBeGreaterThan(0);
 
-  await tapCustomerStep(page, "return home from dungeon", () => tapDesignPoint(page, 0, -590), {
+  await tapCustomerStep(page, "return home from dungeon", () => tapCustomerButton(page, "返回大厅"), {
     screen: "main",
     minScreenshotDelta: 500,
   });
-  await tapCustomerStep(page, "open shop feature", () => tapDesignPoint(page, 309, -590), {
+  await tapCustomerStep(page, "open shop feature", () => tapCustomerButton(page, "商城"), {
     screen: "shop",
     minScreenshotDelta: 500,
   });
-  await tapCustomerStep(page, "simulate customer payment delivery", () => tapDesignPoint(page, 178, -308), {
+  await tapCustomerStep(page, "simulate customer payment delivery", () => tapCustomerButton(page, "模拟支付"), {
     stateChanges: ["shop.orderStatus", "shop.paymentLedger", "shop.lingshi"],
     minScreenshotDelta: 40,
   });
@@ -315,6 +315,10 @@ async function tapCustomerStep(
   return after;
 }
 
+async function tapCustomerButton(page: Page, label: string): Promise<void> {
+  await tapRuntimeAction(page, { label });
+}
+
 async function tapRuntimeAction(page: Page, criteria: RuntimeActionCriteria): Promise<void> {
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const runtime = await runtimeDiagnostics(page);
@@ -336,28 +340,13 @@ async function tapRuntimeAction(page: Page, criteria: RuntimeActionCriteria): Pr
   throw new Error(`runtime action remained offscreen: ${JSON.stringify(criteria)} on ${runtime.screen}`);
 }
 
-async function tapDesignPoint(page: Page, designX: number, designY: number): Promise<void> {
-  const point = await page.locator("#GameCanvas").evaluate(
-    (node, payload) => {
-      const rect = (node as HTMLCanvasElement).getBoundingClientRect();
-      const scale = rect.width / 720;
-      return {
-        x: rect.left + rect.width / 2 + payload.designX * scale,
-        y: rect.top + rect.height / 2 - payload.designY * scale,
-      };
-    },
-    { designX, designY },
-  );
-  await page.touchscreen.tap(point.x, point.y);
-}
-
 function findRuntimeAction(
   runtime: RuntimeDiagnostics,
   criteria: RuntimeActionCriteria,
 ): RuntimeActionHitArea | undefined {
   return (runtime.actionHitAreas ?? []).find((action) => {
     if (criteria.id && action.id !== criteria.id) return false;
-    if (criteria.label && action.label !== criteria.label) return false;
+    if (criteria.label && normalizeActionLabel(action.label) !== normalizeActionLabel(criteria.label)) return false;
     if (criteria.target && action.target !== criteria.target) return false;
     if (criteria.kind && action.kind !== criteria.kind) return false;
     if (criteria.area && action.area !== criteria.area) return false;
@@ -370,7 +359,8 @@ async function actionPoint(
   action: RuntimeActionHitArea,
 ): Promise<{ x: number; y: number; inCanvas: boolean; aboveCanvas: boolean }> {
   const runtime = await runtimeDiagnostics(page);
-  const scrollOffset = runtimeNumericValue(runtime, "scrollOffsetY");
+  const maybeScrollOffset = runtimeNumericValue(runtime, "scrollOffsetY");
+  const scrollOffset = Number.isFinite(maybeScrollOffset) ? maybeScrollOffset : 0;
   return page.locator("#GameCanvas").evaluate(
     (node, payload) => {
       const rect = (node as HTMLCanvasElement).getBoundingClientRect();
@@ -387,6 +377,10 @@ async function actionPoint(
     },
     { x: action.x, y: action.y, fixed: !!action.fixed, scrollOffset },
   );
+}
+
+function normalizeActionLabel(label: string): string {
+  return label.replace(/\s+/g, "").trim();
 }
 
 function runtimeNumericValue(runtime: RuntimeDiagnostics, key: string): number {

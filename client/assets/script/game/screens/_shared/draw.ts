@@ -51,10 +51,25 @@ export const P = {
 
 export type RuntimeDiagnosticValue = string | number | boolean;
 
+export interface RuntimeActionHitArea {
+    id: string;
+    label: string;
+    kind: string;
+    area: string;
+    screen: string;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    fixed?: boolean;
+    target?: string;
+}
+
 export interface MobileRuntimeDiagnostics {
     screen: string;
     selectedId: string;
     actions: string[];
+    actionHitAreas: RuntimeActionHitArea[];
     art: Record<string, { status: "pending" | "loaded" | "failed"; error?: string }>;
     state: Record<string, RuntimeDiagnosticValue>;
 }
@@ -68,7 +83,14 @@ function diagnostics(): MobileRuntimeDiagnostics | null {
     const host = globalThis as DiagnosticGlobal;
     const search = host.location?.search ?? "";
     if (!search.includes("e2e=1") && !search.includes("customerE2e=1")) return null;
-    host.__qijiMobileRuntime ??= { screen: "boot", selectedId: "", actions: [], art: {}, state: {} };
+    host.__qijiMobileRuntime ??= {
+        screen: "boot",
+        selectedId: "",
+        actions: [],
+        actionHitAreas: [],
+        art: {},
+        state: {},
+    };
     return host.__qijiMobileRuntime;
 }
 
@@ -106,6 +128,103 @@ export function recordState(key: string, value: RuntimeDiagnosticValue) {
 
 export function recordStates(values: Record<string, RuntimeDiagnosticValue>) {
     Object.entries(values).forEach(([key, value]) => recordState(key, value));
+}
+
+export function recordActiveActionHitAreas(screen: string, root: Node | null | undefined) {
+    const state = diagnostics();
+    if (!state) return;
+
+    const actionHitAreas: RuntimeActionHitArea[] = [];
+    if (root?.isValid) {
+        collectRuntimeActionHitAreas(root, root, screen, actionHitAreas);
+    }
+    state.actionHitAreas = actionHitAreas;
+    state.state.activeScreenNode = root?.name ?? "missing";
+    state.state.visibleRuntimeActionCount = actionHitAreas.length;
+}
+
+function collectRuntimeActionHitAreas(root: Node, node: Node, screen: string, output: RuntimeActionHitArea[]) {
+    if (!node.active) return;
+
+    const button = node.getComponent(Button);
+    const transform = node.getComponent(UITransform);
+    if (button && transform) {
+        const label = buttonLabelFor(node);
+        const position = designPositionForRoot(node, root);
+        const size = transform.contentSize;
+        output.push({
+            id: `${screen}:button:${output.length}`,
+            label,
+            kind: "button",
+            area: classifyRuntimeButtonArea(label, position.y),
+            screen,
+            x: position.x,
+            y: position.y,
+            width: size.width,
+            height: size.height,
+            target: inferRuntimeButtonTarget(label),
+        });
+    }
+
+    node.children.forEach((child) => collectRuntimeActionHitAreas(root, child, screen, output));
+}
+
+function designPositionForRoot(node: Node, root: Node): { x: number; y: number } {
+    let x = 0;
+    let y = 0;
+    let current: Node | null = node;
+    while (current) {
+        x += current.position.x;
+        y += current.position.y;
+        if (current === root) break;
+        current = current.parent;
+    }
+    return { x, y };
+}
+
+function buttonLabelFor(node: Node): string {
+    const namedLabel = node.getChildByName("lbl")?.getComponent(Label)?.string.trim();
+    if (namedLabel) return namedLabel;
+    return firstLabelText(node) || node.name;
+}
+
+function firstLabelText(node: Node): string {
+    for (const child of node.children) {
+        const ownLabel = child.getComponent(Label)?.string.trim();
+        if (ownLabel) return ownLabel;
+        const nestedLabel = firstLabelText(child);
+        if (nestedLabel) return nestedLabel;
+    }
+    return "";
+}
+
+function classifyRuntimeButtonArea(label: string, y: number): string {
+    if (y >= 520) return "topBar";
+    if (y <= FOOTER_NAV_Y + 40) return "bottomNav";
+    if (label.includes("返回")) return "back";
+    if (y <= -240) return "primary";
+    return "content";
+}
+
+function inferRuntimeButtonTarget(label: string): string | undefined {
+    const normalized = label.replace(/\s+/g, "");
+    const targets: Record<string, string> = {
+        进入熔炉: "forge",
+        返回大厅: "main",
+        装备: "equipment",
+        背包: "bag",
+        技能: "skill",
+        地图: "map",
+        副本: "dungeon",
+        社交: "guild",
+        商城: "shop",
+        铁匠订单: "smith",
+        日常: "daily",
+        离线收益: "offline",
+        邮件: "mail",
+        设置客服: "settings",
+    };
+    return targets[normalized];
 }
 
 export function n(name: string, parent: Node, x: number, y: number, w: number, h: number): Node {

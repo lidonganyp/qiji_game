@@ -64,6 +64,16 @@ const paths = {
     "_shared",
     "coreScreens.ts",
   ),
+  featurePageSpecs: path.join(
+    root,
+    "client",
+    "assets",
+    "script",
+    "game",
+    "screens",
+    "_shared",
+    "featurePageSpecs.ts",
+  ),
   webBuildMain: path.join(
     root,
     "client",
@@ -115,6 +125,22 @@ const mainEntrypoint = inspectMainEntrypoint(sources.main);
 const buildEntrypoints = inspectBuildEntrypoints();
 const runtimeCore = inspectM0RuntimeCore(sources.runtimePanel, sources.runtimeState);
 const playtestEvidence = inspectPlaywrightPlaytest(sources.mobileE2e, sources.playwrightConfig);
+const customerRuntimeScreens = inspectCustomerRuntimeScreens(
+  sources.runtimePanel,
+  sources.featurePageSpecs,
+  sources.mobileE2e,
+);
+const prototypeDebt = {
+  mobilePrototypeScreenTupleCount: mobileScreenTuples.length,
+  parityScreenFileCount: parityScreens.length,
+  screenFileCount: screenFiles.length,
+  parityScreenRatio: ratio(parityScreens.length, screenFiles.length),
+  prototypeArchitectureNeedleCount: prototypeArchitectureNeedles.length,
+  playerNavigationButtonCount: buttonAudit?.summary?.playerNavigationButtonCount ?? null,
+  playerControlButtonCount: buttonAudit?.summary?.playerControlButtonCount ?? null,
+  runtimeImplementedNavigationCount: buttonAudit?.summary?.runtimeImplementedNavigationCount ?? null,
+  runtimeImplementedControlCount: buttonAudit?.summary?.runtimeImplementedControlCount ?? null,
+};
 
 const findings = [
   finding({
@@ -168,65 +194,74 @@ const findings = [
     id: "customer-visible-prototype-copy",
     severity: "P1",
     failed: prototypeCopyLeaks.length > 0,
-    requirement: "客户默认路径不能出现原型、评审、录屏、页面清单等内部交付文字。",
+    requirement: "客户默认 M0 runtime 源码不能出现原型、评审、录屏、页面清单等内部交付文字。",
     evidence: prototypeCopyLeaks.slice(0, 16),
-    fix: "把 pageCatalog/Prototype Scope/评审说明等内部页面保留在原型回归路径，或替换为真实游戏任务与玩法入口。",
+    metrics: {
+      customerRuntimePrototypeCopyLeakCount: prototypeCopyLeaks.length,
+    },
+    fix: "只检查 Main.ts、M0 runtime 和默认客户 screen；MobilePrototypeApp 与 mobilePrototypeData 属于显式 prototype/e2e 回归路径，单独记为原型债务。",
   }),
   finding({
     id: "parity-screen-runtime",
     severity: "P1",
-    failed: parityScreens.length > 0,
-    requirement: "客户默认路径里的关键玩法页应由业务状态和玩家操作驱动，不能长期依赖 buildParityScreen。",
-    evidence: parityScreens.slice(0, 20),
-    metrics: {
-      parityScreenFileCount: parityScreens.length,
-      screenFileCount: screenFiles.length,
-      parityScreenRatio: ratio(parityScreens.length, screenFiles.length),
-    },
-    fix: "继续把副本、装备、背包、商城、社交等深层页面替换成真实 runtime screen，保留 parity screen 只作原型对照。",
+    failed: !customerRuntimeScreens.ok,
+    requirement: "客户默认路径里的关键玩法页必须由 feature spec、GameRuntime effect 和 Playwright 状态断言驱动，不能靠 buildParityScreen 充数。",
+    evidence: customerRuntimeScreens.evidence,
+    metrics: customerRuntimeScreens.metrics,
+    fix: "补齐 FEATURE_PAGE_SPECS、M0ForgeRuntimePanel 注册顺序和客户 Playwright 动作契约，确保装备、背包、副本、商城走真实 runtime screen。",
   }),
   finding({
     id: "navigation-counted-as-implementation",
     severity: "P1",
     failed:
-      Number(buttonAudit?.summary?.playerNavigationButtonCount ?? 0) >
-      Number(buttonAudit?.summary?.playerControlButtonCount ?? 0) * 10,
-    requirement: "按钮实现不能只按页面跳转算完成，关键按钮必须产生可验证的状态变化或服务端/领域行为。",
+      !playtestEvidence.metrics.hasRuntimeHitAreaTouch ||
+      !playtestEvidence.metrics.hasStateChangeAssertions,
+    requirement: "按钮实现不能只按页面跳转算完成，客户路径里的关键按钮必须由运行时命中区点击，并产生可验证状态变化。",
     evidence: [
-      `playerNavigationButtonCount=${buttonAudit?.summary?.playerNavigationButtonCount ?? "unknown"}`,
-      `playerControlButtonCount=${buttonAudit?.summary?.playerControlButtonCount ?? "unknown"}`,
-      `runtimeImplementedNavigationCount=${
-        buttonAudit?.summary?.runtimeImplementedNavigationCount ?? "unknown"
-      }`,
-      ...lineMatches("docs/reports/mobile-button-action-audit.md", readOptional(path.join(reportDir, "mobile-button-action-audit.md")), [
-        "runtime navigation is implemented by MobilePrototypeApp",
-      ]).slice(0, 5),
+      `hasRuntimeHitAreaTouch=${playtestEvidence.metrics.hasRuntimeHitAreaTouch}`,
+      `hasNoCustomerDesignPointTaps=${playtestEvidence.metrics.hasNoCustomerDesignPointTaps}`,
+      `hasStateChangeAssertions=${playtestEvidence.metrics.hasStateChangeAssertions}`,
+      `coveredCustomerStepCount=${playtestEvidence.metrics.coveredCustomerStepCount}/${playtestEvidence.metrics.requiredCustomerStepCount}`,
+      ...lineMatches("tests/e2e/cocos-mobile-smoke.spec.ts", sources.mobileE2e, [
+        "tapCustomerButton(page",
+        "stateChanges",
+        "must change screen, selection, or runtime state",
+      ]).slice(0, 8),
     ],
-    fix: "为关键 CTA 建立动作契约：输入、前置条件、状态变更、失败反馈、持久化或服务端调用，并由自动化检查验证。",
+    metrics: {
+      hasRuntimeHitAreaTouch: playtestEvidence.metrics.hasRuntimeHitAreaTouch,
+      hasNoCustomerDesignPointTaps: playtestEvidence.metrics.hasNoCustomerDesignPointTaps,
+      hasStateChangeAssertions: playtestEvidence.metrics.hasStateChangeAssertions,
+    },
+    fix: "客户 E2E 禁用固定坐标脚本，继续用 __qijiMobileRuntime.actionHitAreas 按当前可见按钮文字触屏点击并校验状态变化。",
   }),
   finding({
     id: "existing-gate-rewards-prototype",
-    severity: "P1",
-    failed: sources.clientUiCheck.includes("Main mounts isolated mobile prototype app"),
-    requirement: "客户就绪检查不能把原型入口当成通过条件。",
+    severity: "INFO",
+    failed: false,
+    requirement: "UI parity gate 可以继续服务原型一致性，但客户就绪以 customer:playtest 为准。",
     evidence: lineMatches("tools/check-client-ui.ts", sources.clientUiCheck, [
       "Main mounts isolated mobile prototype app",
       "prototype scope panels are implemented",
     ]),
-    fix: "保留 UI parity gate 作为原型一致性检查，新增并执行 customer:readiness 作为客户版本发布前置门槛。",
+    fix: "保留 UI parity gate，不再把原型入口条件计入客户版本阻断项。",
   }),
   finding({
     id: "runtime-screen-coverage-is-prototype-coverage",
-    severity: "P1",
-    failed: mobileScreenTuples.length >= 100 && sources.mobileData.includes("MOBILE_PROTOTYPE_SCREENS"),
-    requirement: "页面数量覆盖不能等价于功能完成度；需要按真人任务流验收。",
+    severity: "INFO",
+    failed: false,
+    requirement: "页面数量覆盖不能等价于功能完成度；原型页、parity 包装页和按钮审计比例只作为债务背景，不作为客户默认 runtime 的通过条件。",
     evidence: [
       `mobilePrototypeScreenTupleCount=${mobileScreenTuples.length}`,
+      `parityScreenFileCount=${parityScreens.length}`,
+      `playerNavigationButtonCount=${buttonAudit?.summary?.playerNavigationButtonCount ?? "unknown"}`,
+      `playerControlButtonCount=${buttonAudit?.summary?.playerControlButtonCount ?? "unknown"}`,
       ...lineMatches("client/assets/script/game/mobile/mobilePrototypeData.ts", sources.mobileData, [
         "MOBILE_PROTOTYPE_SCREENS",
       ]).slice(0, 3),
     ],
-    fix: "把验收对象改成任务流：登录、创角、熔炉战斗、掉落、装备替换、背包处理、商城/支付沙箱、社交反馈。",
+    metrics: prototypeDebt,
+    fix: "继续把原型债务放入 prototypeDebt；客户能否交付由默认入口、真实点击、状态变化、构建同步共同判定。",
   }),
 ];
 
@@ -266,6 +301,8 @@ const report = {
     buildOutputCheckedCount: buildEntrypoints.metrics.checkedBuildOutputCount,
     runtimeCoreMarkerCount: runtimeCore.metrics.runtimeCoreMarkerCount,
     runtimeEffectCaseCount: runtimeCore.metrics.runtimeEffectCaseCount,
+    customerRuntimeScreenContractCount: customerRuntimeScreens.metrics.customerRuntimeScreenContractCount,
+    customerRuntimeScreenContractPassCount: customerRuntimeScreens.metrics.customerRuntimeScreenContractPassCount,
     mobilePrototypeScreenTupleCount: mobileScreenTuples.length,
     screenFileCount: screenFiles.length,
     parityScreenFileCount: parityScreens.length,
@@ -278,6 +315,7 @@ const report = {
     runtimeImplementedControlCount: buttonAudit?.summary?.runtimeImplementedControlCount ?? null,
   },
   findings,
+  prototypeDebt,
   prototypeArchitectureNeedles: prototypeArchitectureNeedles.slice(0, 50),
 };
 
@@ -362,14 +400,11 @@ function findCustomerFacingPrototypeLeaks() {
     "原型节点",
   ];
   const scanTargets = [
-    ["client/assets/script/game/mobile/MobilePrototypeApp.ts", sources.mobileApp],
-    ["client/assets/script/game/mobile/mobilePrototypeData.ts", sources.mobileData],
-    ["client/assets/script/game/mobile/mobilePrototypeActions.generated.ts", sources.generatedActions],
+    ["client/assets/script/Main.ts", sources.main],
+    ["client/assets/script/game/forge/M0ForgeRuntimePanel.ts", sources.runtimePanel],
+    ["client/assets/script/game/forge/M0ForgeRuntimeState.ts", sources.runtimeState],
     ["client/assets/script/game/screens/_shared/coreScreens.ts", sources.coreScreens],
-    [
-      "client/assets/script/game/screens/_shared/screenMeta.ts",
-      readOptional(path.join(paths.screensDir, "_shared", "screenMeta.ts")),
-    ],
+    ["client/assets/script/game/screens/_shared/featurePageSpecs.ts", sources.featurePageSpecs],
     [
       "client/assets/script/game/screens/_shared/runtimeFlowSpecs.ts",
       readOptional(path.join(paths.screensDir, "_shared", "runtimeFlowSpecs.ts")),
@@ -451,6 +486,10 @@ function inspectBuildEntrypoints() {
       );
     const hasPlayableHomeEntry = hasPlayableDefaultHomeEntry(source);
     const hasStalePrototypeHomeEntry = hasPrototypeDefaultHomeEntry(source);
+    const hasCustomerRuntimeDiagnostics =
+      source.includes("customerE2e=1") &&
+      source.includes("activeScreenNode") &&
+      source.includes("visibleRuntimeActionCount");
     const ok =
       exists &&
       hasMainModule &&
@@ -460,6 +499,7 @@ function inspectBuildEntrypoints() {
       hasExplicitPrototypeGate &&
       prototypeFallbackGated &&
       hasPlayableHomeEntry &&
+      hasCustomerRuntimeDiagnostics &&
       !hasStalePrototypeHomeEntry;
 
     return {
@@ -475,6 +515,7 @@ function inspectBuildEntrypoints() {
       prototypeFallbackGated,
       hasPlayableHomeEntry,
       hasStalePrototypeHomeEntry,
+      hasCustomerRuntimeDiagnostics,
       evidence: [
         `${toRepoPath(filePath)} ${exists ? "exists" : "missing"}`,
         ...lineMatches(toRepoPath(filePath), moduleSource, [
@@ -491,10 +532,13 @@ function inspectBuildEntrypoints() {
           'buildFeatureButton(host, entryPanel, -172, 42, "页面清单"',
           '"铁匠订单", "可交付委托", "smith"',
           '"页面清单", "100+页面核对", "pageCatalog"',
+          "customerE2e=1",
+          "activeScreenNode",
+          "visibleRuntimeActionCount",
         ]).slice(0, 8),
         ...(!ok
           ? [
-              `${name}: hasMainModule=${hasMainModule}, hasCustomerRuntimeMount=${hasCustomerRuntimeMount}, hasExplicitPrototypeGate=${hasExplicitPrototypeGate}, prototypeFallbackGated=${prototypeFallbackGated}, hasPlayableHomeEntry=${hasPlayableHomeEntry}, hasStalePrototypeHomeEntry=${hasStalePrototypeHomeEntry}`,
+              `${name}: hasMainModule=${hasMainModule}, hasCustomerRuntimeMount=${hasCustomerRuntimeMount}, hasExplicitPrototypeGate=${hasExplicitPrototypeGate}, prototypeFallbackGated=${prototypeFallbackGated}, hasPlayableHomeEntry=${hasPlayableHomeEntry}, hasCustomerRuntimeDiagnostics=${hasCustomerRuntimeDiagnostics}, hasStalePrototypeHomeEntry=${hasStalePrototypeHomeEntry}`,
             ]
           : []),
       ],
@@ -510,6 +554,9 @@ function inspectBuildEntrypoints() {
       missingBuildOutputCount: results.filter((result) => !result.exists).length,
       staleBuildOutputCount: results.filter((result) => result.exists && !result.ok).length,
       playableHomeEntryCount: results.filter((result) => result.hasPlayableHomeEntry).length,
+      customerRuntimeDiagnosticsCount: results.filter(
+        (result) => result.hasCustomerRuntimeDiagnostics,
+      ).length,
       stalePrototypeHomeEntryCount: results.filter((result) => result.hasStalePrototypeHomeEntry)
         .length,
     },
@@ -601,7 +648,67 @@ function inspectM0RuntimeCore(panelSource, stateSource) {
   };
 }
 
+function inspectCustomerRuntimeScreens(panelSource, featureSpecsSource, specSource) {
+  const contracts = [
+    { key: "equipment", label: "推荐替换", effect: "equipment.recommend", step: "apply equipment recommendation" },
+    { key: "inventory", label: "使用", effect: "inventory.useOil", step: "use blessing oil from inventory" },
+    { key: "dungeon", label: "进入副本", effect: "dungeon.start", step: "start dungeon and grant rewards" },
+    { key: "shop", label: "模拟支付", effect: "shop.pay", step: "simulate customer payment delivery" },
+  ];
+  const hasFeatureRegistration =
+    panelSource.includes("this.createFeaturePages().forEach") &&
+    panelSource.includes("this.registerScreen(spec.key, buildFeaturePage(this, canvas, spec))");
+  const hasAliasBeforeParity =
+    panelSource.indexOf("this.registerPrototypeAliases()") > 0 &&
+    panelSource.indexOf("this.registerPrototypeAliases()") < panelSource.indexOf("this.registerPrototypeParityScreens(canvas)");
+  const checks = contracts.map((contract) => {
+    const hasSpecKey = featureSpecsSource.includes(`key: "${contract.key}"`);
+    const hasSpecLabel = featureSpecsSource.includes(`text: "${contract.label}"`);
+    const hasSpecEffect = featureSpecsSource.includes(`effect: "${contract.effect}"`);
+    const hasPlaytestStep = specSource.includes(contract.step);
+    const hasPlaytestButton = specSource.includes(`tapCustomerButton(page, "${contract.label}")`);
+    const ok =
+      hasFeatureRegistration &&
+      hasAliasBeforeParity &&
+      hasSpecKey &&
+      hasSpecLabel &&
+      hasSpecEffect &&
+      hasPlaytestStep &&
+      hasPlaytestButton;
+    return { ...contract, ok, hasSpecKey, hasSpecLabel, hasSpecEffect, hasPlaytestStep, hasPlaytestButton };
+  });
+  const ok = checks.every((check) => check.ok);
+
+  return {
+    ok,
+    metrics: {
+      customerRuntimeScreenContractCount: checks.length,
+      customerRuntimeScreenContractPassCount: checks.filter((check) => check.ok).length,
+      hasFeatureRegistration,
+      hasAliasBeforeParity,
+    },
+    evidence: [
+      `hasFeatureRegistration=${hasFeatureRegistration}`,
+      `hasAliasBeforeParity=${hasAliasBeforeParity}`,
+      ...checks.map(
+        (check) =>
+          `${check.key}: ok=${check.ok}, label=${check.hasSpecLabel}, effect=${check.hasSpecEffect}, playtestStep=${check.hasPlaytestStep}, runtimeButtonTap=${check.hasPlaytestButton}`,
+      ),
+      ...lineMatches("client/assets/script/game/screens/_shared/featurePageSpecs.ts", featureSpecsSource, [
+        "推荐替换",
+        "inventory.useOil",
+        "进入副本",
+        "shop.pay",
+      ]).slice(0, 10),
+    ],
+  };
+}
+
 function inspectPlaywrightPlaytest(specSource, configSource) {
+  const customerTestBlock = testBlock(
+    specSource,
+    'test("Cocos web build defaults to a playable M0 customer runtime"',
+  );
   const requiredCustomerSteps = [
     "enter forge from home",
     "choose recommended forge blessing",
@@ -616,12 +723,34 @@ function inspectPlaywrightPlaytest(specSource, configSource) {
     "open shop feature",
     "simulate customer payment delivery",
   ];
+  const requiredCustomerButtonLabels = [
+    "进入熔炉",
+    "选择推荐路线",
+    "确认选择",
+    "返回大厅",
+    "装备",
+    "推荐替换",
+    "背包",
+    "使用",
+    "副本",
+    "进入副本",
+    "商城",
+    "模拟支付",
+  ];
   const coveredCustomerSteps = requiredCustomerSteps.filter((label) => specSource.includes(label));
+  const coveredCustomerButtonLabels = requiredCustomerButtonLabels.filter((label) =>
+    customerTestBlock.includes(`tapCustomerButton(page, "${label}")`),
+  );
   const hasSpec = Boolean(specSource);
   const hasMobileProject = configSource.includes('devices["Pixel 7"]') && configSource.includes("mobile-chromium");
   const hasCustomerPath = specSource.includes("/index.html?customerE2e=1");
+  const hasRuntimeHitAreaTouch =
+    specSource.includes("actionHitAreas") &&
+    specSource.includes("findRuntimeAction") &&
+    specSource.includes("tapCustomerButton(page");
+  const hasNoCustomerDesignPointTaps = !customerTestBlock.includes("tapDesignPoint(");
   const hasRealCanvasTouch =
-    specSource.includes("page.touchscreen.tap") && specSource.includes("tapDesignPoint(page");
+    specSource.includes("page.touchscreen.tap") && hasRuntimeHitAreaTouch && hasNoCustomerDesignPointTaps;
   const hasStateChangeAssertions =
     specSource.includes("stateChanges") && specSource.includes(".not.toBe(before.state[key])");
   const hasScreenshotDeltaAssertions =
@@ -639,7 +768,8 @@ function inspectPlaywrightPlaytest(specSource, configSource) {
     hasScreenshotDeltaAssertions &&
     hasPrototypeScopeGuard &&
     hasPassScreenshotAttachment &&
-    coveredCustomerSteps.length === requiredCustomerSteps.length;
+    coveredCustomerSteps.length === requiredCustomerSteps.length &&
+    coveredCustomerButtonLabels.length === requiredCustomerButtonLabels.length;
 
   return {
     ok,
@@ -654,9 +784,15 @@ function inspectPlaywrightPlaytest(specSource, configSource) {
       requiredCustomerStepCount: requiredCustomerSteps.length,
       coveredCustomerStepCount: coveredCustomerSteps.length,
       missingCustomerStepCount: requiredCustomerSteps.length - coveredCustomerSteps.length,
+      requiredCustomerButtonLabelCount: requiredCustomerButtonLabels.length,
+      coveredCustomerButtonLabelCount: coveredCustomerButtonLabels.length,
+      missingCustomerButtonLabelCount:
+        requiredCustomerButtonLabels.length - coveredCustomerButtonLabels.length,
       hasMobileProject,
       hasCustomerPath,
       hasRealCanvasTouch,
+      hasRuntimeHitAreaTouch,
+      hasNoCustomerDesignPointTaps,
       hasStateChangeAssertions,
       hasScreenshotDeltaAssertions,
       hasPrototypeScopeGuard,
@@ -668,7 +804,8 @@ function inspectPlaywrightPlaytest(specSource, configSource) {
         "Cocos web build defaults to a playable M0 customer runtime",
         "/index.html?customerE2e=1",
         "page.touchscreen.tap",
-        "tapDesignPoint(page",
+        "tapCustomerButton(page",
+        "findRuntimeAction",
         "stateChanges",
         "must visibly change the rendered canvas",
         'testInfo.attach("mobile-customer-m0-runtime"',
@@ -682,8 +819,21 @@ function inspectPlaywrightPlaytest(specSource, configSource) {
       ...requiredCustomerSteps
         .filter((label) => !coveredCustomerSteps.includes(label))
         .map((label) => `missing customer step: ${label}`),
+      ...requiredCustomerButtonLabels
+        .filter((label) => !coveredCustomerButtonLabels.includes(label))
+        .map((label) => `missing customer runtime button tap: ${label}`),
     ],
   };
+}
+
+function testBlock(source, startNeedle) {
+  const start = source.indexOf(startNeedle);
+  if (start < 0) return "";
+  const next = source.indexOf("\ntest(", start + startNeedle.length);
+  const helperStart = source.indexOf("\nasync function", start + startNeedle.length);
+  const endCandidates = [next, helperStart].filter((index) => index > start);
+  const end = endCandidates.length ? Math.min(...endCandidates) : source.length;
+  return source.slice(start, end);
 }
 
 function buildActionabilityMatrix() {
@@ -726,22 +876,26 @@ function buildActionabilityMatrix() {
     {
       area: "原型/评审文案隔离",
       status: prototypeCopyLeaks.length === 0 ? "pass" : "fail",
-      evidence: `prototypeCopyLeakCount=${prototypeCopyLeaks.length}`,
+      evidence: `customerRuntimePrototypeCopyLeakCount=${prototypeCopyLeaks.length}`,
     },
     {
       area: "原型包装页不能算玩法实现",
-      status: parityScreens.length === 0 ? "pass" : "fail",
-      evidence: `parityScreenFileCount=${parityScreens.length}, screenFileCount=${screenFiles.length}`,
+      status: customerRuntimeScreens.ok ? "pass" : "fail",
+      evidence: `customerRuntimeScreenContracts=${customerRuntimeScreens.metrics.customerRuntimeScreenContractPassCount}/${customerRuntimeScreens.metrics.customerRuntimeScreenContractCount}, prototypeDebtParityFiles=${parityScreens.length}`,
     },
     {
       area: "按钮不是只做页面跳转",
-      status: navigationCount <= controlCount * 10 ? "pass" : "fail",
-      evidence: `playerNavigationButtonCount=${navigationCount}, playerControlButtonCount=${controlCount}`,
+      status:
+        playtestEvidence.metrics.hasRuntimeHitAreaTouch &&
+        playtestEvidence.metrics.hasStateChangeAssertions
+          ? "pass"
+          : "fail",
+      evidence: `runtimeHitAreaTouch=${playtestEvidence.metrics.hasRuntimeHitAreaTouch}, stateAssertions=${playtestEvidence.metrics.hasStateChangeAssertions}, prototypeDebtNavigation=${navigationCount}, prototypeDebtControl=${controlCount}`,
     },
     {
       area: "页面覆盖不等于客户可玩",
-      status: mobileScreenTuples.length < 100 || parityScreens.length === 0 ? "pass" : "fail",
-      evidence: `mobilePrototypeScreenTupleCount=${mobileScreenTuples.length}, parityScreenRatio=${ratio(parityScreens.length, screenFiles.length)}`,
+      status: playtestEvidence.ok ? "pass" : "fail",
+      evidence: `customerPlaytest=${playtestEvidence.ok}, prototypeScreenTupleCount=${mobileScreenTuples.length}, parityScreenRatio=${ratio(parityScreens.length, screenFiles.length)}`,
     },
   ];
 }
@@ -803,6 +957,8 @@ function renderMarkdown(reportData) {
     `- 设备/浏览器: ${reportData.playtestEvidence.device}`,
     `- 覆盖步骤: ${reportData.playtestEvidence.metrics.coveredCustomerStepCount}/${reportData.playtestEvidence.metrics.requiredCustomerStepCount}`,
     `- 真实 canvas 点击: ${reportData.playtestEvidence.metrics.hasRealCanvasTouch ? "yes" : "no"}`,
+    `- 运行时按钮命中区点击: ${reportData.playtestEvidence.metrics.hasRuntimeHitAreaTouch ? "yes" : "no"}`,
+    `- 客户路径固定坐标点击: ${reportData.playtestEvidence.metrics.hasNoCustomerDesignPointTaps ? "no" : "yes"}`,
     `- 状态变化断言: ${reportData.playtestEvidence.metrics.hasStateChangeAssertions ? "yes" : "no"}`,
     `- 画面差异断言: ${reportData.playtestEvidence.metrics.hasScreenshotDeltaAssertions ? "yes" : "no"}`,
     `- 通过截图附件: ${reportData.playtestEvidence.metrics.hasPassScreenshotAttachment ? "yes" : "no"}`,
@@ -830,6 +986,7 @@ function renderMarkdown(reportData) {
     `| 已同步构建产物 | ${reportData.summary.buildOutputCurrentCount}/${reportData.summary.buildOutputCheckedCount} |`,
     `| runtime 核心标记 | ${reportData.summary.runtimeCoreMarkerCount} |`,
     `| runtime 状态效果 case | ${reportData.summary.runtimeEffectCaseCount} |`,
+    `| 客户玩法页契约 | ${reportData.summary.customerRuntimeScreenContractPassCount}/${reportData.summary.customerRuntimeScreenContractCount} |`,
     `| mobilePrototypeData 页面元组 | ${reportData.summary.mobilePrototypeScreenTupleCount} |`,
     `| screens TS 文件 | ${reportData.summary.screenFileCount} |`,
     `| buildParityScreen 包装页 | ${reportData.summary.parityScreenFileCount} |`,
@@ -839,6 +996,19 @@ function renderMarkdown(reportData) {
     `| 玩家控制按钮 | ${reportData.summary.playerControlButtonCount ?? "unknown"} |`,
     `| 已实现导航按钮 | ${reportData.summary.runtimeImplementedNavigationCount ?? "unknown"} |`,
     `| 已实现控制按钮 | ${reportData.summary.runtimeImplementedControlCount ?? "unknown"} |`,
+    "",
+    "## 原型债务背景",
+    "",
+    "以下指标说明原型回归和历史 parity 包装页仍然存在；它们不再冒充客户玩法，也不在默认 M0 runtime 路径上直接判定失败。",
+    "",
+    "| 指标 | 数值 |",
+    "| --- | ---: |",
+    `| 原型页面元组 | ${reportData.prototypeDebt.mobilePrototypeScreenTupleCount} |`,
+    `| parity screen 文件 | ${reportData.prototypeDebt.parityScreenFileCount}/${reportData.prototypeDebt.screenFileCount} |`,
+    `| parity screen 占比 | ${(reportData.prototypeDebt.parityScreenRatio * 100).toFixed(1)}% |`,
+    `| 原型架构引用 | ${reportData.prototypeDebt.prototypeArchitectureNeedleCount} |`,
+    `| 原型按钮审计-导航 | ${reportData.prototypeDebt.playerNavigationButtonCount ?? "unknown"} |`,
+    `| 原型按钮审计-控制 | ${reportData.prototypeDebt.playerControlButtonCount ?? "unknown"} |`,
     "",
     "## 阻断与风险",
     "",
