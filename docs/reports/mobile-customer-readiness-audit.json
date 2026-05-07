@@ -1,10 +1,136 @@
 {
-  "generatedAt": "2026-05-07T12:02:31.076Z",
-  "status": "warning",
-  "verdict": "默认入口已切到可玩的 M0 主循环，但仍有原型债务，不能当成完整商用版本。",
+  "generatedAt": "2026-05-07T12:22:13.228Z",
+  "status": "blocked",
+  "verdict": "当前用户端不能作为客户可体验游戏版本交付；4 项真人体验门禁未通过。",
+  "gate": {
+    "command": "npm run customer:playtest",
+    "policy": "任何 P0/P1 失败项都以非 0 退出，不能把原型文案、页面跳转或静态数据算作可交付玩法。",
+    "playwrightReport": "tmp/playwright-report/index.html",
+    "playwrightResults": "tmp/playwright-results",
+    "readinessReports": [
+      "docs/reports/mobile-customer-readiness-audit.json",
+      "docs/reports/mobile-customer-readiness-audit.md"
+    ]
+  },
+  "playtestEvidence": {
+    "ok": true,
+    "command": "npm run customer:playtest",
+    "spec": "tests/e2e/cocos-mobile-smoke.spec.ts",
+    "config": "playwright.config.ts",
+    "device": "mobile-chromium / Pixel 7 / 393x852",
+    "artifacts": [
+      "tmp/playwright-report/index.html",
+      "tmp/playwright-results"
+    ],
+    "requiredCustomerSteps": [
+      "enter forge from home",
+      "choose recommended forge blessing",
+      "confirm forge choice",
+      "return to home from forge result",
+      "open equipment feature",
+      "apply equipment recommendation",
+      "open inventory feature",
+      "use blessing oil from inventory",
+      "open dungeon feature",
+      "start dungeon and grant rewards",
+      "open shop feature",
+      "simulate customer payment delivery"
+    ],
+    "coveredCustomerSteps": [
+      "enter forge from home",
+      "choose recommended forge blessing",
+      "confirm forge choice",
+      "return to home from forge result",
+      "open equipment feature",
+      "apply equipment recommendation",
+      "open inventory feature",
+      "use blessing oil from inventory",
+      "open dungeon feature",
+      "start dungeon and grant rewards",
+      "open shop feature",
+      "simulate customer payment delivery"
+    ],
+    "metrics": {
+      "requiredCustomerStepCount": 12,
+      "coveredCustomerStepCount": 12,
+      "missingCustomerStepCount": 0,
+      "hasMobileProject": true,
+      "hasCustomerPath": true,
+      "hasRealCanvasTouch": true,
+      "hasStateChangeAssertions": true,
+      "hasScreenshotDeltaAssertions": true,
+      "hasPrototypeScopeGuard": true,
+      "hasPassScreenshotAttachment": true
+    },
+    "evidence": [
+      "npm run customer:playtest runs Playwright mobile canvas flow before static readiness",
+      "tests/e2e/cocos-mobile-smoke.spec.ts:149 test(\"Cocos web build defaults to a playable M0 customer runtime\", async ({ page }, testInfo) => {",
+      "tests/e2e/cocos-mobile-smoke.spec.ts:156 await page.goto(\"/index.html?customerE2e=1\", { waitUntil: \"domcontentloaded\" });",
+      "tests/e2e/cocos-mobile-smoke.spec.ts:173 await tapCustomerStep(page, \"enter forge from home\", () => tapDesignPoint(page, 0, 74), {",
+      "tests/e2e/cocos-mobile-smoke.spec.ts:178 await tapCustomerStep(page, \"choose recommended forge blessing\", () => tapDesignPoint(page, -175, -240), {",
+      "tests/e2e/cocos-mobile-smoke.spec.ts:182 await tapCustomerStep(page, \"confirm forge choice\", () => tapDesignPoint(page, 175, -240), {",
+      "tests/e2e/cocos-mobile-smoke.spec.ts:200 await tapCustomerStep(page, \"return to home from forge result\", () => tapDesignPoint(page, 175, -148), {",
+      "tests/e2e/cocos-mobile-smoke.spec.ts:205 await tapCustomerStep(page, \"open equipment feature\", () => tapDesignPoint(page, -309, -590), {",
+      "tests/e2e/cocos-mobile-smoke.spec.ts:209 await tapCustomerStep(page, \"apply equipment recommendation\", () => tapDesignPoint(page, 178, -308), {",
+      "tests/e2e/cocos-mobile-smoke.spec.ts:210 stateChanges: [\"equipment.recommendApplied\", \"equipment.armorEquipped\", \"equipment.power\"],",
+      "tests/e2e/cocos-mobile-smoke.spec.ts:215 await tapCustomerStep(page, \"return home from equipment\", () => tapDesignPoint(page, 0, -590), {",
+      "tests/e2e/cocos-mobile-smoke.spec.ts:219 await tapCustomerStep(page, \"open inventory feature\", () => tapDesignPoint(page, -206, -590), {",
+      "tests/e2e/cocos-mobile-smoke.spec.ts:224 await tapCustomerStep(page, \"use blessing oil from inventory\", () => tapDesignPoint(page, 244, 250), {",
+      "playwright.config.ts:7 reporter: [[\"list\"], [\"html\", { open: \"never\", outputFolder: \"tmp/playwright-report\" }]],",
+      "playwright.config.ts:8 outputDir: \"tmp/playwright-results\",",
+      "playwright.config.ts:22 name: \"mobile-chromium\",",
+      "playwright.config.ts:24 ...devices[\"Pixel 7\"],"
+    ]
+  },
+  "actionabilityMatrix": [
+    {
+      "area": "默认启动进入客户 runtime",
+      "status": "pass",
+      "evidence": "sourceDefault=true, buildDefault=true"
+    },
+    {
+      "area": "移动端真实点击主循环",
+      "status": "pass",
+      "evidence": "npm run customer:playtest; steps=12/12"
+    },
+    {
+      "area": "熔炉选择与结算",
+      "status": "pass",
+      "evidence": "Playwright verifies screen, selectedId, actions, screenshot delta"
+    },
+    {
+      "area": "装备/背包/副本/商城状态变化",
+      "status": "pass",
+      "evidence": "Playwright verifies runtime state mutations and visible canvas deltas"
+    },
+    {
+      "area": "原型/评审文案隔离",
+      "status": "fail",
+      "evidence": "prototypeCopyLeakCount=100"
+    },
+    {
+      "area": "原型包装页不能算玩法实现",
+      "status": "fail",
+      "evidence": "parityScreenFileCount=105, screenFileCount=105"
+    },
+    {
+      "area": "按钮不是只做页面跳转",
+      "status": "fail",
+      "evidence": "playerNavigationButtonCount=1103, playerControlButtonCount=13"
+    },
+    {
+      "area": "页面覆盖不等于客户可玩",
+      "status": "fail",
+      "evidence": "mobilePrototypeScreenTupleCount=110, parityScreenRatio=1"
+    }
+  ],
   "summary": {
     "p0FailureCount": 0,
+    "p1FailureCount": 4,
     "failedFindingCount": 4,
+    "actionabilityFailCount": 4,
+    "playtestCoveredStepCount": 12,
+    "playtestRequiredStepCount": 12,
     "defaultCustomerRuntime": true,
     "prototypeFallbackGated": true,
     "buildOutputCustomerRuntime": true,
@@ -117,6 +243,44 @@
         "missingStateMarkerCount": 0
       },
       "fix": "补齐 M0ForgeRuntimePanel 与 GameRuntime 的主循环、状态效果和诊断标记，再开放客户体验。"
+    },
+    {
+      "id": "customer-playtest-real-interaction",
+      "severity": "P0",
+      "status": "pass",
+      "requirement": "客户体验门禁必须用移动端浏览器真实点击 Cocos canvas，并验证画面、状态和流程变化。",
+      "evidence": [
+        "npm run customer:playtest runs Playwright mobile canvas flow before static readiness",
+        "tests/e2e/cocos-mobile-smoke.spec.ts:149 test(\"Cocos web build defaults to a playable M0 customer runtime\", async ({ page }, testInfo) => {",
+        "tests/e2e/cocos-mobile-smoke.spec.ts:156 await page.goto(\"/index.html?customerE2e=1\", { waitUntil: \"domcontentloaded\" });",
+        "tests/e2e/cocos-mobile-smoke.spec.ts:173 await tapCustomerStep(page, \"enter forge from home\", () => tapDesignPoint(page, 0, 74), {",
+        "tests/e2e/cocos-mobile-smoke.spec.ts:178 await tapCustomerStep(page, \"choose recommended forge blessing\", () => tapDesignPoint(page, -175, -240), {",
+        "tests/e2e/cocos-mobile-smoke.spec.ts:182 await tapCustomerStep(page, \"confirm forge choice\", () => tapDesignPoint(page, 175, -240), {",
+        "tests/e2e/cocos-mobile-smoke.spec.ts:200 await tapCustomerStep(page, \"return to home from forge result\", () => tapDesignPoint(page, 175, -148), {",
+        "tests/e2e/cocos-mobile-smoke.spec.ts:205 await tapCustomerStep(page, \"open equipment feature\", () => tapDesignPoint(page, -309, -590), {",
+        "tests/e2e/cocos-mobile-smoke.spec.ts:209 await tapCustomerStep(page, \"apply equipment recommendation\", () => tapDesignPoint(page, 178, -308), {",
+        "tests/e2e/cocos-mobile-smoke.spec.ts:210 stateChanges: [\"equipment.recommendApplied\", \"equipment.armorEquipped\", \"equipment.power\"],",
+        "tests/e2e/cocos-mobile-smoke.spec.ts:215 await tapCustomerStep(page, \"return home from equipment\", () => tapDesignPoint(page, 0, -590), {",
+        "tests/e2e/cocos-mobile-smoke.spec.ts:219 await tapCustomerStep(page, \"open inventory feature\", () => tapDesignPoint(page, -206, -590), {",
+        "tests/e2e/cocos-mobile-smoke.spec.ts:224 await tapCustomerStep(page, \"use blessing oil from inventory\", () => tapDesignPoint(page, 244, 250), {",
+        "playwright.config.ts:7 reporter: [[\"list\"], [\"html\", { open: \"never\", outputFolder: \"tmp/playwright-report\" }]],",
+        "playwright.config.ts:8 outputDir: \"tmp/playwright-results\",",
+        "playwright.config.ts:22 name: \"mobile-chromium\",",
+        "playwright.config.ts:24 ...devices[\"Pixel 7\"],"
+      ],
+      "metrics": {
+        "requiredCustomerStepCount": 12,
+        "coveredCustomerStepCount": 12,
+        "missingCustomerStepCount": 0,
+        "hasMobileProject": true,
+        "hasCustomerPath": true,
+        "hasRealCanvasTouch": true,
+        "hasStateChangeAssertions": true,
+        "hasScreenshotDeltaAssertions": true,
+        "hasPrototypeScopeGuard": true,
+        "hasPassScreenshotAttachment": true
+      },
+      "fix": "维护 tests/e2e/cocos-mobile-smoke.spec.ts 的客户路径，并用 npm run customer:playtest 生成 Playwright HTML/trace 证据。"
     },
     {
       "id": "prototype-fallback-gated",

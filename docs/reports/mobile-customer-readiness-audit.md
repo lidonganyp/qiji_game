@@ -1,19 +1,53 @@
 # 用户端真人体验功能核查
 
-生成时间: 2026-05-07T12:02:31.076Z
+生成时间: 2026-05-07T12:22:13.228Z
 
 ## 判定
 
-**WARNING** - 默认入口已切到可玩的 M0 主循环，但仍有原型债务，不能当成完整商用版本。
+**BLOCKED** - 当前用户端不能作为客户可体验游戏版本交付；4 项真人体验门禁未通过。
 
 这份报告检查的是客户打开后是否像一款可体验的游戏，而不是页面数量、原型还原度或按钮跳转覆盖率。
+
+## 门禁命令
+
+- 一键真人体验核查: `npm run customer:playtest`
+- Playwright 报告: `tmp/playwright-report/index.html`
+- Playwright 结果目录: `tmp/playwright-results`
+- 退出策略: 任何 P0/P1 失败项都以非 0 退出，不能把原型文案、页面跳转或静态数据算作可交付玩法。
+
+## 真人交互证据
+
+- Playwright spec: `tests/e2e/cocos-mobile-smoke.spec.ts`
+- Playwright config: `playwright.config.ts`
+- 设备/浏览器: mobile-chromium / Pixel 7 / 393x852
+- 覆盖步骤: 12/12
+- 真实 canvas 点击: yes
+- 状态变化断言: yes
+- 画面差异断言: yes
+- 通过截图附件: yes
+
+## 可操作性矩阵
+
+| 体验面 | 判定 | 自动化/静态证据 |
+| --- | --- | --- |
+| 默认启动进入客户 runtime | PASS | sourceDefault=true, buildDefault=true |
+| 移动端真实点击主循环 | PASS | npm run customer:playtest; steps=12/12 |
+| 熔炉选择与结算 | PASS | Playwright verifies screen, selectedId, actions, screenshot delta |
+| 装备/背包/副本/商城状态变化 | PASS | Playwright verifies runtime state mutations and visible canvas deltas |
+| 原型/评审文案隔离 | FAIL | prototypeCopyLeakCount=100 |
+| 原型包装页不能算玩法实现 | FAIL | parityScreenFileCount=105, screenFileCount=105 |
+| 按钮不是只做页面跳转 | FAIL | playerNavigationButtonCount=1103, playerControlButtonCount=13 |
+| 页面覆盖不等于客户可玩 | FAIL | mobilePrototypeScreenTupleCount=110, parityScreenRatio=1 |
 
 ## 摘要
 
 | 指标 | 数值 |
 | --- | ---: |
 | P0 阻断项 | 0 |
+| P1 阻断项 | 4 |
 | 失败项总数 | 4 |
+| 可操作性失败项 | 4 |
+| 真人交互覆盖步骤 | 12/12 |
 | 默认入口为 M0 主循环 | yes |
 | 原型入口显式参数隔离 | yes |
 | 构建产物为 M0 默认入口 | yes |
@@ -84,6 +118,26 @@
   - client/assets/script/game/forge/M0ForgeRuntimePanel.ts:539 recordStates(this.rt.diagnosticsState());
   - client/assets/script/game/forge/M0ForgeRuntimePanel.ts:545 goMain: () => this.goMain(),
   - client/assets/script/game/forge/M0ForgeRuntimeState.ts:38 export class GameRuntime {
+  - ... 5 more
+
+### P0 customer-playtest-real-interaction - PASS
+
+- 要求: 客户体验门禁必须用移动端浏览器真实点击 Cocos canvas，并验证画面、状态和流程变化。
+- 修复方向: 维护 tests/e2e/cocos-mobile-smoke.spec.ts 的客户路径，并用 npm run customer:playtest 生成 Playwright HTML/trace 证据。
+- 指标: requiredCustomerStepCount=12, coveredCustomerStepCount=12, missingCustomerStepCount=0, hasMobileProject=true, hasCustomerPath=true, hasRealCanvasTouch=true, hasStateChangeAssertions=true, hasScreenshotDeltaAssertions=true, hasPrototypeScopeGuard=true, hasPassScreenshotAttachment=true
+- 证据:
+  - npm run customer:playtest runs Playwright mobile canvas flow before static readiness
+  - tests/e2e/cocos-mobile-smoke.spec.ts:149 test("Cocos web build defaults to a playable M0 customer runtime", async ({ page }, testInfo) => {
+  - tests/e2e/cocos-mobile-smoke.spec.ts:156 await page.goto("/index.html?customerE2e=1", { waitUntil: "domcontentloaded" });
+  - tests/e2e/cocos-mobile-smoke.spec.ts:173 await tapCustomerStep(page, "enter forge from home", () => tapDesignPoint(page, 0, 74), {
+  - tests/e2e/cocos-mobile-smoke.spec.ts:178 await tapCustomerStep(page, "choose recommended forge blessing", () => tapDesignPoint(page, -175, -240), {
+  - tests/e2e/cocos-mobile-smoke.spec.ts:182 await tapCustomerStep(page, "confirm forge choice", () => tapDesignPoint(page, 175, -240), {
+  - tests/e2e/cocos-mobile-smoke.spec.ts:200 await tapCustomerStep(page, "return to home from forge result", () => tapDesignPoint(page, 175, -148), {
+  - tests/e2e/cocos-mobile-smoke.spec.ts:205 await tapCustomerStep(page, "open equipment feature", () => tapDesignPoint(page, -309, -590), {
+  - tests/e2e/cocos-mobile-smoke.spec.ts:209 await tapCustomerStep(page, "apply equipment recommendation", () => tapDesignPoint(page, 178, -308), {
+  - tests/e2e/cocos-mobile-smoke.spec.ts:210 stateChanges: ["equipment.recommendApplied", "equipment.armorEquipped", "equipment.power"],
+  - tests/e2e/cocos-mobile-smoke.spec.ts:215 await tapCustomerStep(page, "return home from equipment", () => tapDesignPoint(page, 0, -590), {
+  - tests/e2e/cocos-mobile-smoke.spec.ts:219 await tapCustomerStep(page, "open inventory feature", () => tapDesignPoint(page, -206, -590), {
   - ... 5 more
 
 ### P1 prototype-fallback-gated - PASS

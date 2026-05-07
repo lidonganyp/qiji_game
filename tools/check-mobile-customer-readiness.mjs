@@ -84,6 +84,8 @@ const paths = {
   ),
   screensDir: path.join(root, "client", "assets", "script", "game", "screens"),
   buttonAudit: path.join(reportDir, "mobile-button-action-audit.json"),
+  mobileE2e: path.join(root, "tests", "e2e", "cocos-mobile-smoke.spec.ts"),
+  playwrightConfig: path.join(root, "playwright.config.ts"),
 };
 
 const sources = Object.fromEntries(
@@ -112,6 +114,7 @@ const prototypeArchitectureNeedles = findPrototypeArchitectureNeedles();
 const mainEntrypoint = inspectMainEntrypoint(sources.main);
 const buildEntrypoints = inspectBuildEntrypoints();
 const runtimeCore = inspectM0RuntimeCore(sources.runtimePanel, sources.runtimeState);
+const playtestEvidence = inspectPlaywrightPlaytest(sources.mobileE2e, sources.playwrightConfig);
 
 const findings = [
   finding({
@@ -142,6 +145,15 @@ const findings = [
     evidence: runtimeCore.evidence,
     metrics: runtimeCore.metrics,
     fix: "补齐 M0ForgeRuntimePanel 与 GameRuntime 的主循环、状态效果和诊断标记，再开放客户体验。",
+  }),
+  finding({
+    id: "customer-playtest-real-interaction",
+    severity: "P0",
+    failed: !playtestEvidence.ok,
+    requirement: "客户体验门禁必须用移动端浏览器真实点击 Cocos canvas，并验证画面、状态和流程变化。",
+    evidence: playtestEvidence.evidence,
+    metrics: playtestEvidence.metrics,
+    fix: "维护 tests/e2e/cocos-mobile-smoke.spec.ts 的客户路径，并用 npm run customer:playtest 生成 Playwright HTML/trace 证据。",
   }),
   finding({
     id: "prototype-fallback-gated",
@@ -220,20 +232,33 @@ const findings = [
 
 const failedFindings = findings.filter((item) => item.status === "fail");
 const p0Failures = failedFindings.filter((item) => item.severity === "P0");
-const status = p0Failures.length > 0 ? "blocked" : failedFindings.length > 0 ? "warning" : "ready";
+const p1Failures = failedFindings.filter((item) => item.severity === "P1");
+const actionabilityMatrix = buildActionabilityMatrix();
+const status = failedFindings.length > 0 ? "blocked" : "ready";
 
 const report = {
   generatedAt: new Date().toISOString(),
   status,
   verdict:
     status === "blocked"
-      ? "当前用户端不能作为客户可体验游戏版本交付。"
-      : status === "warning"
-        ? "默认入口已切到可玩的 M0 主循环，但仍有原型债务，不能当成完整商用版本。"
-      : "当前用户端未发现阻断项，但仍需人工试玩确认体验质量。",
+      ? `当前用户端不能作为客户可体验游戏版本交付；${failedFindings.length} 项真人体验门禁未通过。`
+      : "当前用户端未发现自动化阻断项，但仍需人工试玩确认体验质量。",
+  gate: {
+    command: "npm run customer:playtest",
+    policy: "任何 P0/P1 失败项都以非 0 退出，不能把原型文案、页面跳转或静态数据算作可交付玩法。",
+    playwrightReport: "tmp/playwright-report/index.html",
+    playwrightResults: "tmp/playwright-results",
+    readinessReports: [toRepoPath(jsonReportPath), toRepoPath(mdReportPath)],
+  },
+  playtestEvidence,
+  actionabilityMatrix,
   summary: {
     p0FailureCount: p0Failures.length,
+    p1FailureCount: p1Failures.length,
     failedFindingCount: failedFindings.length,
+    actionabilityFailCount: actionabilityMatrix.filter((item) => item.status === "fail").length,
+    playtestCoveredStepCount: playtestEvidence.metrics.coveredCustomerStepCount,
+    playtestRequiredStepCount: playtestEvidence.metrics.requiredCustomerStepCount,
     defaultCustomerRuntime: mainEntrypoint.defaultCustomerRuntime,
     prototypeFallbackGated: mainEntrypoint.prototypeFallbackGated,
     buildOutputCustomerRuntime: buildEntrypoints.ok,
@@ -273,7 +298,7 @@ console.log(
   ),
 );
 
-if (report.status === "blocked") process.exit(1);
+if (report.status !== "ready") process.exit(1);
 
 function finding({ id, severity, failed, requirement, evidence, metrics = {}, fix }) {
   return {
@@ -576,6 +601,155 @@ function inspectM0RuntimeCore(panelSource, stateSource) {
   };
 }
 
+function inspectPlaywrightPlaytest(specSource, configSource) {
+  const requiredCustomerSteps = [
+    "enter forge from home",
+    "choose recommended forge blessing",
+    "confirm forge choice",
+    "return to home from forge result",
+    "open equipment feature",
+    "apply equipment recommendation",
+    "open inventory feature",
+    "use blessing oil from inventory",
+    "open dungeon feature",
+    "start dungeon and grant rewards",
+    "open shop feature",
+    "simulate customer payment delivery",
+  ];
+  const coveredCustomerSteps = requiredCustomerSteps.filter((label) => specSource.includes(label));
+  const hasSpec = Boolean(specSource);
+  const hasMobileProject = configSource.includes('devices["Pixel 7"]') && configSource.includes("mobile-chromium");
+  const hasCustomerPath = specSource.includes("/index.html?customerE2e=1");
+  const hasRealCanvasTouch =
+    specSource.includes("page.touchscreen.tap") && specSource.includes("tapDesignPoint(page");
+  const hasStateChangeAssertions =
+    specSource.includes("stateChanges") && specSource.includes(".not.toBe(before.state[key])");
+  const hasScreenshotDeltaAssertions =
+    specSource.includes("screenshotDelta") && specSource.includes("must visibly change the rendered canvas");
+  const hasPrototypeScopeGuard =
+    specSource.includes("customer runtime must not expose prototype scope") &&
+    specSource.includes("prototypeScope).toBeUndefined()");
+  const hasPassScreenshotAttachment = specSource.includes('testInfo.attach("mobile-customer-m0-runtime"');
+  const ok =
+    hasSpec &&
+    hasMobileProject &&
+    hasCustomerPath &&
+    hasRealCanvasTouch &&
+    hasStateChangeAssertions &&
+    hasScreenshotDeltaAssertions &&
+    hasPrototypeScopeGuard &&
+    hasPassScreenshotAttachment &&
+    coveredCustomerSteps.length === requiredCustomerSteps.length;
+
+  return {
+    ok,
+    command: "npm run customer:playtest",
+    spec: "tests/e2e/cocos-mobile-smoke.spec.ts",
+    config: "playwright.config.ts",
+    device: hasMobileProject ? "mobile-chromium / Pixel 7 / 393x852" : "missing mobile project",
+    artifacts: ["tmp/playwright-report/index.html", "tmp/playwright-results"],
+    requiredCustomerSteps,
+    coveredCustomerSteps,
+    metrics: {
+      requiredCustomerStepCount: requiredCustomerSteps.length,
+      coveredCustomerStepCount: coveredCustomerSteps.length,
+      missingCustomerStepCount: requiredCustomerSteps.length - coveredCustomerSteps.length,
+      hasMobileProject,
+      hasCustomerPath,
+      hasRealCanvasTouch,
+      hasStateChangeAssertions,
+      hasScreenshotDeltaAssertions,
+      hasPrototypeScopeGuard,
+      hasPassScreenshotAttachment,
+    },
+    evidence: [
+      "npm run customer:playtest runs Playwright mobile canvas flow before static readiness",
+      ...lineMatches("tests/e2e/cocos-mobile-smoke.spec.ts", specSource, [
+        "Cocos web build defaults to a playable M0 customer runtime",
+        "/index.html?customerE2e=1",
+        "page.touchscreen.tap",
+        "tapDesignPoint(page",
+        "stateChanges",
+        "must visibly change the rendered canvas",
+        'testInfo.attach("mobile-customer-m0-runtime"',
+      ]).slice(0, 12),
+      ...lineMatches("playwright.config.ts", configSource, [
+        "mobile-chromium",
+        'devices["Pixel 7"]',
+        "tmp/playwright-report",
+        "tmp/playwright-results",
+      ]),
+      ...requiredCustomerSteps
+        .filter((label) => !coveredCustomerSteps.includes(label))
+        .map((label) => `missing customer step: ${label}`),
+    ],
+  };
+}
+
+function buildActionabilityMatrix() {
+  const navigationCount = Number(buttonAudit?.summary?.playerNavigationButtonCount ?? 0);
+  const controlCount = Number(buttonAudit?.summary?.playerControlButtonCount ?? 0);
+  return [
+    {
+      area: "默认启动进入客户 runtime",
+      status: mainEntrypoint.defaultCustomerRuntime && buildEntrypoints.ok ? "pass" : "fail",
+      evidence: `sourceDefault=${mainEntrypoint.defaultCustomerRuntime}, buildDefault=${buildEntrypoints.ok}`,
+    },
+    {
+      area: "移动端真实点击主循环",
+      status: playtestEvidence.ok ? "pass" : "fail",
+      evidence: `${playtestEvidence.command}; steps=${playtestEvidence.metrics.coveredCustomerStepCount}/${playtestEvidence.metrics.requiredCustomerStepCount}`,
+    },
+    {
+      area: "熔炉选择与结算",
+      status: hasCoveredPlaytestSteps([
+        "enter forge from home",
+        "choose recommended forge blessing",
+        "confirm forge choice",
+      ])
+        ? "pass"
+        : "fail",
+      evidence: "Playwright verifies screen, selectedId, actions, screenshot delta",
+    },
+    {
+      area: "装备/背包/副本/商城状态变化",
+      status: hasCoveredPlaytestSteps([
+        "apply equipment recommendation",
+        "use blessing oil from inventory",
+        "start dungeon and grant rewards",
+        "simulate customer payment delivery",
+      ])
+        ? "pass"
+        : "fail",
+      evidence: "Playwright verifies runtime state mutations and visible canvas deltas",
+    },
+    {
+      area: "原型/评审文案隔离",
+      status: prototypeCopyLeaks.length === 0 ? "pass" : "fail",
+      evidence: `prototypeCopyLeakCount=${prototypeCopyLeaks.length}`,
+    },
+    {
+      area: "原型包装页不能算玩法实现",
+      status: parityScreens.length === 0 ? "pass" : "fail",
+      evidence: `parityScreenFileCount=${parityScreens.length}, screenFileCount=${screenFiles.length}`,
+    },
+    {
+      area: "按钮不是只做页面跳转",
+      status: navigationCount <= controlCount * 10 ? "pass" : "fail",
+      evidence: `playerNavigationButtonCount=${navigationCount}, playerControlButtonCount=${controlCount}`,
+    },
+    {
+      area: "页面覆盖不等于客户可玩",
+      status: mobileScreenTuples.length < 100 || parityScreens.length === 0 ? "pass" : "fail",
+      evidence: `mobilePrototypeScreenTupleCount=${mobileScreenTuples.length}, parityScreenRatio=${ratio(parityScreens.length, screenFiles.length)}`,
+    },
+  ];
+}
+
+function hasCoveredPlaytestSteps(labels) {
+  return labels.every((label) => playtestEvidence.coveredCustomerSteps.includes(label));
+}
+
 function lineMatches(repoPath, source, needles) {
   if (!source) return [];
   const loweredNeedles = needles.map((needle) => needle.toLowerCase());
@@ -597,6 +771,12 @@ function toRepoPath(filePath) {
   return path.relative(root, filePath).replaceAll(path.sep, "/");
 }
 
+function mdCell(value) {
+  return String(value ?? "")
+    .replace(/\r?\n/g, "<br>")
+    .replace(/\|/g, "\\|");
+}
+
 function renderMarkdown(reportData) {
   const lines = [
     "# 用户端真人体验功能核查",
@@ -609,12 +789,41 @@ function renderMarkdown(reportData) {
     "",
     "这份报告检查的是客户打开后是否像一款可体验的游戏，而不是页面数量、原型还原度或按钮跳转覆盖率。",
     "",
+    "## 门禁命令",
+    "",
+    `- 一键真人体验核查: \`${reportData.gate.command}\``,
+    `- Playwright 报告: \`${reportData.gate.playwrightReport}\``,
+    `- Playwright 结果目录: \`${reportData.gate.playwrightResults}\``,
+    `- 退出策略: ${reportData.gate.policy}`,
+    "",
+    "## 真人交互证据",
+    "",
+    `- Playwright spec: \`${reportData.playtestEvidence.spec}\``,
+    `- Playwright config: \`${reportData.playtestEvidence.config}\``,
+    `- 设备/浏览器: ${reportData.playtestEvidence.device}`,
+    `- 覆盖步骤: ${reportData.playtestEvidence.metrics.coveredCustomerStepCount}/${reportData.playtestEvidence.metrics.requiredCustomerStepCount}`,
+    `- 真实 canvas 点击: ${reportData.playtestEvidence.metrics.hasRealCanvasTouch ? "yes" : "no"}`,
+    `- 状态变化断言: ${reportData.playtestEvidence.metrics.hasStateChangeAssertions ? "yes" : "no"}`,
+    `- 画面差异断言: ${reportData.playtestEvidence.metrics.hasScreenshotDeltaAssertions ? "yes" : "no"}`,
+    `- 通过截图附件: ${reportData.playtestEvidence.metrics.hasPassScreenshotAttachment ? "yes" : "no"}`,
+    "",
+    "## 可操作性矩阵",
+    "",
+    "| 体验面 | 判定 | 自动化/静态证据 |",
+    "| --- | --- | --- |",
+    ...reportData.actionabilityMatrix.map(
+      (item) => `| ${item.area} | ${item.status.toUpperCase()} | ${mdCell(item.evidence)} |`,
+    ),
+    "",
     "## 摘要",
     "",
     "| 指标 | 数值 |",
     "| --- | ---: |",
     `| P0 阻断项 | ${reportData.summary.p0FailureCount} |`,
+    `| P1 阻断项 | ${reportData.summary.p1FailureCount} |`,
     `| 失败项总数 | ${reportData.summary.failedFindingCount} |`,
+    `| 可操作性失败项 | ${reportData.summary.actionabilityFailCount} |`,
+    `| 真人交互覆盖步骤 | ${reportData.summary.playtestCoveredStepCount}/${reportData.summary.playtestRequiredStepCount} |`,
     `| 默认入口为 M0 主循环 | ${reportData.summary.defaultCustomerRuntime ? "yes" : "no"} |`,
     `| 原型入口显式参数隔离 | ${reportData.summary.prototypeFallbackGated ? "yes" : "no"} |`,
     `| 构建产物为 M0 默认入口 | ${reportData.summary.buildOutputCustomerRuntime ? "yes" : "no"} |`,
