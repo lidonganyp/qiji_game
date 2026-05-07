@@ -1,6 +1,6 @@
 # 用户端真人体验功能核查
 
-生成时间: 2026-05-07T10:05:58.072Z
+生成时间: 2026-05-07T12:02:31.076Z
 
 ## 判定
 
@@ -50,7 +50,7 @@
 
 - 要求: 客户实际打开的 Cocos 构建产物必须同步到可玩的 M0 默认入口，不能只停留在源码改动。
 - 修复方向: 重新构建 web-desktop-debug 与 wechatgame-debug，并确保构建包 Main.ts 模块默认 addComponent(M0ForgeRuntimePanel)，原型入口只在 e2e/prototype 参数下进入。
-- 指标: checkedBuildOutputCount=2, currentBuildOutputCount=2, missingBuildOutputCount=0, staleBuildOutputCount=0
+- 指标: checkedBuildOutputCount=2, currentBuildOutputCount=2, missingBuildOutputCount=0, staleBuildOutputCount=0, playableHomeEntryCount=2, stalePrototypeHomeEntryCount=0
 - 证据:
   - client/build/web-desktop-debug/assets/main/index.js exists
   - client/build/web-desktop-debug/assets/main/index.js:1 System.register("chunks:///_virtual/Main.ts", ['./rollupPluginModLoBabelHelpers.js', 'cc', './OopsBridge.ts', './Account.ts', './SingletonModuleComp.ts', './GameUIConfig.ts', './Initialize.ts', './M0ForgeRuntimePanel.ts', './MobilePrototypeApp.ts', './ECS.ts', './Oops.ts', './Root.ts'], function (exports) {
@@ -62,9 +62,9 @@
   - client/build/web-desktop-debug/assets/main/index.js:47 this.node.addComponent(M0ForgeRuntimePanel);
   - client/build/web-desktop-debug/assets/main/index.js:60 function shouldUseMobilePrototypeApp() {
   - client/build/web-desktop-debug/assets/main/index.js:63 return search.includes("e2e=1") || search.includes("prototype=1");
+  - client/build/web-desktop-debug/assets/main/index.js:6219 buildFeatureButton(host, entryPanel, -172, 42, "铁匠订单", "可交付委托", "smith");
   - client/build/wechatgame-debug/assets/main/index.js exists
-  - client/build/wechatgame-debug/assets/main/index.js:1 System.register("chunks:///_virtual/Main.ts", ['./rollupPluginModLoBabelHelpers.js', 'cc', './OopsBridge.ts', './Account.ts', './SingletonModuleComp.ts', './GameUIConfig.ts', './Initialize.ts', './M0ForgeRuntimePanel.ts', './MobilePrototypeApp.ts', './ECS.ts', './Oops.ts', './Root.ts'], function (exports) {
-  - ... 8 more
+  - ... 10 more
 
 ### P0 m0-runtime-core-loop - PASS
 

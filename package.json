@@ -7,6 +7,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:mobile": "playwright test tests/e2e/cocos-mobile-smoke.spec.ts --config=playwright.config.ts",
     "domain:purity": "tsx tools/check-domain-purity.ts",
     "env:cocos": "tsx tools/check-cocos-env.ts",
     "client:cocos": "tsx tools/check-client-cocos-project.ts",

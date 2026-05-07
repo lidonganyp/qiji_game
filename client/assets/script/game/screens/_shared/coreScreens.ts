@@ -245,7 +245,7 @@ export function buildMainScreen(host: CoreScreenHost, canvas: Node): Node {
     panel(entryPanel, 0, 0, 684, 278, new Color(12, 11, 9, 209), P.border, 8, 1);
     lbl(entryPanel, "今日入口", -216, 104, 180, 34, 22, P.textGold, Label.HorizontalAlign.LEFT);
     lbl(entryPanel, "红点聚合", 214, 104, 130, 28, 17, P.textDim, Label.HorizontalAlign.RIGHT);
-    buildFeatureButton(host, entryPanel, -172, 42, "页面清单", "100+页面核对", "pageCatalog");
+    buildFeatureButton(host, entryPanel, -172, 42, "铁匠订单", "可交付委托", "smith");
     buildFeatureButton(host, entryPanel, 172, 42, "日常", "签到/战令/成就", "daily");
     buildFeatureButton(host, entryPanel, -172, -54, "离线收益", "8小时收益待领", "offline");
     buildFeatureButton(host, entryPanel, 172, -54, "邮件", "2封附件未领", "mail");

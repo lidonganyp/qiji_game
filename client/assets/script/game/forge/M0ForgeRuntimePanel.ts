@@ -546,6 +546,7 @@ export class M0ForgeRuntimePanel extends Component {
             resetVm: () => {
                 this.vm = new M0ForgeRuntimeVm();
                 this.selectedId = "";
+                recordSelection("");
             },
             setResultRewardLabel: (label) => { this.resultRewardLabel = label; },
             setResultEventLabel: (label) => { this.resultEventLabel = label; },

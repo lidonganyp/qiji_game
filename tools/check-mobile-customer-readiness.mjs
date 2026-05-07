@@ -54,6 +54,16 @@ const paths = {
     "forge",
     "M0ForgeRuntimePanel.ts",
   ),
+  coreScreens: path.join(
+    root,
+    "client",
+    "assets",
+    "script",
+    "game",
+    "screens",
+    "_shared",
+    "coreScreens.ts",
+  ),
   webBuildMain: path.join(
     root,
     "client",
@@ -330,6 +340,7 @@ function findCustomerFacingPrototypeLeaks() {
     ["client/assets/script/game/mobile/MobilePrototypeApp.ts", sources.mobileApp],
     ["client/assets/script/game/mobile/mobilePrototypeData.ts", sources.mobileData],
     ["client/assets/script/game/mobile/mobilePrototypeActions.generated.ts", sources.generatedActions],
+    ["client/assets/script/game/screens/_shared/coreScreens.ts", sources.coreScreens],
     [
       "client/assets/script/game/screens/_shared/screenMeta.ts",
       readOptional(path.join(paths.screensDir, "_shared", "screenMeta.ts")),
@@ -413,6 +424,8 @@ function inspectBuildEntrypoints() {
       /if\s*\(\s*shouldUseMobilePrototypeApp\(\)\s*\)\s*\{[\s\S]*?addComponent\(MobilePrototypeApp\)[\s\S]*?return;?[\s\S]*?\}[\s\S]*?addComponent\(M0ForgeRuntimePanel\)/.test(
         moduleSource,
       );
+    const hasPlayableHomeEntry = hasPlayableDefaultHomeEntry(source);
+    const hasStalePrototypeHomeEntry = hasPrototypeDefaultHomeEntry(source);
     const ok =
       exists &&
       hasMainModule &&
@@ -420,7 +433,9 @@ function inspectBuildEntrypoints() {
       hasCustomerRuntimeMount &&
       hasPrototypeFallback &&
       hasExplicitPrototypeGate &&
-      prototypeFallbackGated;
+      prototypeFallbackGated &&
+      hasPlayableHomeEntry &&
+      !hasStalePrototypeHomeEntry;
 
     return {
       name,
@@ -433,6 +448,8 @@ function inspectBuildEntrypoints() {
       hasPrototypeFallback,
       hasExplicitPrototypeGate,
       prototypeFallbackGated,
+      hasPlayableHomeEntry,
+      hasStalePrototypeHomeEntry,
       evidence: [
         `${toRepoPath(filePath)} ${exists ? "exists" : "missing"}`,
         ...lineMatches(toRepoPath(filePath), moduleSource, [
@@ -444,9 +461,15 @@ function inspectBuildEntrypoints() {
           "prototype=1",
           "addComponent",
         ]).slice(0, 10),
+        ...lineMatches(toRepoPath(filePath), source, [
+          'buildFeatureButton(host, entryPanel, -172, 42, "铁匠订单"',
+          'buildFeatureButton(host, entryPanel, -172, 42, "页面清单"',
+          '"铁匠订单", "可交付委托", "smith"',
+          '"页面清单", "100+页面核对", "pageCatalog"',
+        ]).slice(0, 8),
         ...(!ok
           ? [
-              `${name}: hasMainModule=${hasMainModule}, hasCustomerRuntimeMount=${hasCustomerRuntimeMount}, hasExplicitPrototypeGate=${hasExplicitPrototypeGate}, prototypeFallbackGated=${prototypeFallbackGated}`,
+              `${name}: hasMainModule=${hasMainModule}, hasCustomerRuntimeMount=${hasCustomerRuntimeMount}, hasExplicitPrototypeGate=${hasExplicitPrototypeGate}, prototypeFallbackGated=${prototypeFallbackGated}, hasPlayableHomeEntry=${hasPlayableHomeEntry}, hasStalePrototypeHomeEntry=${hasStalePrototypeHomeEntry}`,
             ]
           : []),
       ],
@@ -461,9 +484,24 @@ function inspectBuildEntrypoints() {
       currentBuildOutputCount: results.filter((result) => result.ok).length,
       missingBuildOutputCount: results.filter((result) => !result.exists).length,
       staleBuildOutputCount: results.filter((result) => result.exists && !result.ok).length,
+      playableHomeEntryCount: results.filter((result) => result.hasPlayableHomeEntry).length,
+      stalePrototypeHomeEntryCount: results.filter((result) => result.hasStalePrototypeHomeEntry)
+        .length,
     },
     evidence: results.flatMap((result) => result.evidence),
   };
+}
+
+function hasPlayableDefaultHomeEntry(source) {
+  return /buildFeatureButton\(host,\s*entryPanel,\s*-172,\s*42,\s*"铁匠订单",\s*"可交付委托",\s*"smith"/.test(
+    source,
+  );
+}
+
+function hasPrototypeDefaultHomeEntry(source) {
+  return /buildFeatureButton\(host,\s*entryPanel,\s*-172,\s*42,\s*"页面清单",\s*"100\+页面核对",\s*"pageCatalog"/.test(
+    source,
+  );
 }
 
 function extractMainModule(source) {
