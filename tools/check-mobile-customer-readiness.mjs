@@ -1,0 +1,631 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const root = process.cwd();
+const reportDir = path.join(root, "docs", "reports");
+const jsonReportPath = path.join(reportDir, "mobile-customer-readiness-audit.json");
+const mdReportPath = path.join(reportDir, "mobile-customer-readiness-audit.md");
+
+const paths = {
+  main: path.join(root, "client", "assets", "script", "Main.ts"),
+  clientUiCheck: path.join(root, "tools", "check-client-ui.ts"),
+  mobileApp: path.join(
+    root,
+    "client",
+    "assets",
+    "script",
+    "game",
+    "mobile",
+    "MobilePrototypeApp.ts",
+  ),
+  mobileData: path.join(
+    root,
+    "client",
+    "assets",
+    "script",
+    "game",
+    "mobile",
+    "mobilePrototypeData.ts",
+  ),
+  generatedActions: path.join(
+    root,
+    "client",
+    "assets",
+    "script",
+    "game",
+    "mobile",
+    "mobilePrototypeActions.generated.ts",
+  ),
+  runtimeState: path.join(
+    root,
+    "client",
+    "assets",
+    "script",
+    "game",
+    "forge",
+    "M0ForgeRuntimeState.ts",
+  ),
+  runtimePanel: path.join(
+    root,
+    "client",
+    "assets",
+    "script",
+    "game",
+    "forge",
+    "M0ForgeRuntimePanel.ts",
+  ),
+  webBuildMain: path.join(
+    root,
+    "client",
+    "build",
+    "web-desktop-debug",
+    "assets",
+    "main",
+    "index.js",
+  ),
+  wechatBuildMain: path.join(
+    root,
+    "client",
+    "build",
+    "wechatgame-debug",
+    "assets",
+    "main",
+    "index.js",
+  ),
+  screensDir: path.join(root, "client", "assets", "script", "game", "screens"),
+  buttonAudit: path.join(reportDir, "mobile-button-action-audit.json"),
+};
+
+const sources = Object.fromEntries(
+  Object.entries(paths).map(([key, filePath]) => [
+    key,
+    fs.existsSync(filePath) && fs.statSync(filePath).isFile()
+      ? fs.readFileSync(filePath, "utf8")
+      : "",
+  ]),
+);
+
+const screenFiles = listFiles(paths.screensDir).filter(
+  (filePath) =>
+    filePath.endsWith(".ts") &&
+    !filePath.includes(`${path.sep}_shared${path.sep}`) &&
+    !filePath.includes(`${path.sep}admin${path.sep}`),
+);
+const parityScreens = screenFiles
+  .filter((filePath) => fs.readFileSync(filePath, "utf8").includes("buildParityScreen("))
+  .map(toRepoPath)
+  .sort();
+const mobileScreenTuples = extractMobileScreenTuples(sources.mobileData);
+const buttonAudit = readJson(paths.buttonAudit);
+const prototypeCopyLeaks = findCustomerFacingPrototypeLeaks();
+const prototypeArchitectureNeedles = findPrototypeArchitectureNeedles();
+const mainEntrypoint = inspectMainEntrypoint(sources.main);
+const buildEntrypoints = inspectBuildEntrypoints();
+const runtimeCore = inspectM0RuntimeCore(sources.runtimePanel, sources.runtimeState);
+
+const findings = [
+  finding({
+    id: "entrypoint-customer-runtime",
+    severity: "P0",
+    failed: !mainEntrypoint.defaultCustomerRuntime,
+    requirement: "用户端默认启动入口必须进入可玩的 M0 游戏主循环，而不是原型壳。",
+    evidence: [
+      ...mainEntrypoint.evidence,
+    ],
+    metrics: mainEntrypoint.metrics,
+    fix: "Main.ts 默认挂载 M0ForgeRuntimePanel；MobilePrototypeApp 只能作为 e2e/prototype 参数下的回归入口。",
+  }),
+  finding({
+    id: "build-output-customer-runtime",
+    severity: "P0",
+    failed: !buildEntrypoints.ok,
+    requirement: "客户实际打开的 Cocos 构建产物必须同步到可玩的 M0 默认入口，不能只停留在源码改动。",
+    evidence: buildEntrypoints.evidence,
+    metrics: buildEntrypoints.metrics,
+    fix: "重新构建 web-desktop-debug 与 wechatgame-debug，并确保构建包 Main.ts 模块默认 addComponent(M0ForgeRuntimePanel)，原型入口只在 e2e/prototype 参数下进入。",
+  }),
+  finding({
+    id: "m0-runtime-core-loop",
+    severity: "P0",
+    failed: !runtimeCore.ok,
+    requirement: "默认入口背后的 runtime 必须包含主界面、熔炉、结算和可验证状态变化。",
+    evidence: runtimeCore.evidence,
+    metrics: runtimeCore.metrics,
+    fix: "补齐 M0ForgeRuntimePanel 与 GameRuntime 的主循环、状态效果和诊断标记，再开放客户体验。",
+  }),
+  finding({
+    id: "prototype-fallback-gated",
+    severity: "P1",
+    failed: mainEntrypoint.hasPrototypeFallback && !mainEntrypoint.prototypeFallbackGated,
+    requirement: "高保真原型只能通过显式 e2e/prototype 参数进入，不能成为客户默认入口。",
+    evidence: mainEntrypoint.evidence,
+    metrics: mainEntrypoint.metrics,
+    fix: "把 MobilePrototypeApp 挂载包在显式参数判断内，并确保默认分支仍挂载 M0ForgeRuntimePanel。",
+  }),
+  finding({
+    id: "customer-visible-prototype-copy",
+    severity: "P1",
+    failed: prototypeCopyLeaks.length > 0,
+    requirement: "客户默认路径不能出现原型、评审、录屏、页面清单等内部交付文字。",
+    evidence: prototypeCopyLeaks.slice(0, 16),
+    fix: "把 pageCatalog/Prototype Scope/评审说明等内部页面保留在原型回归路径，或替换为真实游戏任务与玩法入口。",
+  }),
+  finding({
+    id: "parity-screen-runtime",
+    severity: "P1",
+    failed: parityScreens.length > 0,
+    requirement: "客户默认路径里的关键玩法页应由业务状态和玩家操作驱动，不能长期依赖 buildParityScreen。",
+    evidence: parityScreens.slice(0, 20),
+    metrics: {
+      parityScreenFileCount: parityScreens.length,
+      screenFileCount: screenFiles.length,
+      parityScreenRatio: ratio(parityScreens.length, screenFiles.length),
+    },
+    fix: "继续把副本、装备、背包、商城、社交等深层页面替换成真实 runtime screen，保留 parity screen 只作原型对照。",
+  }),
+  finding({
+    id: "navigation-counted-as-implementation",
+    severity: "P1",
+    failed:
+      Number(buttonAudit?.summary?.playerNavigationButtonCount ?? 0) >
+      Number(buttonAudit?.summary?.playerControlButtonCount ?? 0) * 10,
+    requirement: "按钮实现不能只按页面跳转算完成，关键按钮必须产生可验证的状态变化或服务端/领域行为。",
+    evidence: [
+      `playerNavigationButtonCount=${buttonAudit?.summary?.playerNavigationButtonCount ?? "unknown"}`,
+      `playerControlButtonCount=${buttonAudit?.summary?.playerControlButtonCount ?? "unknown"}`,
+      `runtimeImplementedNavigationCount=${
+        buttonAudit?.summary?.runtimeImplementedNavigationCount ?? "unknown"
+      }`,
+      ...lineMatches("docs/reports/mobile-button-action-audit.md", readOptional(path.join(reportDir, "mobile-button-action-audit.md")), [
+        "runtime navigation is implemented by MobilePrototypeApp",
+      ]).slice(0, 5),
+    ],
+    fix: "为关键 CTA 建立动作契约：输入、前置条件、状态变更、失败反馈、持久化或服务端调用，并由自动化检查验证。",
+  }),
+  finding({
+    id: "existing-gate-rewards-prototype",
+    severity: "P1",
+    failed: sources.clientUiCheck.includes("Main mounts isolated mobile prototype app"),
+    requirement: "客户就绪检查不能把原型入口当成通过条件。",
+    evidence: lineMatches("tools/check-client-ui.ts", sources.clientUiCheck, [
+      "Main mounts isolated mobile prototype app",
+      "prototype scope panels are implemented",
+    ]),
+    fix: "保留 UI parity gate 作为原型一致性检查，新增并执行 customer:readiness 作为客户版本发布前置门槛。",
+  }),
+  finding({
+    id: "runtime-screen-coverage-is-prototype-coverage",
+    severity: "P1",
+    failed: mobileScreenTuples.length >= 100 && sources.mobileData.includes("MOBILE_PROTOTYPE_SCREENS"),
+    requirement: "页面数量覆盖不能等价于功能完成度；需要按真人任务流验收。",
+    evidence: [
+      `mobilePrototypeScreenTupleCount=${mobileScreenTuples.length}`,
+      ...lineMatches("client/assets/script/game/mobile/mobilePrototypeData.ts", sources.mobileData, [
+        "MOBILE_PROTOTYPE_SCREENS",
+      ]).slice(0, 3),
+    ],
+    fix: "把验收对象改成任务流：登录、创角、熔炉战斗、掉落、装备替换、背包处理、商城/支付沙箱、社交反馈。",
+  }),
+];
+
+const failedFindings = findings.filter((item) => item.status === "fail");
+const p0Failures = failedFindings.filter((item) => item.severity === "P0");
+const status = p0Failures.length > 0 ? "blocked" : failedFindings.length > 0 ? "warning" : "ready";
+
+const report = {
+  generatedAt: new Date().toISOString(),
+  status,
+  verdict:
+    status === "blocked"
+      ? "当前用户端不能作为客户可体验游戏版本交付。"
+      : status === "warning"
+        ? "默认入口已切到可玩的 M0 主循环，但仍有原型债务，不能当成完整商用版本。"
+      : "当前用户端未发现阻断项，但仍需人工试玩确认体验质量。",
+  summary: {
+    p0FailureCount: p0Failures.length,
+    failedFindingCount: failedFindings.length,
+    defaultCustomerRuntime: mainEntrypoint.defaultCustomerRuntime,
+    prototypeFallbackGated: mainEntrypoint.prototypeFallbackGated,
+    buildOutputCustomerRuntime: buildEntrypoints.ok,
+    buildOutputCurrentCount: buildEntrypoints.metrics.currentBuildOutputCount,
+    buildOutputCheckedCount: buildEntrypoints.metrics.checkedBuildOutputCount,
+    runtimeCoreMarkerCount: runtimeCore.metrics.runtimeCoreMarkerCount,
+    runtimeEffectCaseCount: runtimeCore.metrics.runtimeEffectCaseCount,
+    mobilePrototypeScreenTupleCount: mobileScreenTuples.length,
+    screenFileCount: screenFiles.length,
+    parityScreenFileCount: parityScreens.length,
+    parityScreenRatio: ratio(parityScreens.length, screenFiles.length),
+    prototypeCopyLeakCount: prototypeCopyLeaks.length,
+    prototypeArchitectureNeedleCount: prototypeArchitectureNeedles.length,
+    playerNavigationButtonCount: buttonAudit?.summary?.playerNavigationButtonCount ?? null,
+    playerControlButtonCount: buttonAudit?.summary?.playerControlButtonCount ?? null,
+    runtimeImplementedNavigationCount: buttonAudit?.summary?.runtimeImplementedNavigationCount ?? null,
+    runtimeImplementedControlCount: buttonAudit?.summary?.runtimeImplementedControlCount ?? null,
+  },
+  findings,
+  prototypeArchitectureNeedles: prototypeArchitectureNeedles.slice(0, 50),
+};
+
+fs.mkdirSync(reportDir, { recursive: true });
+fs.writeFileSync(jsonReportPath, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+fs.writeFileSync(mdReportPath, renderMarkdown(report), "utf8");
+
+console.log(
+  JSON.stringify(
+    {
+      status: report.status,
+      verdict: report.verdict,
+      summary: report.summary,
+      reports: [toRepoPath(jsonReportPath), toRepoPath(mdReportPath)],
+    },
+    null,
+    2,
+  ),
+);
+
+if (report.status === "blocked") process.exit(1);
+
+function finding({ id, severity, failed, requirement, evidence, metrics = {}, fix }) {
+  return {
+    id,
+    severity,
+    status: failed ? "fail" : "pass",
+    requirement,
+    evidence: evidence.filter(Boolean),
+    metrics,
+    fix,
+  };
+}
+
+function listFiles(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  return entries.flatMap((entry) => {
+    const fullPath = path.join(dir, entry.name);
+    return entry.isDirectory() ? listFiles(fullPath) : [fullPath];
+  });
+}
+
+function readJson(filePath) {
+  if (!fs.existsSync(filePath)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(filePath, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function readOptional(filePath) {
+  return fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : "";
+}
+
+function extractMobileScreenTuples(source) {
+  const stringPattern = '"(?:\\\\.|[^"\\\\])*"';
+  const tupleRegex = new RegExp(
+    `^\\s*\\[(${stringPattern}),\\s*(${stringPattern}),\\s*(${stringPattern}),\\s*(${stringPattern}),\\s*(${stringPattern}),\\s*\\[([^\\]]*)\\],\\s*\\[([^\\]]*)\\]\\],?`,
+    "gm",
+  );
+  return Array.from(source.matchAll(tupleRegex)).map((match) => ({
+    key: JSON.parse(match[1]),
+    id: JSON.parse(match[2]),
+    title: JSON.parse(match[3]),
+  }));
+}
+
+function findCustomerFacingPrototypeLeaks() {
+  const leakTerms = [
+    "Prototype Scope",
+    "完整页面清单",
+    "页面清单",
+    "100+ 原型页面",
+    "100+页面核对",
+    "用于评审",
+    "评审",
+    "录屏原型",
+    "P0阶段作为15-30秒可录屏原型",
+    "原型矩阵",
+    "原型节点",
+  ];
+  const scanTargets = [
+    ["client/assets/script/game/mobile/MobilePrototypeApp.ts", sources.mobileApp],
+    ["client/assets/script/game/mobile/mobilePrototypeData.ts", sources.mobileData],
+    ["client/assets/script/game/mobile/mobilePrototypeActions.generated.ts", sources.generatedActions],
+    [
+      "client/assets/script/game/screens/_shared/screenMeta.ts",
+      readOptional(path.join(paths.screensDir, "_shared", "screenMeta.ts")),
+    ],
+    [
+      "client/assets/script/game/screens/_shared/runtimeFlowSpecs.ts",
+      readOptional(path.join(paths.screensDir, "_shared", "runtimeFlowSpecs.ts")),
+    ],
+  ];
+  return scanTargets.flatMap(([repoPath, source]) => lineMatches(repoPath, source, leakTerms));
+}
+
+function findPrototypeArchitectureNeedles() {
+  const terms = ["MobilePrototypeApp", "mobilePrototypeData", "buildParityScreen", "parityScreen"];
+  const targets = [
+    ["client/assets/script/Main.ts", sources.main],
+    ["tools/check-client-ui.ts", sources.clientUiCheck],
+    ["client/assets/script/game/mobile/MobilePrototypeApp.ts", sources.mobileApp],
+    ...screenFiles.map((filePath) => [toRepoPath(filePath), fs.readFileSync(filePath, "utf8")]),
+  ];
+  return targets.flatMap(([repoPath, source]) => lineMatches(repoPath, source, terms));
+}
+
+function inspectMainEntrypoint(source) {
+  const hasCustomerRuntimeImport = source.includes("./game/forge/M0ForgeRuntimePanel");
+  const hasCustomerRuntimeMount = source.includes("this.node.addComponent(M0ForgeRuntimePanel)");
+  const hasPrototypeFallback = source.includes("this.node.addComponent(MobilePrototypeApp)");
+  const hasExplicitPrototypeGate =
+    source.includes("shouldUseMobilePrototypeApp()") &&
+    source.includes('search.includes("e2e=1")') &&
+    source.includes('search.includes("prototype=1")');
+  const prototypeFallbackGated =
+    !hasPrototypeFallback ||
+    /if\s*\(\s*shouldUseMobilePrototypeApp\(\)\s*\)\s*\{[\s\S]*?this\.node\.addComponent\(MobilePrototypeApp\);[\s\S]*?return;[\s\S]*?\}\s*this\.node\.addComponent\(M0ForgeRuntimePanel\);/.test(
+      source,
+    );
+  const defaultCustomerRuntime =
+    hasCustomerRuntimeImport &&
+    hasCustomerRuntimeMount &&
+    hasExplicitPrototypeGate &&
+    prototypeFallbackGated;
+
+  return {
+    defaultCustomerRuntime,
+    hasPrototypeFallback,
+    prototypeFallbackGated,
+    metrics: {
+      hasCustomerRuntimeImport,
+      hasCustomerRuntimeMount,
+      hasPrototypeFallback,
+      hasExplicitPrototypeGate,
+      prototypeFallbackGated,
+    },
+    evidence: lineMatches("client/assets/script/Main.ts", source, [
+      "M0ForgeRuntimePanel",
+      "MobilePrototypeApp",
+      "shouldUseMobilePrototypeApp",
+      "e2e=1",
+      "prototype=1",
+    ]),
+  };
+}
+
+function inspectBuildEntrypoints() {
+  const outputs = [
+    ["web-desktop-debug", paths.webBuildMain, sources.webBuildMain],
+    ["wechatgame-debug", paths.wechatBuildMain, sources.wechatBuildMain],
+  ];
+  const results = outputs.map(([name, filePath, source]) => {
+    const moduleSource = extractMainModule(source);
+    const exists = Boolean(source);
+    const hasMainModule = Boolean(moduleSource);
+    const hasCustomerRuntimeReference = moduleSource.includes("M0ForgeRuntimePanel");
+    const hasCustomerRuntimeMount = moduleSource.includes("addComponent(M0ForgeRuntimePanel)");
+    const hasPrototypeFallback = moduleSource.includes("addComponent(MobilePrototypeApp)");
+    const hasExplicitPrototypeGate =
+      moduleSource.includes("shouldUseMobilePrototypeApp") &&
+      moduleSource.includes("e2e=1") &&
+      moduleSource.includes("prototype=1");
+    const prototypeFallbackGated =
+      /if\s*\(\s*shouldUseMobilePrototypeApp\(\)\s*\)\s*\{[\s\S]*?addComponent\(MobilePrototypeApp\)[\s\S]*?return;?[\s\S]*?\}[\s\S]*?addComponent\(M0ForgeRuntimePanel\)/.test(
+        moduleSource,
+      );
+    const ok =
+      exists &&
+      hasMainModule &&
+      hasCustomerRuntimeReference &&
+      hasCustomerRuntimeMount &&
+      hasPrototypeFallback &&
+      hasExplicitPrototypeGate &&
+      prototypeFallbackGated;
+
+    return {
+      name,
+      filePath,
+      ok,
+      exists,
+      hasMainModule,
+      hasCustomerRuntimeReference,
+      hasCustomerRuntimeMount,
+      hasPrototypeFallback,
+      hasExplicitPrototypeGate,
+      prototypeFallbackGated,
+      evidence: [
+        `${toRepoPath(filePath)} ${exists ? "exists" : "missing"}`,
+        ...lineMatches(toRepoPath(filePath), moduleSource, [
+          "System.register",
+          "M0ForgeRuntimePanel",
+          "MobilePrototypeApp",
+          "shouldUseMobilePrototypeApp",
+          "e2e=1",
+          "prototype=1",
+          "addComponent",
+        ]).slice(0, 10),
+        ...(!ok
+          ? [
+              `${name}: hasMainModule=${hasMainModule}, hasCustomerRuntimeMount=${hasCustomerRuntimeMount}, hasExplicitPrototypeGate=${hasExplicitPrototypeGate}, prototypeFallbackGated=${prototypeFallbackGated}`,
+            ]
+          : []),
+      ],
+    };
+  });
+  const ok = results.every((result) => result.ok);
+
+  return {
+    ok,
+    metrics: {
+      checkedBuildOutputCount: results.length,
+      currentBuildOutputCount: results.filter((result) => result.ok).length,
+      missingBuildOutputCount: results.filter((result) => !result.exists).length,
+      staleBuildOutputCount: results.filter((result) => result.exists && !result.ok).length,
+    },
+    evidence: results.flatMap((result) => result.evidence),
+  };
+}
+
+function extractMainModule(source) {
+  if (!source) return "";
+  const marker = 'System.register("chunks:///_virtual/Main.ts"';
+  const start = source.indexOf(marker);
+  if (start < 0) return "";
+  const next = source.indexOf('\nSystem.register("chunks:///_virtual/', start + marker.length);
+  return source.slice(start, next > start ? next : undefined);
+}
+
+function inspectM0RuntimeCore(panelSource, stateSource) {
+  const panelMarkers = [
+    "new GameRuntime()",
+    'this.registerScreen("main"',
+    'this.registerScreen("forge"',
+    'this.registerScreen("result"',
+    "this.goMain()",
+    "private goForge()",
+    "private goResult()",
+    "this.rt.applyEffect",
+    "recordStates(this.rt.diagnosticsState())",
+  ];
+  const stateMarkers = [
+    "export class GameRuntime",
+    "diagnosticsState()",
+    "applyEffect(effect: string)",
+    'case "dungeon.start"',
+    'case "refine.result"',
+    'case "shop.pay"',
+  ];
+  const missingPanelMarkers = panelMarkers.filter((marker) => !panelSource.includes(marker));
+  const missingStateMarkers = stateMarkers.filter((marker) => !stateSource.includes(marker));
+  const runtimeEffectCaseCount = Array.from(stateSource.matchAll(/case "[^"]+": return this\./g)).length;
+  const runtimeCoreMarkerCount = panelMarkers.length + stateMarkers.length - missingPanelMarkers.length - missingStateMarkers.length;
+  const ok =
+    missingPanelMarkers.length === 0 &&
+    missingStateMarkers.length === 0 &&
+    runtimeEffectCaseCount >= 20;
+
+  return {
+    ok,
+    metrics: {
+      runtimeCoreMarkerCount,
+      runtimeEffectCaseCount,
+      missingPanelMarkerCount: missingPanelMarkers.length,
+      missingStateMarkerCount: missingStateMarkers.length,
+    },
+    evidence: [
+      ...lineMatches("client/assets/script/game/forge/M0ForgeRuntimePanel.ts", panelSource, [
+        "new GameRuntime()",
+        'this.registerScreen("main"',
+        'this.registerScreen("forge"',
+        'this.registerScreen("result"',
+        "this.goMain()",
+        "private goForge()",
+        "private goResult()",
+        "this.rt.applyEffect",
+        "recordStates(this.rt.diagnosticsState())",
+      ]).slice(0, 12),
+      ...lineMatches("client/assets/script/game/forge/M0ForgeRuntimeState.ts", stateSource, [
+        "export class GameRuntime",
+        "diagnosticsState()",
+        "applyEffect(effect: string)",
+        'case "dungeon.start"',
+        'case "refine.result"',
+        'case "shop.pay"',
+      ]).slice(0, 12),
+      ...missingPanelMarkers.map((marker) => `missing panel marker: ${marker}`),
+      ...missingStateMarkers.map((marker) => `missing state marker: ${marker}`),
+    ],
+  };
+}
+
+function lineMatches(repoPath, source, needles) {
+  if (!source) return [];
+  const loweredNeedles = needles.map((needle) => needle.toLowerCase());
+  return source
+    .split(/\r?\n/)
+    .flatMap((line, index) => {
+      const loweredLine = line.toLowerCase();
+      const matched = loweredNeedles.some((needle) => loweredLine.includes(needle));
+      return matched ? [`${repoPath}:${index + 1} ${line.trim()}`] : [];
+    });
+}
+
+function ratio(part, total) {
+  if (!total) return 0;
+  return Number((part / total).toFixed(3));
+}
+
+function toRepoPath(filePath) {
+  return path.relative(root, filePath).replaceAll(path.sep, "/");
+}
+
+function renderMarkdown(reportData) {
+  const lines = [
+    "# 用户端真人体验功能核查",
+    "",
+    `生成时间: ${reportData.generatedAt}`,
+    "",
+    `## 判定`,
+    "",
+    `**${reportData.status.toUpperCase()}** - ${reportData.verdict}`,
+    "",
+    "这份报告检查的是客户打开后是否像一款可体验的游戏，而不是页面数量、原型还原度或按钮跳转覆盖率。",
+    "",
+    "## 摘要",
+    "",
+    "| 指标 | 数值 |",
+    "| --- | ---: |",
+    `| P0 阻断项 | ${reportData.summary.p0FailureCount} |`,
+    `| 失败项总数 | ${reportData.summary.failedFindingCount} |`,
+    `| 默认入口为 M0 主循环 | ${reportData.summary.defaultCustomerRuntime ? "yes" : "no"} |`,
+    `| 原型入口显式参数隔离 | ${reportData.summary.prototypeFallbackGated ? "yes" : "no"} |`,
+    `| 构建产物为 M0 默认入口 | ${reportData.summary.buildOutputCustomerRuntime ? "yes" : "no"} |`,
+    `| 已同步构建产物 | ${reportData.summary.buildOutputCurrentCount}/${reportData.summary.buildOutputCheckedCount} |`,
+    `| runtime 核心标记 | ${reportData.summary.runtimeCoreMarkerCount} |`,
+    `| runtime 状态效果 case | ${reportData.summary.runtimeEffectCaseCount} |`,
+    `| mobilePrototypeData 页面元组 | ${reportData.summary.mobilePrototypeScreenTupleCount} |`,
+    `| screens TS 文件 | ${reportData.summary.screenFileCount} |`,
+    `| buildParityScreen 包装页 | ${reportData.summary.parityScreenFileCount} |`,
+    `| 原型包装页占比 | ${(reportData.summary.parityScreenRatio * 100).toFixed(1)}% |`,
+    `| 客户可见原型/评审文案命中 | ${reportData.summary.prototypeCopyLeakCount} |`,
+    `| 玩家导航按钮 | ${reportData.summary.playerNavigationButtonCount ?? "unknown"} |`,
+    `| 玩家控制按钮 | ${reportData.summary.playerControlButtonCount ?? "unknown"} |`,
+    `| 已实现导航按钮 | ${reportData.summary.runtimeImplementedNavigationCount ?? "unknown"} |`,
+    `| 已实现控制按钮 | ${reportData.summary.runtimeImplementedControlCount ?? "unknown"} |`,
+    "",
+    "## 阻断与风险",
+    "",
+  ];
+
+  for (const item of reportData.findings) {
+    lines.push(`### ${item.severity} ${item.id} - ${item.status.toUpperCase()}`);
+    lines.push("");
+    lines.push(`- 要求: ${item.requirement}`);
+    lines.push(`- 修复方向: ${item.fix}`);
+    const metricEntries = Object.entries(item.metrics ?? {});
+    if (metricEntries.length > 0) {
+      lines.push(`- 指标: ${metricEntries.map(([key, value]) => `${key}=${value}`).join(", ")}`);
+    }
+    if (item.evidence.length > 0) {
+      lines.push("- 证据:");
+      for (const evidence of item.evidence.slice(0, 12)) {
+        lines.push(`  - ${evidence}`);
+      }
+      if (item.evidence.length > 12) {
+        lines.push(`  - ... ${item.evidence.length - 12} more`);
+      }
+    }
+    lines.push("");
+  }
+
+  lines.push("## 真人体验验收口径");
+  lines.push("");
+  lines.push("- 玩家首次打开能走完登录、实名/游客、新手引导，并进入核心玩法，不出现内部原型说明。");
+  lines.push("- 至少一条核心循环能连续玩 3-5 分钟：进入熔炉/副本、选择策略、战斗推进、掉落、装备替换、背包变化、返回继续。");
+  lines.push("- 关键按钮必须有状态变化、失败反馈和可重复验证结果，不能只跳到另一个说明页。");
+  lines.push("- 商城、支付、社交、邮件、仓库、交易等暂不可交付的功能必须隐藏、降级或明确做成真实沙箱流程。");
+  lines.push("- UI parity、按钮覆盖、视觉差异检查可以继续保留，但只能证明原型一致性，不能代表客户可交付。");
+  lines.push("");
+
+  return `${lines.join("\n")}\n`;
+}

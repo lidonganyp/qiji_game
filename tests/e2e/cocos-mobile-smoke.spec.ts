@@ -139,6 +139,67 @@ test("Cocos web build loads the high-fidelity mobile prototype runtime", async (
   });
 });
 
+test("Cocos web build defaults to a playable M0 customer runtime", async ({ page }, testInfo) => {
+  const consoleErrors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+  page.on("pageerror", (error) => consoleErrors.push(error.message));
+
+  await page.goto("/index.html?customerE2e=1", { waitUntil: "domcontentloaded" });
+  const canvas = page.locator("#GameCanvas");
+  await expect(canvas).toBeVisible();
+
+  await expect.poll(() => runtimeScreen(page), { timeout: 20_000 }).toBe("main");
+  const mainRuntime = await runtimeDiagnostics(page);
+  expect(mainRuntime.prototypeScope, "customer runtime must not expose prototype scope").toBeUndefined();
+  expect(mainRuntime.state).toMatchObject({
+    "equipment.power": 1280,
+    "equipment.recommendApplied": false,
+    "shop.orderStatus": "none",
+  });
+  expect(runtimeNumericValue(mainRuntime, "inventory.blessingOil")).toBeGreaterThan(0);
+
+  const mainScreenshot = await page.screenshot({ fullPage: true });
+  expect(await countVariedPixels(mainScreenshot)).toBeGreaterThan(1_000);
+
+  await tapDesignPoint(page, 0, 74);
+  await expect.poll(() => runtimeScreen(page)).toBe("forge");
+  await expect.poll(() => runtimeSelectedState(page)).toBe("");
+
+  await tapDesignPoint(page, -175, -240);
+  await expect.poll(() => runtimeSelectedState(page)).toBe("forge_choice_thunder_001");
+
+  await tapDesignPoint(page, 175, -240);
+  await expect.poll(() => runtimeScreen(page)).toBe("result");
+  const resultRuntime = await runtimeDiagnostics(page);
+  expect(resultRuntime.actions).toEqual(
+    expect.arrayContaining([
+      "screen:main",
+      "forge:enter",
+      "screen:forge",
+      "select:forge_choice_thunder_001",
+      "forge:confirm",
+      "screen:result",
+    ]),
+  );
+  expect(resultRuntime.prototypeScope).toBeUndefined();
+  expect(runtimeNumericValue(resultRuntime, "equipment.power")).toBeGreaterThan(0);
+
+  await expect
+    .poll(async () => failedOrPendingArt(page), { timeout: 20_000 })
+    .toEqual([]);
+
+  const resultScreenshot = await page.screenshot({ fullPage: true });
+  expect(await screenshotDelta(mainScreenshot, resultScreenshot)).toBeGreaterThan(500);
+  expect(consoleErrors.filter((line) => !line.includes("favicon"))).toEqual([]);
+
+  await testInfo.attach("mobile-customer-m0-runtime", {
+    body: resultScreenshot,
+    contentType: "image/png",
+  });
+});
+
 async function tapRuntimeAction(page: Page, criteria: RuntimeActionCriteria): Promise<void> {
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const runtime = await runtimeDiagnostics(page);
@@ -158,6 +219,21 @@ async function tapRuntimeAction(page: Page, criteria: RuntimeActionCriteria): Pr
 
   const runtime = await runtimeDiagnostics(page);
   throw new Error(`runtime action remained offscreen: ${JSON.stringify(criteria)} on ${runtime.screen}`);
+}
+
+async function tapDesignPoint(page: Page, designX: number, designY: number): Promise<void> {
+  const point = await page.locator("#GameCanvas").evaluate(
+    (node, payload) => {
+      const rect = (node as HTMLCanvasElement).getBoundingClientRect();
+      const scale = rect.width / 720;
+      return {
+        x: rect.left + rect.width / 2 + payload.designX * scale,
+        y: rect.top + rect.height / 2 - payload.designY * scale,
+      };
+    },
+    { designX, designY },
+  );
+  await page.touchscreen.tap(point.x, point.y);
 }
 
 function findRuntimeAction(

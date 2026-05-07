@@ -66,7 +66,8 @@ type DiagnosticGlobal = typeof globalThis & {
 
 function diagnostics(): MobileRuntimeDiagnostics | null {
     const host = globalThis as DiagnosticGlobal;
-    if (!host.location?.search?.includes("e2e=1")) return null;
+    const search = host.location?.search ?? "";
+    if (!search.includes("e2e=1") && !search.includes("customerE2e=1")) return null;
     host.__qijiMobileRuntime ??= { screen: "boot", selectedId: "", actions: [], art: {}, state: {} };
     return host.__qijiMobileRuntime;
 }

@@ -261,8 +261,27 @@ function checkMainMount(source) {
   if (!source.includes("this.node.addComponent(MobilePrototypeApp)")) {
     issues.push("Main.ts does not mount MobilePrototypeApp");
   }
-  if (source.includes("this.node.addComponent(M0ForgeRuntimePanel)")) {
-    issues.push("Main.ts still mounts M0ForgeRuntimePanel");
+  if (!source.includes("./game/forge/M0ForgeRuntimePanel")) {
+    issues.push("Main.ts does not import the customer M0 runtime");
+  }
+  if (!source.includes("this.node.addComponent(M0ForgeRuntimePanel)")) {
+    issues.push("Main.ts does not mount M0ForgeRuntimePanel by default");
+  }
+  if (!source.includes("shouldUseMobilePrototypeApp()")) {
+    issues.push("Main.ts does not gate the prototype runtime behind an explicit helper");
+  }
+  if (!source.includes('search.includes("e2e=1")')) {
+    issues.push("Main.ts e2e mode cannot reach the mobile prototype runtime");
+  }
+  if (!source.includes('search.includes("prototype=1")')) {
+    issues.push("Main.ts prototype mode cannot reach the mobile prototype runtime");
+  }
+  if (
+    !/if\s*\(\s*shouldUseMobilePrototypeApp\(\)\s*\)\s*\{[\s\S]*?this\.node\.addComponent\(MobilePrototypeApp\);[\s\S]*?return;[\s\S]*?\}\s*this\.node\.addComponent\(M0ForgeRuntimePanel\);/.test(
+      source,
+    )
+  ) {
+    issues.push("Main.ts does not keep MobilePrototypeApp as an explicit fallback before the default M0 runtime");
   }
   return issues;
 }

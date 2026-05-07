@@ -66,15 +66,23 @@ const checks: CheckResult[] = [
     join(clientRoot, "assets", "script", "game", "mobile", "mobilePrototypeData.ts"),
   ),
   checkFileIncludes(
-    "active mobile prototype app mount",
+    "active M0 customer runtime mount",
     join(clientRoot, "assets", "script", "Main.ts"),
-    "this.node.addComponent(MobilePrototypeApp)",
-    "Main.start() mounts MobilePrototypeApp",
+    "this.node.addComponent(M0ForgeRuntimePanel)",
+    "Main.run() mounts M0ForgeRuntimePanel by default",
+  ),
+  checkFileIncludes(
+    "e2e mobile prototype fallback",
+    join(clientRoot, "assets", "script", "Main.ts"),
+    "shouldUseMobilePrototypeApp()",
+    "Main.run() keeps MobilePrototypeApp behind e2e/prototype mode",
   ),
   checkBuildOutput("web-desktop build output", buildRoot),
+  checkBuildMainEntrypoint("web-desktop customer runtime entry", buildRoot),
   checkBuildLog("web-desktop build log", buildLog, "web-desktop-debug"),
   checkBuildResourceConfig("web-desktop generated art resources", buildRoot),
   checkBuildOutput("wechatgame build output", wechatBuildRoot),
+  checkBuildMainEntrypoint("wechatgame customer runtime entry", wechatBuildRoot),
   checkBuildLog("wechatgame build log", wechatBuildLog, "wechatgame-debug"),
   checkBuildResourceConfig("wechatgame generated art resources", wechatBuildRoot),
 ];
@@ -141,6 +149,39 @@ function checkBuildOutput(name: string, path: string): CheckResult {
     ok: stats.count > 0 && stats.bytes > 0,
     detail: `${stats.count} files, ${stats.bytes} bytes`,
   };
+}
+
+function checkBuildMainEntrypoint(name: string, buildPath: string): CheckResult {
+  const path = join(buildPath, "assets", "main", "index.js");
+  if (!existsSync(path)) {
+    return { name, ok: false, detail: `${path} missing` };
+  }
+
+  const mainModule = extractMainModule(readFileSync(path, "utf8"));
+  const hasCustomerRuntimeMount = mainModule.includes("addComponent(M0ForgeRuntimePanel)");
+  const hasPrototypeFallback = mainModule.includes("addComponent(MobilePrototypeApp)");
+  const hasExplicitPrototypeGate =
+    mainModule.includes("shouldUseMobilePrototypeApp") &&
+    mainModule.includes("e2e=1") &&
+    mainModule.includes("prototype=1");
+  const prototypeFallbackGated =
+    /if\s*\(\s*shouldUseMobilePrototypeApp\(\)\s*\)\s*\{[\s\S]*?addComponent\(MobilePrototypeApp\)[\s\S]*?return;?[\s\S]*?\}[\s\S]*?addComponent\(M0ForgeRuntimePanel\)/.test(
+      mainModule,
+    );
+
+  return {
+    name,
+    ok: hasCustomerRuntimeMount && hasPrototypeFallback && hasExplicitPrototypeGate && prototypeFallbackGated,
+    detail: `${path}: hasCustomerRuntimeMount=${hasCustomerRuntimeMount}, hasExplicitPrototypeGate=${hasExplicitPrototypeGate}, prototypeFallbackGated=${prototypeFallbackGated}`,
+  };
+}
+
+function extractMainModule(source: string): string {
+  const marker = 'System.register("chunks:///_virtual/Main.ts"';
+  const start = source.indexOf(marker);
+  if (start < 0) return "";
+  const next = source.indexOf('\nSystem.register("chunks:///_virtual/', start + marker.length);
+  return source.slice(start, next > start ? next : undefined);
 }
 
 function checkBuildLog(name: string, path: string, taskName: string): CheckResult {

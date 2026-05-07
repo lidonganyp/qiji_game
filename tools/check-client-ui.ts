@@ -136,11 +136,9 @@ const checks: CheckResult[] = [
     "prod stats=false and Main.ts does not show Cocos profiler overlay",
   ),
   check(
-    "Main mounts isolated mobile prototype app",
-    mainSource.includes("./game/mobile/MobilePrototypeApp") &&
-      mainSource.includes("this.node.addComponent(MobilePrototypeApp)") &&
-      !mainSource.includes("M0ForgeRuntimePanel"),
-    "client/assets/script/Main.ts imports and mounts MobilePrototypeApp only",
+    "Main defaults to customer runtime with prototype fallback",
+    mainUsesCustomerRuntimeWithPrototypeFallback(mainSource),
+    "Main.ts mounts M0ForgeRuntimePanel by default and reserves MobilePrototypeApp for e2e/prototype mode",
   ),
   check(
     "mobile implementation files exist",
@@ -302,6 +300,21 @@ function legacyHomeMapLabelsCentered(source: string): boolean {
       source,
     ) &&
     !/mapBarLabels\.(mapName|bossStatus)\s*=\s*lbl\(root,\s*"[^"]+",\s*-330,/.test(source)
+  );
+}
+
+function mainUsesCustomerRuntimeWithPrototypeFallback(source: string): boolean {
+  return (
+    source.includes("./game/forge/M0ForgeRuntimePanel") &&
+    source.includes("this.node.addComponent(M0ForgeRuntimePanel)") &&
+    source.includes("./game/mobile/MobilePrototypeApp") &&
+    source.includes("this.node.addComponent(MobilePrototypeApp)") &&
+    source.includes("shouldUseMobilePrototypeApp()") &&
+    source.includes('search.includes("e2e=1")') &&
+    source.includes('search.includes("prototype=1")') &&
+    /if\s*\(\s*shouldUseMobilePrototypeApp\(\)\s*\)\s*\{[\s\S]*?this\.node\.addComponent\(MobilePrototypeApp\);[\s\S]*?return;[\s\S]*?\}\s*this\.node\.addComponent\(M0ForgeRuntimePanel\);/.test(
+      source,
+    )
   );
 }
 

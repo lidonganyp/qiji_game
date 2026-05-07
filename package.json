@@ -11,6 +11,7 @@
     "env:cocos": "tsx tools/check-cocos-env.ts",
     "client:cocos": "tsx tools/check-client-cocos-project.ts",
     "client:ui": "tsx tools/check-client-ui.ts",
+    "customer:readiness": "node tools/check-mobile-customer-readiness.mjs",
     "ui:parity": "node tools/check-ui-prototype-parity.mjs",
     "ui:visual-diff": "node tools/check-ui-visual-diff.mjs",
     "license:check": "tsx tools/check-license-compliance.ts",

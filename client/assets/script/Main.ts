@@ -10,6 +10,7 @@ import { Account } from './game/account/Account';
 import { smc } from './game/common/SingletonModuleComp';
 import { UIConfigData } from './game/common/config/GameUIConfig';
 import { Initialize } from './game/initialize/Initialize';
+import { M0ForgeRuntimePanel } from './game/forge/M0ForgeRuntimePanel';
 import { MobilePrototypeApp } from './game/mobile/MobilePrototypeApp';
 
 const { ccclass, property } = _decorator;
@@ -22,7 +23,11 @@ export class Main extends Root {
     protected run() {
         smc.initialize = ecs.getEntity<Initialize>(Initialize);
         smc.account = ecs.getEntity<Account>(Account);
-        this.node.addComponent(MobilePrototypeApp);
+        if (shouldUseMobilePrototypeApp()) {
+            this.node.addComponent(MobilePrototypeApp);
+            return;
+        }
+        this.node.addComponent(M0ForgeRuntimePanel);
     }
 
     protected initGui() {
@@ -32,4 +37,9 @@ export class Main extends Root {
     // protected initEcsSystem() {
     //     oops.ecs.add(new EcsInitializeSystem());
     // }
+}
+
+function shouldUseMobilePrototypeApp(): boolean {
+    const search = (globalThis as { location?: { search?: string } }).location?.search ?? "";
+    return search.includes("e2e=1") || search.includes("prototype=1");
 }

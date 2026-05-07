@@ -235,6 +235,16 @@ export class M0ForgeRuntimePanel extends Component {
         this.screens.push(screen);
     }
 
+    private registerScreenIfMissing(key: string, screen: Node) {
+        if (!this.screenByKey.has(key)) {
+            this.registerScreen(key, screen);
+            return;
+        }
+        screen.active = false;
+        screen.removeFromParent();
+        screen.destroy();
+    }
+
     private registerAlias(key: string, targetKey: string) {
         const target = this.screenByKey.get(targetKey);
         if (target && !this.screenByKey.has(key)) this.screenByKey.set(key, target);
@@ -279,9 +289,7 @@ export class M0ForgeRuntimePanel extends Component {
             ["forgeBuildHistory", buildForgeBuildHistoryScreen(this, canvas)],
             ["forgeSharePreview", buildForgeSharePreviewScreen(this, canvas)],
         ];
-        screens.forEach(([key, node]) => {
-            if (!this.screenByKey.has(key)) this.registerScreen(key, node);
-        });
+        screens.forEach(([key, node]) => this.registerScreenIfMissing(key, node));
     }
 
     private registerP0BScreens(canvas: Node) {
@@ -313,9 +321,7 @@ export class M0ForgeRuntimePanel extends Component {
             ["share", buildShareScreen(this, canvas)],
             ["battlePassRewards", buildBattlePassRewardsScreen(this, canvas)],
         ];
-        screens.forEach(([key, node]) => {
-            if (!this.screenByKey.has(key)) this.registerScreen(key, node);
-        });
+        screens.forEach(([key, node]) => this.registerScreenIfMissing(key, node));
     }
 
     private registerP1Screens(canvas: Node) {
@@ -369,9 +375,7 @@ export class M0ForgeRuntimePanel extends Component {
             ["tradeHistory", buildTradeHistoryScreen(this, canvas)],
             ["tradeTaxDetail", buildTradeTaxDetailScreen(this, canvas)],
         ];
-        screens.forEach(([key, node]) => {
-            if (!this.screenByKey.has(key)) this.registerScreen(key, node);
-        });
+        screens.forEach(([key, node]) => this.registerScreenIfMissing(key, node));
     }
 
     private registerP2Screens(canvas: Node) {
@@ -391,9 +395,7 @@ export class M0ForgeRuntimePanel extends Component {
             ["monthlyClaim", buildMonthlyClaimScreen(this, canvas)],
             ["titleSelect", buildTitleSelectScreen(this, canvas)],
         ];
-        screens.forEach(([key, node]) => {
-            if (!this.screenByKey.has(key)) this.registerScreen(key, node);
-        });
+        screens.forEach(([key, node]) => this.registerScreenIfMissing(key, node));
     }
 
     private registerAdminScreens(canvas: Node) {
@@ -424,9 +426,7 @@ export class M0ForgeRuntimePanel extends Component {
             ["adminAssetLedger", buildAdminAssetLedgerScreen(this, canvas)],
             ["adminNoPermission", buildAdminNoPermissionScreen(this, canvas)],
         ];
-        screens.forEach(([key, node]) => {
-            if (!this.screenByKey.has(key)) this.registerScreen(key, node);
-        });
+        screens.forEach(([key, node]) => this.registerScreenIfMissing(key, node));
     }
 
     showKey(key: string) {
@@ -434,6 +434,7 @@ export class M0ForgeRuntimePanel extends Component {
         const next = this.screenByKey.get(key);
         if (next) next.active = true;
         recordScreen(key);
+        this.syncRuntimeState();
         this.refreshTopBar();
     }
 
