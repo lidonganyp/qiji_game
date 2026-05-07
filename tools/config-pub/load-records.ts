@@ -3,7 +3,9 @@ import { join } from "node:path";
 import type { ConfigRecord } from "../../shared/types/config.types.js";
 
 export function loadConfigRecords(path: string): ConfigRecord[] {
-  return listJsonFiles(path).flatMap((file) => normalizePayload(JSON.parse(readFileSync(file, "utf8"))));
+  return listJsonFiles(path).flatMap((file) =>
+    normalizePayload(JSON.parse(readFileSync(file, "utf8"))),
+  );
 }
 
 function listJsonFiles(path: string): string[] {
@@ -34,4 +36,3 @@ function normalizePayload(payload: unknown): ConfigRecord[] {
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
-

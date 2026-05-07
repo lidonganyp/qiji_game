@@ -1,9 +1,12 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  VipListRequest, VipListResponse,
-  VipRechargeRequest, VipRechargeResponse,
-  VipClaimDailyRequest, VipClaimDailyResponse,
-  VipState
+  VipListRequest,
+  VipListResponse,
+  VipRechargeRequest,
+  VipRechargeResponse,
+  VipClaimDailyRequest,
+  VipClaimDailyResponse,
+  VipState,
 } from "../../../shared/types/vip.types.js";
 
 export interface VipAdapter {
@@ -23,10 +26,12 @@ export class VipVm {
 
   constructor(
     private readonly adapter: VipAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
-  snapshot(): VipVmState { return { ...this.vmState }; }
+  snapshot(): VipVmState {
+    return { ...this.vmState };
+  }
 
   load(): VipVmState {
     const result = this.adapter.list({ meta: this.metaFactory() });
@@ -36,7 +41,10 @@ export class VipVm {
     }
     this.vmState = {
       state: result.data.state,
-      levels: result.data.levels.map((l) => ({ vipLevel: l.vipLevel, totalRecharge: l.totalRecharge }))
+      levels: result.data.levels.map((l) => ({
+        vipLevel: l.vipLevel,
+        totalRecharge: l.totalRecharge,
+      })),
     };
     return this.snapshot();
   }

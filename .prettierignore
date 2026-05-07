@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+client/library/
+client/temp/
+client/build/
+client/local/
+client/profiles/
+client/extensions/
+airtest/
+tmp/
+*.min.js
+package-lock.json

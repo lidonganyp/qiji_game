@@ -1,7 +1,9 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  ClassInfoRequest, ClassInfoResponse,
-  ClassDefinition, PlayerClass
+  ClassInfoRequest,
+  ClassInfoResponse,
+  ClassDefinition,
+  PlayerClass,
 } from "../../../shared/types/class.types.js";
 
 export interface ClassAdapter {
@@ -19,7 +21,7 @@ export class ClassVm {
 
   constructor(
     private readonly adapter: ClassAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
   snapshot(): ClassVmState {
@@ -34,7 +36,7 @@ export class ClassVm {
     }
     this.state = {
       playerClass: result.data.playerClass,
-      availableClasses: result.data.availableClasses
+      availableClasses: result.data.availableClasses,
     };
     return this.snapshot();
   }

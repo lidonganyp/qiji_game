@@ -1,9 +1,12 @@
 import type { ApiResult } from "../../../shared/types/api.types.js";
-import { FakeWingCloudFunction } from "../../../server/cloudfunctions/wing/index.js";
+import { type FakeWingCloudFunction } from "../../../server/cloudfunctions/wing/index.js";
 import type {
-  WingListRequest, WingListResponse,
-  WingUpgradeRequest, WingUpgradeResponse,
-  WingEquipRequest, WingEquipResponse
+  WingListRequest,
+  WingListResponse,
+  WingUpgradeRequest,
+  WingUpgradeResponse,
+  WingEquipRequest,
+  WingEquipResponse,
 } from "../../../shared/types/wing.types.js";
 
 export class WingApiAdapter {

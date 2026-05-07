@@ -1,6 +1,7 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  RefineAttemptRequest, RefineAttemptResponse
+  RefineAttemptRequest,
+  RefineAttemptResponse,
 } from "../../../shared/types/refine.types.js";
 
 export interface RefineAdapter {
@@ -18,7 +19,7 @@ export class RefineVm {
 
   constructor(
     private readonly adapter: RefineAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
   snapshot(): RefineVmState {
@@ -33,7 +34,7 @@ export class RefineVm {
     }
     this.state = {
       lastResult: result.data,
-      history: [...this.state.history, result.data]
+      history: [...this.state.history, result.data],
     };
     return this.snapshot();
   }

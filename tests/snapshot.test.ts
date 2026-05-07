@@ -11,7 +11,7 @@ const meta: ApiRequestMeta = {
   roleId: "role_snapshot_001",
   configVersion: "2026.05.03.001",
   timestamp: 1777800000000,
-  nonce: "snapshot"
+  nonce: "snapshot",
 };
 
 describe("MVP snapshot/get", () => {
@@ -26,22 +26,22 @@ describe("MVP snapshot/get", () => {
         roleId: "role_snapshot_001",
         name: "玄铁客",
         level: 1,
-        classId: "class_sword_001"
+        classId: "class_sword_001",
       },
       balances: {},
       inventorySummary: {
         capacity: 40,
         used: 0,
         free: 40,
-        full: false
+        full: false,
       },
       inventory: [],
       equipment: {
         equippedCount: 0,
-        buildTags: []
+        buildTags: [],
       },
       ledgerSeq: 0,
-      ledgerDelta: []
+      ledgerDelta: [],
     });
     expect(result.data?.equipment.slots.map((slot) => slot.slot)).toEqual([
       "main_weapon",
@@ -53,12 +53,12 @@ describe("MVP snapshot/get", () => {
       "boots",
       "necklace",
       "ring_left",
-      "ring_right"
+      "ring_right",
     ]);
     expect(result.data?.redDots).toContainEqual({
       entryKey: "equipment",
       count: 1,
-      priority: "medium"
+      priority: "medium",
     });
   });
 
@@ -77,7 +77,7 @@ describe("MVP snapshot/get", () => {
     const order = payment.createOrder({
       meta: { ...meta, requestId: "snapshot-pay-001" },
       productId: "shop_mvp_sandbox_lingshi_001",
-      scene: "mvp_sandbox"
+      scene: "mvp_sandbox",
     });
     expect(order.ok).toBe(true);
     const delivered = payment.callback({
@@ -86,21 +86,21 @@ describe("MVP snapshot/get", () => {
       paidAmount: 1,
       status: "success",
       sandboxSignature: "sandbox-ok",
-      timestamp: 1777800001000
+      timestamp: 1777800001000,
     });
     expect(delivered.ok).toBe(true);
 
     const result = snapshot.get({ meta: { ...meta, requestId: "snapshot-get-001" } });
 
     expect(result.ok).toBe(true);
-    const expectedLingshi = result.data!.ledgerDelta
-      .filter((entry) => entry.itemId === "item_lingshi")
+    const expectedLingshi = result
+      .data!.ledgerDelta.filter((entry) => entry.itemId === "item_lingshi")
       .reduce((sum, entry) => sum + entry.amount, 0);
     expect(result.data?.balances.item_lingshi).toBe(expectedLingshi);
     expect(result.data?.inventorySummary).toMatchObject({
       capacity: 40,
       free: 40,
-      full: false
+      full: false,
     });
     expect(result.data?.equipment.equippedCount).toBe(0);
     expect(result.data?.ledgerSeq).toBe(2);
@@ -108,7 +108,7 @@ describe("MVP snapshot/get", () => {
     expect(result.data?.redDots).toContainEqual({
       entryKey: "asset_ledger",
       count: 2,
-      priority: "low"
+      priority: "low",
     });
   });
 
@@ -120,7 +120,7 @@ describe("MVP snapshot/get", () => {
     const order = payment.createOrder({
       meta: { ...meta, requestId: "snapshot-pay-002" },
       productId: "shop_mvp_sandbox_lingshi_001",
-      scene: "mvp_sandbox"
+      scene: "mvp_sandbox",
     });
     expect(order.ok).toBe(true);
     payment.callback({
@@ -129,12 +129,12 @@ describe("MVP snapshot/get", () => {
       paidAmount: 1,
       status: "success",
       sandboxSignature: "sandbox-ok",
-      timestamp: 1777800001000
+      timestamp: 1777800001000,
     });
 
     const result = snapshot.get({
       meta: { ...meta, requestId: "snapshot-get-002" },
-      lastLedgerSeq: 1
+      lastLedgerSeq: 1,
     });
 
     expect(result.ok).toBe(true);

@@ -1,3 +1,4 @@
+import type { ApiRequestMeta } from "./api.types.js";
 import type { AssetLedgerEntry, PlayerAssetState } from "./asset.types.js";
 
 export type MailType = "system" | "guild" | "trade" | "compensation" | "payment" | "season";
@@ -26,7 +27,7 @@ export interface MailState {
 }
 
 export interface MailListRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
 }
 
 export interface MailListResponse {
@@ -35,7 +36,7 @@ export interface MailListResponse {
 }
 
 export interface MailReadRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   mailId: string;
 }
 
@@ -44,7 +45,7 @@ export interface MailReadResponse {
 }
 
 export interface MailClaimAttachmentRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   mailId: string;
 }
 
@@ -57,7 +58,7 @@ export interface MailClaimAttachmentResponse {
 }
 
 export interface MailClaimAllRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
 }
 
 export interface MailClaimAllResponse {
@@ -69,7 +70,7 @@ export interface MailClaimAllResponse {
 }
 
 export interface MailDeleteRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   mailId: string;
 }
 
@@ -78,7 +79,7 @@ export interface MailDeleteResponse {
 }
 
 export interface MailSendSystemRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   targetRoleId: string;
   subject: string;
   body: string;

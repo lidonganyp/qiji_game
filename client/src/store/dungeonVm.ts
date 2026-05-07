@@ -1,8 +1,11 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  DungeonEnterRequest, DungeonEnterResponse,
-  DungeonCompleteRequest, DungeonCompleteResponse,
-  DungeonActionRequest, DungeonActionResult
+  DungeonEnterRequest,
+  DungeonEnterResponse,
+  DungeonCompleteRequest,
+  DungeonCompleteResponse,
+  DungeonActionRequest,
+  DungeonActionResult,
 } from "../../../shared/types/dungeon.types.js";
 
 export interface DungeonAdapter {
@@ -23,31 +26,42 @@ export interface DungeonVmState {
 
 export class DungeonVm {
   private state: DungeonVmState = {
-    status: "idle", runId: null, lastActionResult: null, lastComplete: null
+    status: "idle",
+    runId: null,
+    lastActionResult: null,
+    lastComplete: null,
   };
 
   constructor(
     private readonly adapter: DungeonAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
-  snapshot(): DungeonVmState { return { ...this.state }; }
+  snapshot(): DungeonVmState {
+    return { ...this.state };
+  }
 
   enter(dungeonType: string, layer: string): DungeonVmState {
     const result = this.adapter.enter({
       meta: this.metaFactory(),
       dungeonType: dungeonType as DungeonEnterRequest["dungeonType"],
-      layer: layer as DungeonEnterRequest["layer"]
+      layer: layer as DungeonEnterRequest["layer"],
     });
     if (!result.ok || !result.data) {
-      this.state = { status: "error", runId: null, lastActionResult: null, lastComplete: null, errorCode: result.errorCode };
+      this.state = {
+        status: "error",
+        runId: null,
+        lastActionResult: null,
+        lastComplete: null,
+        errorCode: result.errorCode,
+      };
       return this.snapshot();
     }
     this.state = {
       status: "entered",
       runId: result.data.runId,
       lastActionResult: null,
-      lastComplete: null
+      lastComplete: null,
     };
     return this.snapshot();
   }
@@ -61,7 +75,7 @@ export class DungeonVm {
       meta: this.metaFactory(),
       runId: this.state.runId,
       action,
-      strategy
+      strategy,
     });
     if (!result.ok || !result.data) {
       this.state = { ...this.state, errorCode: result.errorCode };
@@ -81,7 +95,12 @@ export class DungeonVm {
       this.state = { ...this.state, errorCode: result.errorCode };
       return this.snapshot();
     }
-    this.state = { status: "completed", runId: null, lastActionResult: null, lastComplete: result.data };
+    this.state = {
+      status: "completed",
+      runId: null,
+      lastActionResult: null,
+      lastComplete: result.data,
+    };
     return this.snapshot();
   }
 }

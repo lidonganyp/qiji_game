@@ -95,14 +95,23 @@ export interface SkillConfig extends ConfigRecord {
   classId: string;
   name: string;
   skillType: "basic_trigger" | "passive" | "active" | "dungeon" | "ultimate";
-  effectType: "direct_damage" | "aoe_clear" | "drop_enhance" | "survival" | "element_control" | "growth_passive";
+  effectType:
+    | "direct_damage"
+    | "aoe_clear"
+    | "drop_enhance"
+    | "survival"
+    | "element_control"
+    | "growth_passive";
   unlockCondition: "initial" | "level" | "rebirth" | "quest";
   unlockValue: number;
   maxLevel: number;
   baseEffect: Record<string, number>;
   perLevelGrowth: Record<string, number>;
   cooldownSec: number;
-  triggerCondition: { type: "combo_threshold" | "boss_phase" | "hp_threshold" | "qi_threshold" | "manual" | "passive"; value?: number };
+  triggerCondition: {
+    type: "combo_threshold" | "boss_phase" | "hp_threshold" | "qi_threshold" | "manual" | "passive";
+    value?: number;
+  };
   descriptionKey: string;
 }
 

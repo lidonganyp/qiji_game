@@ -25,7 +25,7 @@ export function getDailyListLimit(vipLevel: number): number {
 
 export function validateTradePrice(
   price: number,
-  referencePrice: number
+  referencePrice: number,
 ): { valid: boolean; reason?: string } {
   const minPrice = Math.floor(referencePrice * 0.5);
   const maxPrice = Math.ceil(referencePrice * 3.0);
@@ -52,7 +52,7 @@ export function createTradeListing(
   quantity: number,
   price: number,
   currency: "xianyu_unbound" | "lingshi",
-  nowMs: number
+  nowMs: number,
 ): TradeListing | null {
   if (!sellerRoleId || !itemId || !itemName) {
     return null;
@@ -74,15 +74,20 @@ export function createTradeListing(
     currency,
     status: "active",
     listedAt: nowMs,
-    expiresAt: nowMs + DEFAULT_LISTING_DURATION_MS
+    expiresAt: nowMs + DEFAULT_LISTING_DURATION_MS,
   };
 }
 
 export function buyFromListing(
   listing: TradeListing,
-  buyerRoleId: string
+  buyerRoleId: string,
 ): { success: boolean; tax: number; reason?: string } {
-  if (!Number.isInteger(listing.quantity) || listing.quantity <= 0 || !Number.isInteger(listing.price) || listing.price <= 0) {
+  if (
+    !Number.isInteger(listing.quantity) ||
+    listing.quantity <= 0 ||
+    !Number.isInteger(listing.price) ||
+    listing.price <= 0
+  ) {
     return { success: false, tax: 0, reason: "invalid_listing" };
   }
 
@@ -97,7 +102,10 @@ export function buyFromListing(
   return { success: true, tax };
 }
 
-export function cancelListing(listing: TradeListing, requesterRoleId: string): { success: boolean; reason?: string } {
+export function cancelListing(
+  listing: TradeListing,
+  requesterRoleId: string,
+): { success: boolean; reason?: string } {
   if (listing.sellerRoleId !== requesterRoleId) {
     return { success: false, reason: "not_owner" };
   }

@@ -30,31 +30,35 @@ const checks: CompletionCheck[] = [
   {
     area: "production client/server boundary",
     status: productionApiImports.length === 0 ? "ready" : "blocked",
-    detail: productionApiImports.length === 0
-      ? "client/src/api has no server cloudfunction imports"
-      : productionApiImports.join(", ")
+    detail:
+      productionApiImports.length === 0
+        ? "client/src/api has no server cloudfunction imports"
+        : productionApiImports.join(", "),
   },
   {
     area: "development fake adapters",
     status: devApiImports.length > 0 ? "sandbox" : "ready",
-    detail: devApiImports.length > 0
-      ? `${devApiImports.length} dev adapter files import fake cloudfunctions`
-      : "no dev fake adapters detected"
+    detail:
+      devApiImports.length > 0
+        ? `${devApiImports.length} dev adapter files import fake cloudfunctions`
+        : "no dev fake adapters detected",
   },
   {
     area: "deployable cloud functions",
-    status: deployManifest.length > 0
-      && deployManifest.every((name) => cloudFunctions.withMain.includes(name))
-      && cloudFunctions.fakeOnly.length === 0
-      ? "ready"
-      : "blocked",
-    detail: `manifest=${deployManifest.join(",")}; withMain=${cloudFunctions.withMain.join(",") || "none"}; fakeOnly=${cloudFunctions.fakeOnly.join(",") || "none"}`
+    status:
+      deployManifest.length > 0 &&
+      deployManifest.every((name) => cloudFunctions.withMain.includes(name)) &&
+      cloudFunctions.fakeOnly.length === 0
+        ? "ready"
+        : "blocked",
+    detail: `manifest=${deployManifest.join(",")}; withMain=${cloudFunctions.withMain.join(",") || "none"}; fakeOnly=${cloudFunctions.fakeOnly.join(",") || "none"}`,
   },
   {
     area: "commercial launch gates",
     status: "blocked",
-    detail: "requires real WeChat payment credentials, real-device preview, legal/material review, cloud pressure test, and ops/legal evidence"
-  }
+    detail:
+      "requires real WeChat payment credentials, real-device preview, legal/material review, cloud pressure test, and ops/legal evidence",
+  },
 ];
 
 const blocked = checks.filter((check) => check.status === "blocked");
@@ -62,15 +66,24 @@ const sandbox = checks.filter((check) => check.status === "sandbox");
 
 const repoBlockingChecks = blocked.filter((check) => check.area !== "commercial launch gates");
 
-console.log(JSON.stringify({
-  status: repoBlockingChecks.length === 0
-    ? blocked.length === 0 ? "ready" : "repo_ready_external_gates_blocked"
-    : "blocked",
-  readyCount: checks.filter((check) => check.status === "ready").length,
-  sandboxCount: sandbox.length,
-  blockedCount: blocked.length,
-  checks
-}, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      status:
+        repoBlockingChecks.length === 0
+          ? blocked.length === 0
+            ? "ready"
+            : "repo_ready_external_gates_blocked"
+          : "blocked",
+      readyCount: checks.filter((check) => check.status === "ready").length,
+      sandboxCount: sandbox.length,
+      blockedCount: blocked.length,
+      checks,
+    },
+    null,
+    2,
+  ),
+);
 
 if (repoBlockingChecks.length > 0) {
   process.exit(1);
@@ -80,7 +93,7 @@ function scriptCheck(area: string, script: string): CompletionCheck {
   return {
     area,
     status: typeof packageJson.scripts?.[script] === "string" ? "ready" : "blocked",
-    detail: `package.json scripts.${script}`
+    detail: `package.json scripts.${script}`,
   };
 }
 
@@ -88,7 +101,7 @@ function fileCheck(area: string, path: string): CompletionCheck {
   return {
     area,
     status: existsSync(path) ? "ready" : "blocked",
-    detail: path
+    detail: path,
   };
 }
 
@@ -103,8 +116,9 @@ function listCloudFunctions(): { withMain: string[]; fakeOnly: string[] } {
     if (!existsSync(indexPath)) continue;
 
     const source = readFileSync(indexPath, "utf8");
-    const hasMain = /export\s+(async\s+)?function\s+main\s*\(/.test(source)
-      || /export\s+const\s+main\s*=/.test(source);
+    const hasMain =
+      /export\s+(async\s+)?function\s+main\s*\(/.test(source) ||
+      /export\s+const\s+main\s*=/.test(source);
     const hasFake = /export\s+class\s+Fake/.test(source);
 
     if (hasMain) withMain.push(entry.name);

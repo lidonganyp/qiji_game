@@ -6,7 +6,6 @@
  */
 import { _decorator } from "cc";
 import { CCViewVM, ecs, gui, LayerType, oops } from "../../../oops/OopsBridge";
-import { DemoViewComp } from "../../account/view/DemoViewComp";
 import { smc } from "../../common/SingletonModuleComp";
 import { Initialize } from "../Initialize";
 
@@ -73,9 +72,6 @@ export class LoadingViewComp extends CCViewVM<Initialize> {
 
     /** 加载完成事件 */
     private async onCompleteCallback() {
-        // 获取用户信息的多语言提示文本
-        this.data.prompt = oops.language.getLangByID("loading_load_player");
-        await smc.account.addUi(DemoViewComp);
         this.remove();
     }
 

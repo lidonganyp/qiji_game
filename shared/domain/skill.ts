@@ -1,53 +1,39 @@
 import type {
   SkillConfig,
   SkillState,
-  PlayerSkill,
   ActiveBuff,
   SkillCastContext,
   SkillCastEffect,
   SkillEffectValue,
-  SkillUpgradeCost
+  SkillUpgradeCost,
 } from "../types/skill.types.js";
 
 export function createSkillState(): SkillState {
   return {
     skills: [],
     activeBuffs: [],
-    cooldowns: {}
+    cooldowns: {},
   };
 }
 
-export function unlockSkill(
-  state: SkillState,
-  config: SkillConfig,
-  nowMs: number
-): SkillState {
+export function unlockSkill(state: SkillState, config: SkillConfig, nowMs: number): SkillState {
   if (state.skills.some((s) => s.skillId === config.skillId)) {
     return state;
   }
 
   return {
     ...state,
-    skills: [
-      ...state.skills,
-      { skillId: config.skillId, level: 1, unlockedAt: nowMs }
-    ]
+    skills: [...state.skills, { skillId: config.skillId, level: 1, unlockedAt: nowMs }],
   };
 }
 
-export function canUpgradeSkill(
-  state: SkillState,
-  config: SkillConfig
-): boolean {
+export function canUpgradeSkill(state: SkillState, config: SkillConfig): boolean {
   const skill = state.skills.find((s) => s.skillId === config.skillId);
   if (!skill) return false;
   return skill.level < config.maxLevel;
 }
 
-export function getUpgradeCost(
-  config: SkillConfig,
-  currentLevel: number
-): SkillUpgradeCost {
+export function getUpgradeCost(config: SkillConfig, currentLevel: number): SkillUpgradeCost {
   const baseXiwei = config.skillType === "ultimate" ? 0 : 100 * (currentLevel + 1);
   const baseTongbi = config.skillType === "ultimate" ? 0 : 50 * (currentLevel + 1);
   const skillBooks = config.skillType === "dungeon" ? 1 : 0;
@@ -55,14 +41,11 @@ export function getUpgradeCost(
   return {
     xiwei: baseXiwei,
     tongbi: baseTongbi,
-    skillBooks: skillBooks > 0 ? skillBooks : undefined
+    skillBooks: skillBooks > 0 ? skillBooks : undefined,
   };
 }
 
-export function getSkillEffect(
-  config: SkillConfig,
-  level: number
-): SkillEffectValue {
+export function getSkillEffect(config: SkillConfig, level: number): SkillEffectValue {
   const effect: SkillEffectValue = {};
 
   for (const key of Object.keys(config.baseEffect) as (keyof SkillEffectValue)[]) {
@@ -81,7 +64,7 @@ export function checkTrigger(
   config: SkillConfig,
   context: SkillCastContext,
   state: SkillState,
-  nowMs: number
+  nowMs: number,
 ): boolean {
   const cooldownEnd = state.cooldowns[config.skillId] ?? 0;
   if (nowMs < cooldownEnd) return false;
@@ -110,7 +93,7 @@ export function castSkill(
   config: SkillConfig,
   state: SkillState,
   context: SkillCastContext,
-  nowMs: number
+  nowMs: number,
 ): { state: SkillState; effects: SkillCastEffect[] } {
   const skill = state.skills.find((s) => s.skillId === config.skillId);
   if (!skill || skill.level <= 0) {
@@ -125,8 +108,8 @@ export function castSkill(
     ...state,
     cooldowns: {
       ...state.cooldowns,
-      [config.skillId]: nowMs + config.cooldownSec * 1000
-    }
+      [config.skillId]: nowMs + config.cooldownSec * 1000,
+    },
   };
 
   if (config.effectType === "survival" && effect.durationSec) {
@@ -135,7 +118,7 @@ export function castSkill(
       skillId: config.skillId,
       effect,
       startedAt: nowMs,
-      expiresAt: nowMs + effect.durationSec * 1000
+      expiresAt: nowMs + effect.durationSec * 1000,
     };
     newState.activeBuffs = [...state.activeBuffs, buff];
   }
@@ -146,7 +129,7 @@ export function castSkill(
 function resolveEffects(
   config: SkillConfig,
   effect: SkillEffectValue,
-  context: SkillCastContext
+  _context: SkillCastContext,
 ): SkillCastEffect[] {
   const results: SkillCastEffect[] = [];
 
@@ -154,7 +137,7 @@ function resolveEffects(
     results.push({
       type: "direct_damage",
       value: effect.damageMultiplier,
-      description: `造成 ${effect.damageMultiplier.toFixed(1)}x 伤害`
+      description: `造成 ${effect.damageMultiplier.toFixed(1)}x 伤害`,
     });
   }
 
@@ -162,7 +145,7 @@ function resolveEffects(
     results.push({
       type: "drop_enhance",
       value: effect.extraDropCount,
-      description: `额外掉落 ${effect.extraDropCount} 次`
+      description: `额外掉落 ${effect.extraDropCount} 次`,
     });
   }
 
@@ -170,7 +153,7 @@ function resolveEffects(
     results.push({
       type: "survival",
       value: effect.shieldMultiplier,
-      description: `获得 ${effect.shieldMultiplier.toFixed(1)}x 护盾`
+      description: `获得 ${effect.shieldMultiplier.toFixed(1)}x 护盾`,
     });
   }
 
@@ -178,7 +161,7 @@ function resolveEffects(
     results.push({
       type: "survival",
       value: effect.damageReduction,
-      description: `减伤 ${(effect.damageReduction * 100).toFixed(0)}%`
+      description: `减伤 ${(effect.damageReduction * 100).toFixed(0)}%`,
     });
   }
 
@@ -186,7 +169,7 @@ function resolveEffects(
     results.push({
       type: "aoe_clear",
       value: effect.targetCount,
-      description: `清场 ${effect.targetCount} 只怪物`
+      description: `清场 ${effect.targetCount} 只怪物`,
     });
   }
 

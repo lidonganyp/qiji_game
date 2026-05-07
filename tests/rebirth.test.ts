@@ -3,7 +3,7 @@ import {
   createRebirthState,
   canRebirth,
   attemptRebirth,
-  getComboLimit
+  getComboLimit,
 } from "../shared/domain/rebirth.js";
 import type { RebirthDefinition } from "../shared/types/rebirth.types.js";
 
@@ -17,7 +17,7 @@ const rebirth1: RebirthDefinition = {
   comboLimit: 30,
   unlockMaps: ["M02"],
   successRate: 0.95,
-  expMultiplier: 1.2
+  expMultiplier: 1.2,
 };
 
 const rebirth2: RebirthDefinition = {
@@ -30,7 +30,7 @@ const rebirth2: RebirthDefinition = {
   comboLimit: 50,
   unlockMaps: ["M03", "M04"],
   successRate: 0.85,
-  expMultiplier: 1.5
+  expMultiplier: 1.5,
 };
 
 describe("shared/domain rebirth", () => {

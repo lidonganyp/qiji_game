@@ -6,7 +6,7 @@ import type {
   ForgeCompleteResponse,
   ForgeCompleteRequest,
   ForgeEnterRequest,
-  ForgeEnterResponse
+  ForgeEnterResponse,
 } from "../../../shared/types/forge.types.js";
 
 export interface ForgePrototypeAdapter {
@@ -35,12 +35,12 @@ export class ForgePrototypeVm {
     status: "idle",
     choices: [],
     rewards: [],
-    eventNames: []
+    eventNames: [],
   };
 
   constructor(
     private readonly adapter: ForgePrototypeAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
   snapshot(): ForgePrototypeState {
@@ -48,7 +48,7 @@ export class ForgePrototypeVm {
       ...this.state,
       choices: [...this.state.choices],
       rewards: [...this.state.rewards],
-      eventNames: [...this.state.eventNames]
+      eventNames: [...this.state.eventNames],
     };
   }
 
@@ -71,7 +71,7 @@ export class ForgePrototypeVm {
       meta: this.metaFactory(),
       runId: this.state.runId,
       choiceId,
-      timedOut: choiceId === undefined
+      timedOut: choiceId === undefined,
     });
 
     if (!result.ok || !result.data) {
@@ -82,7 +82,7 @@ export class ForgePrototypeVm {
       ...this.state,
       status: "chosen",
       selectedChoiceId: result.data.choiceId,
-      errorCode: undefined
+      errorCode: undefined,
     };
 
     return this.snapshot();
@@ -95,7 +95,7 @@ export class ForgePrototypeVm {
 
     const result = this.adapter.complete({
       meta: this.metaFactory(),
-      runId: this.state.runId
+      runId: this.state.runId,
     });
 
     if (!result.ok || !result.data) {
@@ -108,7 +108,7 @@ export class ForgePrototypeVm {
       selectedChoiceId: result.data.choiceId,
       rewards: result.data.rewards,
       eventNames: result.data.eventNames,
-      errorCode: undefined
+      errorCode: undefined,
     };
 
     return this.snapshot();
@@ -124,7 +124,7 @@ export class ForgePrototypeVm {
       recommendedChoiceId: data.recommendedChoiceId,
       rewards: [],
       eventNames: [],
-      errorCode: undefined
+      errorCode: undefined,
     };
   }
 
@@ -132,7 +132,7 @@ export class ForgePrototypeVm {
     this.state = {
       ...this.state,
       status: "error",
-      errorCode
+      errorCode,
     };
 
     return this.snapshot();

@@ -1,7 +1,13 @@
 import type { ApiRequestMeta } from "./api.types.js";
 
 export type SkillType = "basic_trigger" | "passive" | "active" | "dungeon" | "ultimate";
-export type SkillEffectType = "direct_damage" | "aoe_clear" | "drop_enhance" | "survival" | "element_control" | "growth_passive";
+export type SkillEffectType =
+  | "direct_damage"
+  | "aoe_clear"
+  | "drop_enhance"
+  | "survival"
+  | "element_control"
+  | "growth_passive";
 export type SkillUnlockCondition = "initial" | "level" | "rebirth" | "quest";
 
 export interface SkillConfig {

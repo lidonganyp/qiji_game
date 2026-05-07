@@ -1,28 +1,23 @@
 import type {
   SnapshotGetRequest,
   SnapshotGetResponse,
-  RoleSnapshot
+  RoleSnapshot,
 } from "../types/snapshot.types.js";
 import type {
   AssetLedgerEntry,
-  AssetStack,
   EquipmentInstance,
   EquipmentSlotView,
   InventorySummary,
-  PlayerAssetState
+  PlayerAssetState,
 } from "../types/asset.types.js";
 
-export type {
-  SnapshotGetRequest,
-  SnapshotGetResponse,
-  RoleSnapshot
-};
+export type { SnapshotGetRequest, SnapshotGetResponse, RoleSnapshot };
 
 export function createRoleSnapshot(
   roleId: string,
   name: string,
   level: number,
-  classId: string
+  classId: string,
 ): RoleSnapshot {
   return { roleId, name, level, classId };
 }
@@ -36,7 +31,7 @@ export function buildInventorySummary(state: PlayerAssetState): InventorySummary
     capacity,
     used,
     free,
-    full: free <= 0
+    full: free <= 0,
   };
 }
 
@@ -47,7 +42,7 @@ export function buildEquipmentSlots(equipment: EquipmentInstance[]): EquipmentSl
     if (equip.slot && equip.equipped) {
       slotMap[equip.slot] = {
         slot: equip.slot,
-        equipment: equip
+        equipment: equip,
       };
     }
   }
@@ -76,7 +71,7 @@ export function extractBuildTags(equipment: EquipmentInstance[]): string[] {
 
 export function filterLedgerDelta(
   ledger: AssetLedgerEntry[],
-  lastLedgerId: string | undefined
+  lastLedgerId: string | undefined,
 ): AssetLedgerEntry[] {
   if (!lastLedgerId) return [...ledger];
   const lastIndex = ledger.findIndex((entry) => entry.ledgerId === lastLedgerId);
@@ -96,11 +91,15 @@ export function buildSnapshotResponse(
   level: number,
   classId: string,
   assetState: PlayerAssetState,
-  redDots: Array<{ entryKey: string; count: number; priority: "low" | "medium" | "high" | "urgent" }>,
-  nowMs: number = request.meta.timestamp
+  redDots: Array<{
+    entryKey: string;
+    count: number;
+    priority: "low" | "medium" | "high" | "urgent";
+  }>,
+  nowMs: number = request.meta.timestamp,
 ): SnapshotGetResponse {
   const ledgerDelta = filterLedgerDelta(assetState.ledger, request.lastLedgerSeq?.toString());
-  const latestLedgerId = getLatestLedgerId(assetState.ledger);
+  const _latestLedgerId = getLatestLedgerId(assetState.ledger);
 
   return {
     serverTime: nowMs,
@@ -112,10 +111,10 @@ export function buildSnapshotResponse(
       slots: buildEquipmentSlots(assetState.equipment),
       backpack: buildBackpackView(assetState.equipment),
       equippedCount: assetState.equipment.filter((e) => e.equipped).length,
-      buildTags: extractBuildTags(assetState.equipment)
+      buildTags: extractBuildTags(assetState.equipment),
     },
     ledgerSeq: assetState.ledger.length,
     ledgerDelta,
-    redDots
+    redDots,
   };
 }

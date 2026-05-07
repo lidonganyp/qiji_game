@@ -7,7 +7,7 @@ import {
   setAchievementProgress,
   checkIn,
   addBattlePassExp,
-  claimBattlePassReward
+  claimBattlePassReward,
 } from "../shared/domain/achieve.js";
 import { FakeAchieveCloudFunction } from "../server/cloudfunctions/achieve/index.js";
 import { InMemoryAssetStore } from "../server/runtime/inMemoryAssetStore.js";
@@ -199,28 +199,40 @@ describe("shared/domain achieve", () => {
       roleId: "role_ach_cloud_001",
       configVersion: "2026.05.03.001",
       timestamp: 1777800000000,
-      nonce: "achieve"
+      nonce: "achieve",
     };
 
     it("rejects invalid and unknown achievement updates", () => {
       const achieve = new FakeAchieveCloudFunction();
 
-      expect(achieve.updateAchievement({ meta, achievementId: "ach_total_chops", increment: 0 })).toMatchObject({
+      expect(
+        achieve.updateAchievement({ meta, achievementId: "ach_total_chops", increment: 0 }),
+      ).toMatchObject({
         ok: false,
-        errorCode: "ERR_INVALID_ACHIEVEMENT_INCREMENT"
+        errorCode: "ERR_INVALID_ACHIEVEMENT_INCREMENT",
       });
-      expect(achieve.updateAchievement({
-        meta: { ...meta, requestId: "ach-cloud-unknown" },
-        achievementId: "unknown_ach",
-        increment: 1
-      })).toMatchObject({ ok: false, errorCode: "ERR_ACHIEVEMENT_NOT_FOUND" });
+      expect(
+        achieve.updateAchievement({
+          meta: { ...meta, requestId: "ach-cloud-unknown" },
+          achievementId: "unknown_ach",
+          increment: 1,
+        }),
+      ).toMatchObject({ ok: false, errorCode: "ERR_ACHIEVEMENT_NOT_FOUND" });
     });
 
     it("keeps repeated achievement updates idempotent", () => {
       const achieve = new FakeAchieveCloudFunction();
 
-      const first = achieve.updateAchievement({ meta, achievementId: "ach_total_chops", increment: 500 });
-      const second = achieve.updateAchievement({ meta, achievementId: "ach_total_chops", increment: 500 });
+      const first = achieve.updateAchievement({
+        meta,
+        achievementId: "ach_total_chops",
+        increment: 500,
+      });
+      const second = achieve.updateAchievement({
+        meta,
+        achievementId: "ach_total_chops",
+        increment: 500,
+      });
 
       expect(first).toEqual(second);
       expect(first.data?.achievement.currentValue).toBe(500);
@@ -228,11 +240,15 @@ describe("shared/domain achieve", () => {
 
     it("rejects conflicting achievement idempotency keys", () => {
       const achieve = new FakeAchieveCloudFunction();
-      expect(achieve.updateAchievement({ meta, achievementId: "ach_total_chops", increment: 500 }).ok).toBe(true);
+      expect(
+        achieve.updateAchievement({ meta, achievementId: "ach_total_chops", increment: 500 }).ok,
+      ).toBe(true);
 
-      expect(achieve.updateAchievement({ meta, achievementId: "ach_boss_kills", increment: 1 })).toMatchObject({
+      expect(
+        achieve.updateAchievement({ meta, achievementId: "ach_boss_kills", increment: 1 }),
+      ).toMatchObject({
         ok: false,
-        errorCode: "ERR_ACHIEVEMENT_IDEMPOTENCY_CONFLICT"
+        errorCode: "ERR_ACHIEVEMENT_IDEMPOTENCY_CONFLICT",
       });
     });
 
@@ -253,12 +269,12 @@ describe("shared/domain achieve", () => {
 
       expect(achieve.addBattlePassExp({ meta: bpMeta, exp: 0 })).toMatchObject({
         ok: false,
-        errorCode: "ERR_INVALID_BP_EXP"
+        errorCode: "ERR_INVALID_BP_EXP",
       });
       expect(achieve.addBattlePassExp({ meta: bpMeta, exp: 100 }).ok).toBe(true);
       expect(achieve.addBattlePassExp({ meta: bpMeta, exp: 200 })).toMatchObject({
         ok: false,
-        errorCode: "ERR_BP_IDEMPOTENCY_CONFLICT"
+        errorCode: "ERR_BP_IDEMPOTENCY_CONFLICT",
       });
     });
 
@@ -269,13 +285,13 @@ describe("shared/domain achieve", () => {
       const result = achieve.updateAchievement({
         meta: { ...meta, requestId: "ach-tier-reward" },
         achievementId: "ach_total_chops",
-        increment: 1000
+        increment: 1000,
       });
 
       expect(result.ok).toBe(true);
       expect(result.data?.assetApplied).toBe(true);
       expect(result.data?.assetSnapshot.inventory).toEqual([
-        { itemId: "gold_pouch_01", amount: 1, bindRule: "bound" }
+        { itemId: "gold_pouch_01", amount: 1, bindRule: "bound" },
       ]);
       expect(assetStore.getSnapshot(meta.roleId).ledger[0]).toMatchObject({ source: "achieve" });
     });
@@ -285,7 +301,11 @@ describe("shared/domain achieve", () => {
       const achieve = new FakeAchieveCloudFunction(assetStore);
 
       const checkIn = achieve.doCheckIn({ meta: { ...meta, requestId: "check-in-asset" } });
-      const battlePass = achieve.claimBattlePass({ meta: { ...meta, requestId: "bp-claim-asset" }, level: 1, passType: "free" });
+      const battlePass = achieve.claimBattlePass({
+        meta: { ...meta, requestId: "bp-claim-asset" },
+        level: 1,
+        passType: "free",
+      });
 
       expect(checkIn.ok).toBe(true);
       expect(checkIn.data?.assetApplied).toBe(true);

@@ -5,15 +5,14 @@ import type {
   EquipmentUnequipRequest,
   EquipmentDecomposeRequest,
   EquipmentMutationResponse,
-  EquipmentDecomposeResponse
+  EquipmentDecomposeResponse,
 } from "../types/equipment.types.js";
 import type {
   AssetLedgerEntry,
-  AssetStack,
   EquipmentInstance,
   EquipmentSlotView,
   InventorySummary,
-  PlayerAssetState
+  PlayerAssetState,
 } from "../types/asset.types.js";
 import type { ForgeReward } from "../types/forge.types.js";
 
@@ -24,20 +23,20 @@ export type {
   EquipmentUnequipRequest,
   EquipmentDecomposeRequest,
   EquipmentMutationResponse,
-  EquipmentDecomposeResponse
+  EquipmentDecomposeResponse,
 };
 
 const SLOT_CATEGORY_MAP: Record<string, string> = {
-  "main_weapon": "weapon",
-  "off_weapon": "offhand",
-  "helmet": "helmet",
-  "armor": "armor",
-  "leggings": "leggings",
-  "gloves": "gloves",
-  "boots": "boots",
-  "necklace": "necklace",
-  "ring_left": "ring",
-  "ring_right": "ring"
+  main_weapon: "weapon",
+  off_weapon: "offhand",
+  helmet: "helmet",
+  armor: "armor",
+  leggings: "leggings",
+  gloves: "gloves",
+  boots: "boots",
+  necklace: "necklace",
+  ring_left: "ring",
+  ring_right: "ring",
 };
 
 export function getSlotCategory(slot: string): string {
@@ -55,7 +54,10 @@ export function canEquipToSlot(equip: EquipmentInstance, targetSlot: string): bo
   return equipCategory === targetCategory;
 }
 
-export function findEquippedInSlot(equipment: EquipmentInstance[], slot: string): EquipmentInstance | undefined {
+export function findEquippedInSlot(
+  equipment: EquipmentInstance[],
+  slot: string,
+): EquipmentInstance | undefined {
   return equipment.find((e) => e.equipped && e.slot === slot);
 }
 
@@ -64,7 +66,7 @@ export function equipItemToSlot(
   equipId: string,
   targetSlot: string,
   operationId: string,
-  createdAt: number = 0
+  createdAt: number = 0,
 ): { state: PlayerAssetState; ledgerEntry: AssetLedgerEntry; battleScoreDelta: number } | null {
   if (state.appliedOperations.includes(operationId)) {
     return null;
@@ -84,12 +86,16 @@ export function equipItemToSlot(
     newEquipment[existingIndex] = { ...existingEquipped, equipped: false };
   }
 
-  newEquipment[equipIndex] = { ...equip, equipped: true, slot: targetSlot as EquipmentInstance["slot"] };
+  newEquipment[equipIndex] = {
+    ...equip,
+    equipped: true,
+    slot: targetSlot as EquipmentInstance["slot"],
+  };
 
   const newState: PlayerAssetState = {
     ...state,
     equipment: newEquipment,
-    appliedOperations: [...state.appliedOperations, operationId]
+    appliedOperations: [...state.appliedOperations, operationId],
   };
 
   const ledgerEntry: AssetLedgerEntry = {
@@ -100,13 +106,13 @@ export function equipItemToSlot(
     itemId: equipId,
     amount: 1,
     bindRule: equip.bindRule,
-    createdAt
+    createdAt,
   };
 
   return {
     state: newState,
     ledgerEntry,
-    battleScoreDelta: equip.battleScore
+    battleScoreDelta: equip.battleScore,
   };
 }
 
@@ -114,7 +120,7 @@ export function unequipItemFromSlot(
   state: PlayerAssetState,
   equipId: string,
   operationId: string,
-  createdAt: number = 0
+  createdAt: number = 0,
 ): { state: PlayerAssetState; ledgerEntry: AssetLedgerEntry } | null {
   if (state.appliedOperations.includes(operationId)) {
     return null;
@@ -132,7 +138,7 @@ export function unequipItemFromSlot(
   const newState: PlayerAssetState = {
     ...state,
     equipment: newEquipment,
-    appliedOperations: [...state.appliedOperations, operationId]
+    appliedOperations: [...state.appliedOperations, operationId],
   };
 
   const ledgerEntry: AssetLedgerEntry = {
@@ -143,7 +149,7 @@ export function unequipItemFromSlot(
     itemId: equipId,
     amount: 1,
     bindRule: equip.bindRule,
-    createdAt
+    createdAt,
   };
 
   return { state: newState, ledgerEntry };
@@ -153,8 +159,13 @@ export function decomposeEquipmentItems(
   state: PlayerAssetState,
   equipIds: string[],
   operationId: string,
-  createdAt: number = 0
-): { state: PlayerAssetState; ledgerEntries: AssetLedgerEntry[]; rewards: ForgeReward[]; removedEquipIds: string[] } | null {
+  createdAt: number = 0,
+): {
+  state: PlayerAssetState;
+  ledgerEntries: AssetLedgerEntry[];
+  rewards: ForgeReward[];
+  removedEquipIds: string[];
+} | null {
   if (state.appliedOperations.includes(operationId)) {
     return null;
   }
@@ -187,7 +198,7 @@ export function decomposeEquipmentItems(
   const newState: PlayerAssetState = {
     ...state,
     equipment: newEquipment,
-    appliedOperations: [...state.appliedOperations, operationId]
+    appliedOperations: [...state.appliedOperations, operationId],
   };
 
   const ledgerEntries: AssetLedgerEntry[] = removedEquipIds.map((equipId, i) => ({
@@ -198,7 +209,7 @@ export function decomposeEquipmentItems(
     itemId: equipId,
     amount: 1,
     bindRule: "bound" as const,
-    createdAt
+    createdAt,
   }));
 
   return { state: newState, ledgerEntries, rewards, removedEquipIds };
@@ -209,7 +220,7 @@ export function buildEquipmentListResponse(state: PlayerAssetState): EquipmentLi
     capacity: 100,
     used: state.inventory.length,
     free: 100 - state.inventory.length,
-    full: state.inventory.length >= 100
+    full: state.inventory.length >= 100,
   };
 
   const slots: EquipmentSlotView[] = [];
@@ -217,7 +228,7 @@ export function buildEquipmentListResponse(state: PlayerAssetState): EquipmentLi
     if (equip.equipped && equip.slot) {
       slots.push({
         slot: equip.slot,
-        equipment: equip
+        equipment: equip,
       });
     }
   }
@@ -241,6 +252,6 @@ export function buildEquipmentListResponse(state: PlayerAssetState): EquipmentLi
     inventory: state.inventory,
     backpack,
     slots,
-    buildTags: Array.from(buildTags)
+    buildTags: Array.from(buildTags),
   };
 }

@@ -1,9 +1,12 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  MountListRequest, MountListResponse,
-  MountActivateRequest, MountActivateResponse,
-  MountUpgradeRequest, MountUpgradeResponse,
-  MountState
+  MountListRequest,
+  MountListResponse,
+  MountActivateRequest,
+  MountActivateResponse,
+  MountUpgradeRequest,
+  MountUpgradeResponse,
+  MountState,
 } from "../../../shared/types/mount.types.js";
 
 export interface MountAdapter {
@@ -23,10 +26,12 @@ export class MountVm {
 
   constructor(
     private readonly adapter: MountAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
-  snapshot(): MountVmState { return { ...this.vmState }; }
+  snapshot(): MountVmState {
+    return { ...this.vmState };
+  }
 
   load(): MountVmState {
     const result = this.adapter.list({ meta: this.metaFactory() });
@@ -36,7 +41,12 @@ export class MountVm {
     }
     this.vmState = {
       state: result.data.state,
-      availableMounts: result.data.availableMounts.map((m) => ({ mountId: m.mountId, name: m.name, quality: m.quality, maxLevel: m.maxLevel }))
+      availableMounts: result.data.availableMounts.map((m) => ({
+        mountId: m.mountId,
+        name: m.name,
+        quality: m.quality,
+        maxLevel: m.maxLevel,
+      })),
     };
     return this.snapshot();
   }

@@ -1,6 +1,14 @@
 import type { ApiRequestMeta } from "./api.types.js";
 
-export type EquipmentSchool = "berserker" | "guardian" | "shadow" | "sage" | "dragon" | "phoenix" | "titan" | "void";
+export type EquipmentSchool =
+  | "berserker"
+  | "guardian"
+  | "shadow"
+  | "sage"
+  | "dragon"
+  | "phoenix"
+  | "titan"
+  | "void";
 
 export interface SchoolDefinition {
   schoolId: EquipmentSchool;

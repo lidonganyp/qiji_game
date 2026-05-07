@@ -1,9 +1,12 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  PetListRequest, PetListResponse,
-  PetActivateRequest, PetActivateResponse,
-  PetUpgradeRequest, PetUpgradeResponse,
-  PetState
+  PetListRequest,
+  PetListResponse,
+  PetActivateRequest,
+  PetActivateResponse,
+  PetUpgradeRequest,
+  PetUpgradeResponse,
+  PetState,
 } from "../../../shared/types/pet.types.js";
 
 export interface PetAdapter {
@@ -23,10 +26,12 @@ export class PetVm {
 
   constructor(
     private readonly adapter: PetAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
-  snapshot(): PetVmState { return { ...this.vmState }; }
+  snapshot(): PetVmState {
+    return { ...this.vmState };
+  }
 
   load(): PetVmState {
     const result = this.adapter.list({ meta: this.metaFactory() });
@@ -36,7 +41,12 @@ export class PetVm {
     }
     this.vmState = {
       state: result.data.state,
-      availablePets: result.data.availablePets.map((p) => ({ petId: p.petId, name: p.name, quality: p.quality, maxLevel: p.maxLevel }))
+      availablePets: result.data.availablePets.map((p) => ({
+        petId: p.petId,
+        name: p.name,
+        quality: p.quality,
+        maxLevel: p.maxLevel,
+      })),
     };
     return this.snapshot();
   }

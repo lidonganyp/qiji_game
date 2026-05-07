@@ -9,7 +9,7 @@ const meta: ApiRequestMeta = {
   roleId: "role_share_001",
   configVersion: "2026.05.03.001",
   timestamp: 1777800000000,
-  nonce: "share"
+  nonce: "share",
 };
 
 describe("MVP share card generation", () => {
@@ -24,8 +24,8 @@ describe("MVP share card generation", () => {
         roleName: "玄铁客",
         quality: "橙色",
         buildName: "暴击流",
-        powerGain: 1280
-      }
+        powerGain: 1280,
+      },
     });
 
     expect(result.ok).toBe(true);
@@ -33,7 +33,7 @@ describe("MVP share card generation", () => {
       templateId: "share_equipment_mvp_001",
       shareType: "equipment",
       title: "玄铁客 打出了 橙色 装备",
-      body: "暴击流 标签已激活，战力 +1280"
+      body: "暴击流 标签已激活，战力 +1280",
     });
     expect(result.data?.allowedChannels).toEqual(["wechat_session", "save_image"]);
   });
@@ -49,13 +49,13 @@ describe("MVP share card generation", () => {
         roleName: "正版玩家",
         quality: "橙色",
         buildName: "暴击流",
-        powerGain: 1280
-      }
+        powerGain: 1280,
+      },
     });
 
     expect(result).toMatchObject({
       ok: false,
-      errorCode: "ERR_SHARE_CONTENT_INVALID"
+      errorCode: "ERR_SHARE_CONTENT_INVALID",
     });
   });
 });
@@ -69,8 +69,8 @@ describe("MVP analytics collector", () => {
       eventName: "share_card" as const,
       params: {
         templateId: "share_equipment_mvp_001",
-        sent: false
-      }
+        sent: false,
+      },
     };
 
     const first = collector.track(request);

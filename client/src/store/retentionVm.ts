@@ -1,7 +1,8 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  TutorialCompleteRequest, TutorialCompleteResponse,
-  TutorialStepId
+  TutorialCompleteRequest,
+  TutorialCompleteResponse,
+  TutorialStepId,
 } from "../../../shared/types/retention.types.js";
 import type { NewbieProtectionConfig } from "../../../shared/domain/retention.js";
 
@@ -22,19 +23,22 @@ export interface RetentionVmState {
 
 export class RetentionVm {
   private state: RetentionVmState = {
-    completedSteps: [], unlockedFeatures: [], newbieProtection: null, lastTutorialResult: null
+    completedSteps: [],
+    unlockedFeatures: [],
+    newbieProtection: null,
+    lastTutorialResult: null,
   };
 
   constructor(
     private readonly adapter: RetentionAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
   snapshot(): RetentionVmState {
     return {
       ...this.state,
       completedSteps: [...this.state.completedSteps],
-      unlockedFeatures: [...this.state.unlockedFeatures]
+      unlockedFeatures: [...this.state.unlockedFeatures],
     };
   }
 
@@ -47,7 +51,7 @@ export class RetentionVm {
     this.state = {
       ...this.state,
       completedSteps: [...this.state.completedSteps, stepId],
-      lastTutorialResult: result.data
+      lastTutorialResult: result.data,
     };
     return this.snapshot();
   }

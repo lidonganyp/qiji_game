@@ -1,11 +1,16 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  MailListRequest, MailListResponse,
-  MailReadRequest, MailReadResponse,
-  MailClaimAttachmentRequest, MailClaimAttachmentResponse,
-  MailClaimAllRequest, MailClaimAllResponse,
-  MailDeleteRequest, MailDeleteResponse,
-  MailItem
+  MailListRequest,
+  MailListResponse,
+  MailReadRequest,
+  MailReadResponse,
+  MailClaimAttachmentRequest,
+  MailClaimAttachmentResponse,
+  MailClaimAllRequest,
+  MailClaimAllResponse,
+  MailDeleteRequest,
+  MailDeleteResponse,
+  MailItem,
 } from "../../../shared/types/mail.types.js";
 
 export interface MailAdapter {
@@ -27,10 +32,12 @@ export class MailVm {
 
   constructor(
     private readonly adapter: MailAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
-  snapshot(): MailVmState { return { ...this.vmState, mails: [...this.vmState.mails] }; }
+  snapshot(): MailVmState {
+    return { ...this.vmState, mails: [...this.vmState.mails] };
+  }
 
   load(): MailVmState {
     const result = this.adapter.list({ meta: this.metaFactory() });
@@ -87,7 +94,10 @@ export class MailVm {
       this.vmState = { ...this.vmState, errorCode: result.errorCode };
       return this.snapshot();
     }
-    this.vmState = { ...this.vmState, mails: this.vmState.mails.filter((m) => m.mailId !== mailId) };
+    this.vmState = {
+      ...this.vmState,
+      mails: this.vmState.mails.filter((m) => m.mailId !== mailId),
+    };
     return this.snapshot();
   }
 }

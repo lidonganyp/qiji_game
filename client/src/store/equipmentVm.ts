@@ -1,12 +1,18 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  EquipmentListRequest, EquipmentListResponse,
+  EquipmentListRequest,
+  EquipmentListResponse,
   EquipmentEquipRequest,
   EquipmentUnequipRequest,
-  EquipmentDecomposeRequest, EquipmentDecomposeResponse,
-  EquipmentMutationResponse
+  EquipmentDecomposeRequest,
+  EquipmentDecomposeResponse,
+  EquipmentMutationResponse,
 } from "../../../shared/types/equipment.types.js";
-import type { EquipmentInstance, EquipmentSlotView, InventorySummary } from "../../../shared/types/asset.types.js";
+import type {
+  EquipmentInstance,
+  EquipmentSlotView,
+  InventorySummary,
+} from "../../../shared/types/asset.types.js";
 
 export interface EquipmentAdapter {
   list(request: EquipmentListRequest): ApiResult<EquipmentListResponse>;
@@ -26,19 +32,23 @@ export interface EquipmentVmState {
 
 export class EquipmentVm {
   private state: EquipmentVmState = {
-    slots: [], backpack: [], inventorySummary: null, lastMutation: null, lastDecompose: null
+    slots: [],
+    backpack: [],
+    inventorySummary: null,
+    lastMutation: null,
+    lastDecompose: null,
   };
 
   constructor(
     private readonly adapter: EquipmentAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
   snapshot(): EquipmentVmState {
     return {
       ...this.state,
       slots: [...this.state.slots],
-      backpack: [...this.state.backpack]
+      backpack: [...this.state.backpack],
     };
   }
 
@@ -53,7 +63,7 @@ export class EquipmentVm {
       backpack: result.data.backpack,
       inventorySummary: result.data.inventorySummary,
       lastMutation: null,
-      lastDecompose: null
+      lastDecompose: null,
     };
     return this.snapshot();
   }

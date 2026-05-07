@@ -26,16 +26,22 @@ const DEFAULT_CHAT_CONFIGS: Record<ChatChannel, ChatRateLimitConfig> = {
   world: { channel: "world", cooldownSec: 5, vipCooldownSec: 2, minLevel: 20, maxLength: 60 },
   guild: { channel: "guild", cooldownSec: 2, vipCooldownSec: 1, minLevel: 1, maxLength: 60 },
   private: { channel: "private", cooldownSec: 2, vipCooldownSec: 1, minLevel: 1, maxLength: 60 },
-  war_alliance: { channel: "war_alliance", cooldownSec: 3, vipCooldownSec: 1, minLevel: 1, maxLength: 60 },
+  war_alliance: {
+    channel: "war_alliance",
+    cooldownSec: 3,
+    vipCooldownSec: 1,
+    minLevel: 1,
+    maxLength: 60,
+  },
   system: { channel: "system", cooldownSec: 0, vipCooldownSec: 0, minLevel: 1, maxLength: 200 },
-  trade: { channel: "trade", cooldownSec: 20, vipCooldownSec: 10, minLevel: 20, maxLength: 60 }
+  trade: { channel: "trade", cooldownSec: 20, vipCooldownSec: 10, minLevel: 20, maxLength: 60 },
 };
 
 export function checkChatRateLimit(
   state: ChatRateLimitState,
   playerLevel: number,
   isVip: boolean,
-  nowMs: number
+  nowMs: number,
 ): ChatRateLimitResult {
   const config = DEFAULT_CHAT_CONFIGS[state.channel];
   if (!config) {
@@ -47,7 +53,7 @@ export function checkChatRateLimit(
       allowed: false,
       retryAfterSec: 999,
       state,
-      reason: `level_required:${config.minLevel}`
+      reason: `level_required:${config.minLevel}`,
     };
   }
 
@@ -59,7 +65,7 @@ export function checkChatRateLimit(
       allowed: false,
       retryAfterSec: Math.ceil((cooldownMs - elapsed) / 1000),
       state,
-      reason: "cooldown"
+      reason: "cooldown",
     };
   }
 
@@ -69,7 +75,7 @@ export function checkChatRateLimit(
     ...state,
     lastMessageAt: nowMs,
     windowStartAt: inCurrentWindow ? state.windowStartAt : nowMs,
-    messageCount: inCurrentWindow ? state.messageCount + 1 : 1
+    messageCount: inCurrentWindow ? state.messageCount + 1 : 1,
   };
 
   return { allowed: true, retryAfterSec: 0, state: nextState };
@@ -77,7 +83,7 @@ export function checkChatRateLimit(
 
 export function validateChatContent(
   content: string,
-  channel: ChatChannel
+  channel: ChatChannel,
 ): { valid: boolean; sanitized: string; reason?: string } {
   const config = DEFAULT_CHAT_CONFIGS[channel];
   if (!config) {
@@ -93,17 +99,14 @@ export function validateChatContent(
     return {
       valid: true,
       sanitized: trimmed.slice(0, config.maxLength),
-      reason: "truncated"
+      reason: "truncated",
     };
   }
 
   return { valid: true, sanitized: trimmed };
 }
 
-export function filterSensitiveWords(
-  content: string,
-  sensitiveWords: readonly string[]
-): string {
+export function filterSensitiveWords(content: string, sensitiveWords: readonly string[]): string {
   let result = content;
   for (const word of sensitiveWords) {
     const replacement = "*".repeat(word.length);
@@ -136,7 +139,7 @@ const GUILD_PERMISSIONS: Record<GuildRole, GuildPermission> = {
     canEditSettings: true,
     canOpenAbyss: true,
     canSendMail: true,
-    canManageFunds: true
+    canManageFunds: true,
   },
   vice_leader: {
     canInvite: true,
@@ -148,7 +151,7 @@ const GUILD_PERMISSIONS: Record<GuildRole, GuildPermission> = {
     canEditSettings: true,
     canOpenAbyss: true,
     canSendMail: true,
-    canManageFunds: false
+    canManageFunds: false,
   },
   elder: {
     canInvite: true,
@@ -160,7 +163,7 @@ const GUILD_PERMISSIONS: Record<GuildRole, GuildPermission> = {
     canEditSettings: false,
     canOpenAbyss: false,
     canSendMail: false,
-    canManageFunds: false
+    canManageFunds: false,
   },
   member: {
     canInvite: false,
@@ -172,7 +175,7 @@ const GUILD_PERMISSIONS: Record<GuildRole, GuildPermission> = {
     canEditSettings: false,
     canOpenAbyss: false,
     canSendMail: false,
-    canManageFunds: false
+    canManageFunds: false,
   },
   recruit: {
     canInvite: false,
@@ -184,8 +187,8 @@ const GUILD_PERMISSIONS: Record<GuildRole, GuildPermission> = {
     canEditSettings: false,
     canOpenAbyss: false,
     canSendMail: false,
-    canManageFunds: false
-  }
+    canManageFunds: false,
+  },
 };
 
 export function getGuildPermissions(role: GuildRole): GuildPermission {
@@ -195,7 +198,7 @@ export function getGuildPermissions(role: GuildRole): GuildPermission {
 export function canPromoteTo(
   promoterRole: GuildRole,
   targetCurrentRole: GuildRole,
-  targetNewRole: GuildRole
+  targetNewRole: GuildRole,
 ): boolean {
   const roleHierarchy: GuildRole[] = ["leader", "vice_leader", "elder", "member", "recruit"];
   const promoterIndex = roleHierarchy.indexOf(promoterRole);
@@ -223,34 +226,28 @@ export interface WarStateMachine {
   phaseEndAt: number;
 }
 
-export function createWarStateMachine(
-  startAt: number,
-  endAt: number
-): WarStateMachine {
+export function createWarStateMachine(startAt: number, endAt: number): WarStateMachine {
   if (endAt <= startAt) {
     return {
       phase: "idle",
       phaseStartAt: 0,
-      phaseEndAt: 0
+      phaseEndAt: 0,
     };
   }
 
   return {
     phase: "registration",
     phaseStartAt: startAt,
-    phaseEndAt: Math.min(endAt, startAt + 30 * 60 * 1000)
+    phaseEndAt: Math.min(endAt, startAt + 30 * 60 * 1000),
   };
 }
 
-export function advanceWarPhase(
-  machine: WarStateMachine,
-  nowMs: number
-): WarStateMachine {
+export function advanceWarPhase(machine: WarStateMachine, nowMs: number): WarStateMachine {
   const phases: { phase: WarPhase; durationMs: number }[] = [
     { phase: "registration", durationMs: 30 * 60 * 1000 },
     { phase: "preparation", durationMs: 5 * 60 * 1000 },
     { phase: "battle", durationMs: 60 * 60 * 1000 },
-    { phase: "settlement", durationMs: 10 * 60 * 1000 }
+    { phase: "settlement", durationMs: 10 * 60 * 1000 },
   ];
 
   if (machine.phase === "idle" || nowMs < machine.phaseStartAt) {
@@ -260,7 +257,10 @@ export function advanceWarPhase(
   let currentTime = machine.phaseStartAt;
   let currentPhase: WarPhase = machine.phase;
 
-  const startIndex = Math.max(0, phases.findIndex((p) => p.phase === currentPhase));
+  const startIndex = Math.max(
+    0,
+    phases.findIndex((p) => p.phase === currentPhase),
+  );
   for (let i = startIndex; i < phases.length; i += 1) {
     const p = phases[i];
     const phaseEnd = currentTime + p.durationMs;
@@ -281,14 +281,14 @@ export function advanceWarPhase(
   return {
     phase: currentPhase,
     phaseStartAt: currentTime,
-    phaseEndAt: currentTime + (phases.find(p => p.phase === currentPhase)?.durationMs ?? 0)
+    phaseEndAt: currentTime + (phases.find((p) => p.phase === currentPhase)?.durationMs ?? 0),
   };
 }
 
 export function canRegisterForWar(
   phase: WarPhase,
   playerRebirth: number,
-  guildRole: GuildRole
+  guildRole: GuildRole,
 ): { allowed: boolean; reason?: string } {
   if (phase !== "registration") {
     return { allowed: false, reason: "registration_closed" };

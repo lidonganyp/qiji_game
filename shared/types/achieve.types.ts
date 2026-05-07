@@ -3,7 +3,13 @@ import type { AssetLedgerEntry, PlayerAssetState } from "./asset.types.js";
 
 export type AchievementId = string;
 
-export type AchievementCategory = "combat" | "collection" | "exploration" | "social" | "milestone" | "hidden";
+export type AchievementCategory =
+  | "combat"
+  | "collection"
+  | "exploration"
+  | "social"
+  | "milestone"
+  | "hidden";
 
 export interface AchievementDefinition {
   achievementId: AchievementId;

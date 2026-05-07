@@ -3,10 +3,21 @@ import { join } from "node:path";
 
 const clientRoot = join(process.cwd(), "client");
 const packagePath = join(clientRoot, "package.json");
+const engineSettingsPath = join(clientRoot, "settings", "v2", "packages", "engine.json");
 const packageJson = JSON.parse(readFileSync(packagePath, "utf8")) as {
   name?: string;
   version?: string;
   creator?: { version?: string };
+};
+const engineSettings = JSON.parse(readFileSync(engineSettingsPath, "utf8")) as {
+  modules?: {
+    configs?: {
+      migrationsConfig?: {
+        cache?: Record<string, { _value?: boolean }>;
+        includeModules?: string[];
+      };
+    };
+  };
 };
 
 const requiredPaths = [
@@ -16,15 +27,15 @@ const requiredPaths = [
   "assets/script/Main.ts",
   "settings",
   "package.json",
-  "tsconfig.json"
+  "tsconfig.json",
 ];
 
 const missing = requiredPaths.filter((relativePath) => !existsSync(join(clientRoot, relativePath)));
 const scriptFiles = listTypeScriptFiles(join(clientRoot, "assets", "script"));
 const enabledSkyboxes = findEnabledSkyboxes([
-  join(clientRoot, "assets", "main.scene"),
-  join(clientRoot, "library")
+  join(clientRoot, "assets"),
 ]);
+const primitiveModuleEnabled = isEngineModuleEnabled(engineSettings, "primitive");
 
 const result = {
   name: packageJson.name,
@@ -34,14 +45,16 @@ const result = {
   missing,
   scriptFileCount: scriptFiles.length,
   enabledSkyboxes,
+  primitiveModuleEnabled,
   status:
     packageJson.name === "oops-game-kit" &&
     packageJson.creator?.version === "3.8.7" &&
     missing.length === 0 &&
     scriptFiles.length > 0 &&
-    enabledSkyboxes.length === 0
+    enabledSkyboxes.length === 0 &&
+    primitiveModuleEnabled
       ? "ready"
-      : "invalid"
+      : "invalid",
 };
 
 console.log(JSON.stringify(result, null, 2));
@@ -97,13 +110,18 @@ function skyboxEnabledInFile(path: string): boolean {
   const value = JSON.parse(content) as unknown;
   const records = Array.isArray(value) ? value : [value];
   return records.some(
-    (record) =>
-      isRecord(record) &&
-      record.__type__ === "cc.SkyboxInfo" &&
-      record._enabled === true
+    (record) => isRecord(record) && record.__type__ === "cc.SkyboxInfo" && record._enabled === true,
   );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
+}
+
+function isEngineModuleEnabled(settings: typeof engineSettings, moduleName: string): boolean {
+  const config = settings.modules?.configs?.migrationsConfig;
+  return (
+    config?.cache?.[moduleName]?._value === true &&
+    config.includeModules?.includes(moduleName) === true
+  );
 }

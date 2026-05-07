@@ -1,3 +1,5 @@
+import type { ApiRequestMeta } from "./api.types.js";
+
 export type MountQuality = "blue" | "purple" | "orange" | "gold";
 
 export interface MountDefinition {
@@ -28,7 +30,7 @@ export interface MountState {
 }
 
 export interface MountListRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
 }
 
 export interface MountListResponse {
@@ -37,7 +39,7 @@ export interface MountListResponse {
 }
 
 export interface MountActivateRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   mountId: string;
 }
 
@@ -46,7 +48,7 @@ export interface MountActivateResponse {
 }
 
 export interface MountUpgradeRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   mountId: string;
 }
 

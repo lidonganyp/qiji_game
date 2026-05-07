@@ -9,7 +9,7 @@ describe("ForgePrototypeVm", () => {
   it("keeps a Cocos-ready state flow for the M0 forge prototype", () => {
     const vm = new ForgePrototypeVm(
       new LocalForgeAdapter(new FakeForgeCloudFunction(loadConfigRecords("config-data/json"))),
-      metaFactory
+      metaFactory,
     );
 
     const entered = vm.enter("forge_stage_001");
@@ -34,6 +34,6 @@ function metaFactory(): ApiRequestMeta {
     roleId: "role_vm_test_001",
     configVersion: "2026.05.03.001",
     timestamp: 1777800000000,
-    nonce: "vm-test"
+    nonce: "vm-test",
   };
 }

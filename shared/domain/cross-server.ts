@@ -2,29 +2,26 @@ import type {
   CrossServerConfig,
   CrossServerPhase,
   CrossServerPlayerRef,
-  CrossServerTradeOrder
+  CrossServerTradeOrder,
 } from "../types/cross-server.types.js";
 
 export const CROSS_SERVER_CONFIG: CrossServerConfig = {
   phase: "single",
   clusterSize: 8,
   clusterMergeThreshold: 30,
-  globalOpenDays: 90
+  globalOpenDays: 90,
 };
 
 export function getCrossServerScope(
   config: CrossServerConfig,
-  daysSinceOpen: number
+  daysSinceOpen: number,
 ): CrossServerPhase {
   if (daysSinceOpen >= config.globalOpenDays) return "global";
   if (daysSinceOpen >= config.clusterMergeThreshold) return "cluster";
   return "single";
 }
 
-export function shouldEnableCrossServerFeature(
-  feature: string,
-  daysSinceOpen: number
-): boolean {
+export function shouldEnableCrossServerFeature(feature: string, daysSinceOpen: number): boolean {
   const scope = getCrossServerScope(CROSS_SERVER_CONFIG, daysSinceOpen);
 
   switch (feature) {
@@ -52,7 +49,7 @@ export function generateCrossServerPlayerRef(
   level: number,
   power: number,
   guildId: string | null,
-  guildName: string | null
+  guildName: string | null,
 ): CrossServerPlayerRef {
   return { roleId, serverId, displayName, level, power, guildId, guildName };
 }
@@ -60,7 +57,7 @@ export function generateCrossServerPlayerRef(
 export function validateCrossServerTrade(
   order: CrossServerTradeOrder,
   buyerServerId: string,
-  now: number
+  now: number,
 ): { valid: boolean; reason?: string } {
   if (order.status !== "active") {
     return { valid: false, reason: "order_not_active" };

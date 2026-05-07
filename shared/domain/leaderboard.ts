@@ -1,4 +1,8 @@
-import type { LeaderboardEntry, LeaderboardState, LeaderboardType } from "../types/leaderboard.types.js";
+import type {
+  LeaderboardEntry,
+  LeaderboardState,
+  LeaderboardType,
+} from "../types/leaderboard.types.js";
 export type { LeaderboardEntry, LeaderboardState, LeaderboardType };
 
 export function createLeaderboardState(type: LeaderboardType): LeaderboardState {
@@ -23,7 +27,7 @@ export function updateLeaderboard(
   roleName: string,
   value: number,
   guildName?: string,
-  nowMs: number = 0
+  nowMs: number = 0,
 ): { state: LeaderboardState; newRank: number } {
   const filtered = state.entries.filter((e) => e.roleId !== roleId);
 
@@ -32,7 +36,7 @@ export function updateLeaderboard(
     roleId,
     roleName,
     value,
-    guildName
+    guildName,
   };
 
   const allEntries = [...filtered, newEntry];
@@ -44,7 +48,7 @@ export function updateLeaderboard(
 
   return {
     state: { ...state, entries: ranked, lastUpdatedAt: nowMs },
-    newRank
+    newRank,
   };
 }
 
@@ -52,7 +56,7 @@ export function queryLeaderboard(
   state: LeaderboardState,
   roleId: string,
   page: number,
-  pageSize: number
+  pageSize: number,
 ): { entries: LeaderboardEntry[]; myRank: number; myValue: number; total: number; page: number } {
   const start = (page - 1) * pageSize;
   const paged = state.entries.slice(start, start + pageSize);
@@ -64,7 +68,7 @@ export function queryLeaderboard(
     myRank: myEntry?.rank ?? 0,
     myValue: myEntry?.value ?? 0,
     total: state.entries.length,
-    page
+    page,
   };
 }
 
@@ -74,7 +78,7 @@ export function getTopN(state: LeaderboardState, n: number): LeaderboardEntry[] 
 
 export function getLeaderboardRewards(
   type: LeaderboardType,
-  rank: number
+  rank: number,
 ): { itemId: string; amount: number }[] {
   if (rank > 10) return [];
 

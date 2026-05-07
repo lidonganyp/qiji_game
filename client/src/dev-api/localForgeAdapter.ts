@@ -5,9 +5,9 @@ import type {
   ForgeCompleteRequest,
   ForgeCompleteResponse,
   ForgeEnterRequest,
-  ForgeEnterResponse
+  ForgeEnterResponse,
 } from "../../../shared/types/forge.types.js";
-import { FakeForgeCloudFunction } from "../../../server/cloudfunctions/forge/index.js";
+import { type FakeForgeCloudFunction } from "../../../server/cloudfunctions/forge/index.js";
 
 export class LocalForgeAdapter {
   constructor(private readonly forgeFunction: FakeForgeCloudFunction) {}
@@ -24,4 +24,3 @@ export class LocalForgeAdapter {
     return this.forgeFunction.complete(request);
   }
 }
-

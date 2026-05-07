@@ -16,21 +16,36 @@ import type { PaymentAdapter } from "../client/src/store/paymentVm.js";
 import type { ApiRequestMeta, ApiResult } from "../shared/types/api.types.js";
 import type { BossState } from "../shared/domain/boss.js";
 import type {
-  DungeonEnterResponse, DungeonActionResult, DungeonCompleteResponse
+  DungeonEnterResponse,
+  DungeonActionResult,
+  DungeonCompleteResponse,
 } from "../shared/types/dungeon.types.js";
 import type {
-  ChatSendResponse, ChatMessage, ChatChannel, FriendInfo, FriendStatus
+  ChatSendResponse,
+  ChatMessage,
+  ChatChannel,
+  FriendInfo,
+  FriendStatus,
 } from "../shared/types/social.types.js";
-import type { CombatResult, CombatInput, CombatUnit } from "../shared/domain/combat.js";
+import type { CombatResult, CombatUnit } from "../shared/domain/combat.js";
 import type {
-  SkillListResponse, SkillUpgradeResponse, SkillCastResponse,
-  SkillUpgradeCost, SkillEffectValue, PlayerSkill
+  SkillListResponse,
+  SkillUpgradeResponse,
+  SkillCastResponse,
+  SkillUpgradeCost,
+  SkillEffectValue,
+  PlayerSkill,
 } from "../shared/types/skill.types.js";
 import type {
-  EquipmentListResponse, EquipmentMutationResponse, EquipmentDecomposeResponse
+  EquipmentListResponse,
+  EquipmentMutationResponse,
+  EquipmentDecomposeResponse,
 } from "../shared/types/equipment.types.js";
 import type {
-  EquipmentInstance, EquipmentSlotView, InventorySummary, AssetStack
+  EquipmentInstance,
+  EquipmentSlotView,
+  InventorySummary,
+  AssetStack,
 } from "../shared/types/asset.types.js";
 import type { ShopPayCreateResponse } from "../shared/types/payment.types.js";
 
@@ -39,7 +54,7 @@ const meta: ApiRequestMeta = {
   roleId: "test_role",
   configVersion: "1",
   timestamp: Date.now(),
-  nonce: "abc"
+  nonce: "abc",
 };
 const metaFactory = () => meta;
 
@@ -60,7 +75,7 @@ describe("BossVm", () => {
     damageMap: {},
     startedAt: Date.now(),
     expiresAt: Date.now() + 30 * 60 * 1000,
-    status: "alive"
+    status: "alive",
   };
 
   it("spawns a boss", () => {
@@ -68,7 +83,7 @@ describe("BossVm", () => {
       spawn: vi.fn(() => ok({ boss: bossState })),
       attack: vi.fn(),
       state: vi.fn(),
-      reward: vi.fn()
+      reward: vi.fn(),
     };
     const vm = new BossVm(adapter, metaFactory);
     const result = vm.spawn("WB001");
@@ -78,12 +93,17 @@ describe("BossVm", () => {
   });
 
   it("attacks and transitions to fighting", () => {
-    const damagedState = { ...bossState, hp: 9000, participants: 1, damageMap: { test_role: 1000 } };
+    const damagedState = {
+      ...bossState,
+      hp: 9000,
+      participants: 1,
+      damageMap: { test_role: 1000 },
+    };
     const adapter: BossAdapter = {
       spawn: vi.fn(() => ok({ boss: bossState })),
       attack: vi.fn(() => ok({ boss: damagedState, damageDealt: 1000 })),
       state: vi.fn(),
-      reward: vi.fn()
+      reward: vi.fn(),
     };
     const vm = new BossVm(adapter, metaFactory);
     vm.spawn("WB001");
@@ -93,12 +113,18 @@ describe("BossVm", () => {
   });
 
   it("transitions to dead when boss hp is 0", () => {
-    const deadState = { ...bossState, hp: 0, status: "dead" as const, participants: 1, damageMap: { test_role: 10000 } };
+    const deadState = {
+      ...bossState,
+      hp: 0,
+      status: "dead" as const,
+      participants: 1,
+      damageMap: { test_role: 10000 },
+    };
     const adapter: BossAdapter = {
       spawn: vi.fn(() => ok({ boss: bossState })),
       attack: vi.fn(() => ok({ boss: deadState, damageDealt: 10000 })),
       state: vi.fn(),
-      reward: vi.fn()
+      reward: vi.fn(),
     };
     const vm = new BossVm(adapter, metaFactory);
     vm.spawn("WB001");
@@ -111,7 +137,7 @@ describe("BossVm", () => {
       spawn: vi.fn(() => err("boss_not_found")),
       attack: vi.fn(),
       state: vi.fn(),
-      reward: vi.fn()
+      reward: vi.fn(),
     };
     const vm = new BossVm(adapter, metaFactory);
     const result = vm.spawn("WB999");
@@ -124,20 +150,22 @@ describe("BossVm", () => {
       spawn: vi.fn(() => ok({ boss: bossState })),
       attack: vi.fn(),
       state: vi.fn(),
-      reward: vi.fn(() => ok({
-        rank: 1,
-        rewards: [{ itemId: "chest", amount: 1 }],
-        assetApplied: true,
-        ledgerEntries: [],
-        assetSnapshot: {
-          roleId: meta.roleId,
-          balances: {},
-          inventory: [{ itemId: "chest", amount: 1, bindRule: "bound" as const }],
-          equipment: [],
-          ledger: [],
-          appliedOperations: []
-        }
-      }))
+      reward: vi.fn(() =>
+        ok({
+          rank: 1,
+          rewards: [{ itemId: "chest", amount: 1 }],
+          assetApplied: true,
+          ledgerEntries: [],
+          assetSnapshot: {
+            roleId: meta.roleId,
+            balances: {},
+            inventory: [{ itemId: "chest", amount: 1, bindRule: "bound" as const }],
+            equipment: [],
+            ledger: [],
+            appliedOperations: [],
+          },
+        }),
+      ),
     };
     const vm = new BossVm(adapter, metaFactory);
     vm.spawn("WB001");
@@ -152,7 +180,7 @@ describe("DungeonVm", () => {
     const adapter: DungeonAdapter = {
       enter: vi.fn(() => ok({ runId: "run_001" } as DungeonEnterResponse)),
       act: vi.fn(),
-      complete: vi.fn()
+      complete: vi.fn(),
     };
     const vm = new DungeonVm(adapter, metaFactory);
     const result = vm.enter("blood_shadow", "VII");
@@ -164,7 +192,7 @@ describe("DungeonVm", () => {
     const adapter: DungeonAdapter = {
       enter: vi.fn(() => ok({ runId: "run_001" } as DungeonEnterResponse)),
       act: vi.fn(() => ok({} as DungeonActionResult)),
-      complete: vi.fn()
+      complete: vi.fn(),
     };
     const vm = new DungeonVm(adapter, metaFactory);
     vm.enter("blood_shadow", "VII");
@@ -181,12 +209,12 @@ describe("DungeonVm", () => {
       ledgerEntries: [],
       assetSnapshot: {} as DungeonCompleteResponse["assetSnapshot"],
       score: 95,
-      rank: 1
+      rank: 1,
     };
     const adapter: DungeonAdapter = {
       enter: vi.fn(() => ok({ runId: "run_001" } as DungeonEnterResponse)),
       act: vi.fn(() => ok({} as DungeonActionResult)),
-      complete: vi.fn(() => ok(completeResp))
+      complete: vi.fn(() => ok(completeResp)),
     };
     const vm = new DungeonVm(adapter, metaFactory);
     vm.enter("blood_shadow", "VII");
@@ -199,7 +227,7 @@ describe("DungeonVm", () => {
     const adapter: DungeonAdapter = {
       enter: vi.fn(),
       act: vi.fn(),
-      complete: vi.fn()
+      complete: vi.fn(),
     };
     const vm = new DungeonVm(adapter, metaFactory);
     const result = vm.act("attack");
@@ -212,13 +240,13 @@ describe("SocialVm", () => {
     const sendResp: ChatSendResponse = {
       messageId: "msg_001",
       filteredContent: "hello",
-      serverTime: Date.now()
+      serverTime: Date.now(),
     };
     const adapter: SocialAdapter = {
       sendChat: vi.fn(() => ok(sendResp)),
       getHistory: vi.fn(),
       manageFriend: vi.fn(),
-      getFriends: vi.fn()
+      getFriends: vi.fn(),
     };
     const vm = new SocialVm(adapter, metaFactory);
     const result = vm.sendChat("world", "hello");
@@ -234,14 +262,14 @@ describe("SocialVm", () => {
         senderRoleId: "p1",
         senderName: "Player1",
         content: "hi",
-        serverTime: 1000
-      }
+        serverTime: 1000,
+      },
     ];
     const adapter: SocialAdapter = {
       sendChat: vi.fn(),
       getHistory: vi.fn(() => ok({ messages })),
       manageFriend: vi.fn(),
-      getFriends: vi.fn()
+      getFriends: vi.fn(),
     };
     const vm = new SocialVm(adapter, metaFactory);
     const result = vm.loadHistory("world");
@@ -251,13 +279,20 @@ describe("SocialVm", () => {
 
   it("loads friends list", () => {
     const friends: FriendInfo[] = [
-      { roleId: "p2", name: "Player2", level: 10, rebirth: 1, status: "online" as FriendStatus, lastOnlineAt: 1000 }
+      {
+        roleId: "p2",
+        name: "Player2",
+        level: 10,
+        rebirth: 1,
+        status: "online" as FriendStatus,
+        lastOnlineAt: 1000,
+      },
     ];
     const adapter: SocialAdapter = {
       sendChat: vi.fn(),
       getHistory: vi.fn(),
       manageFriend: vi.fn(),
-      getFriends: vi.fn(() => ok({ friends }))
+      getFriends: vi.fn(() => ok({ friends })),
     };
     const vm = new SocialVm(adapter, metaFactory);
     const result = vm.loadFriends("test_role");
@@ -270,7 +305,7 @@ describe("SocialVm", () => {
       sendChat: vi.fn(() => err("rate_limited")),
       getHistory: vi.fn(),
       manageFriend: vi.fn(),
-      getFriends: vi.fn()
+      getFriends: vi.fn(),
     };
     const vm = new SocialVm(adapter, metaFactory);
     const result = vm.sendChat("world", "spam");
@@ -290,21 +325,55 @@ describe("CombatVm", () => {
       leechAmount: 0,
       turns: 2,
       events: [
-        { turn: 1, actor: "player", action: "attack", damage: 100, isCrit: true, leechAmount: 0, targetHpAfter: 0 },
-        { turn: 2, actor: "monster", action: "attack", damage: 30, isCrit: false, leechAmount: 0, targetHpAfter: 70 }
-      ]
+        {
+          turn: 1,
+          actor: "player",
+          action: "attack",
+          damage: 100,
+          isCrit: true,
+          leechAmount: 0,
+          targetHpAfter: 0,
+        },
+        {
+          turn: 2,
+          actor: "monster",
+          action: "attack",
+          damage: 30,
+          isCrit: false,
+          leechAmount: 0,
+          targetHpAfter: 70,
+        },
+      ],
     };
     const adapter: CombatAdapter = {
-      resolve: vi.fn(() => combatResult)
+      resolve: vi.fn(() => combatResult),
     };
     const vm = new CombatVm(adapter);
     const player: CombatUnit = {
-      hp: 100, maxHp: 100, atk: 50, matk: 10, def: 10, mdef: 5,
-      critRate: 0.1, critDmg: 1.5, leechRate: 0, elementAtk: {}, elementRes: {}
+      hp: 100,
+      maxHp: 100,
+      atk: 50,
+      matk: 10,
+      def: 10,
+      mdef: 5,
+      critRate: 0.1,
+      critDmg: 1.5,
+      leechRate: 0,
+      elementAtk: {},
+      elementRes: {},
     };
     const monster: CombatUnit = {
-      hp: 80, maxHp: 80, atk: 20, matk: 5, def: 5, mdef: 3,
-      critRate: 0.05, critDmg: 1.2, leechRate: 0, elementAtk: {}, elementRes: {}
+      hp: 80,
+      maxHp: 80,
+      atk: 20,
+      matk: 5,
+      def: 5,
+      mdef: 3,
+      critRate: 0.05,
+      critDmg: 1.2,
+      leechRate: 0,
+      elementAtk: {},
+      elementRes: {},
     };
     const result = vm.resolve(player, monster, "test_seed");
     expect(result.lastResult!.winner).toBe("player");
@@ -321,18 +390,20 @@ describe("SkillVm", () => {
     const listResp: SkillListResponse = {
       skills: [playerSkill],
       activeBuffs: [],
-      availableUpgrades: [{
-        skillId: "slash",
-        currentLevel: 1,
-        maxLevel: 10,
-        cost: upgradeCost,
-        nextEffect: emptyEffect
-      }]
+      availableUpgrades: [
+        {
+          skillId: "slash",
+          currentLevel: 1,
+          maxLevel: 10,
+          cost: upgradeCost,
+          nextEffect: emptyEffect,
+        },
+      ],
     };
     const adapter: SkillAdapter = {
       list: vi.fn(() => ok(listResp)),
       upgrade: vi.fn(),
-      cast: vi.fn()
+      cast: vi.fn(),
     };
     const vm = new SkillVm(adapter, metaFactory);
     const result = vm.load();
@@ -345,16 +416,18 @@ describe("SkillVm", () => {
     const listResp: SkillListResponse = {
       skills: [upgradedSkill],
       activeBuffs: [],
-      availableUpgrades: []
+      availableUpgrades: [],
     };
     const adapter: SkillAdapter = {
       list: vi.fn(() => ok(listResp)),
-      upgrade: vi.fn(() => ok({
-        skill: upgradedSkill,
-        newEffect: emptyEffect,
-        cost: upgradeCost
-      } as SkillUpgradeResponse)),
-      cast: vi.fn()
+      upgrade: vi.fn(() =>
+        ok({
+          skill: upgradedSkill,
+          newEffect: emptyEffect,
+          cost: upgradeCost,
+        } as SkillUpgradeResponse),
+      ),
+      cast: vi.fn(),
     };
     const vm = new SkillVm(adapter, metaFactory);
     vm.load();
@@ -365,12 +438,12 @@ describe("SkillVm", () => {
   it("casts a skill", () => {
     const castResp: SkillCastResponse = {
       cast: true,
-      effects: [{ type: "direct_damage", value: 150, description: "Slash!" }]
+      effects: [{ type: "direct_damage", value: 150, description: "Slash!" }],
     };
     const adapter: SkillAdapter = {
       list: vi.fn(() => ok({ skills: [], activeBuffs: [], availableUpgrades: [] })),
       upgrade: vi.fn(),
-      cast: vi.fn(() => ok(castResp))
+      cast: vi.fn(() => ok(castResp)),
     };
     const vm = new SkillVm(adapter, metaFactory);
     vm.load();
@@ -379,7 +452,7 @@ describe("SkillVm", () => {
       bossHpPercent: 0.5,
       playerHpPercent: 0.8,
       playerQiPercent: 0.6,
-      isDungeon: false
+      isDungeon: false,
     });
     expect(result.lastCastResult!.cast).toBe(true);
     expect(result.lastCastResult!.effects).toHaveLength(1);
@@ -400,24 +473,30 @@ describe("EquipmentVm", () => {
     affixes: [],
     buildTags: [],
     battleScore: 100,
-    equipped: false
+    equipped: false,
   };
   const slots: EquipmentSlotView[] = [
-    { slot: "main_weapon", equipment: { ...sampleEquip, equipped: true } }
+    { slot: "main_weapon", equipment: { ...sampleEquip, equipped: true } },
   ];
   const backpack: EquipmentInstance[] = [
-    { ...sampleEquip, equipId: "e2", tierId: "tier_steel_sword", battleScore: 120 }
+    { ...sampleEquip, equipId: "e2", tierId: "tier_steel_sword", battleScore: 120 },
   ];
   const summary: InventorySummary = { capacity: 100, used: 2, free: 98, full: false };
   const inventory: AssetStack[] = [];
 
   it("loads equipment", () => {
-    const listResp: EquipmentListResponse = { slots, backpack, inventorySummary: summary, inventory, buildTags: [] };
+    const listResp: EquipmentListResponse = {
+      slots,
+      backpack,
+      inventorySummary: summary,
+      inventory,
+      buildTags: [],
+    };
     const adapter: EquipmentAdapter = {
       list: vi.fn(() => ok(listResp)),
       equip: vi.fn(),
       unequip: vi.fn(),
-      decompose: vi.fn()
+      decompose: vi.fn(),
     };
     const vm = new EquipmentVm(adapter, metaFactory);
     const result = vm.load();
@@ -429,14 +508,20 @@ describe("EquipmentVm", () => {
     const mutationResp: EquipmentMutationResponse = {
       assetSnapshot: {} as EquipmentMutationResponse["assetSnapshot"],
       ledgerEntries: [],
-      battleScoreDelta: 20
+      battleScoreDelta: 20,
     };
-    const listResp: EquipmentListResponse = { slots, backpack: [], inventorySummary: summary, inventory, buildTags: [] };
+    const listResp: EquipmentListResponse = {
+      slots,
+      backpack: [],
+      inventorySummary: summary,
+      inventory,
+      buildTags: [],
+    };
     const adapter: EquipmentAdapter = {
       list: vi.fn(() => ok(listResp)),
       equip: vi.fn(() => ok(mutationResp)),
       unequip: vi.fn(),
-      decompose: vi.fn()
+      decompose: vi.fn(),
     };
     const vm = new EquipmentVm(adapter, metaFactory);
     vm.load();
@@ -450,14 +535,20 @@ describe("EquipmentVm", () => {
       ledgerEntries: [],
       battleScoreDelta: -100,
       rewards: [{ itemId: "iron_scrap", amount: 3, bindRule: "unbound" }],
-      removedEquipIds: ["e2"]
+      removedEquipIds: ["e2"],
     };
-    const listResp: EquipmentListResponse = { slots: [], backpack: [], inventorySummary: summary, inventory, buildTags: [] };
+    const listResp: EquipmentListResponse = {
+      slots: [],
+      backpack: [],
+      inventorySummary: summary,
+      inventory,
+      buildTags: [],
+    };
     const adapter: EquipmentAdapter = {
       list: vi.fn(() => ok(listResp)),
       equip: vi.fn(),
       unequip: vi.fn(),
-      decompose: vi.fn(() => ok(decomposeResp))
+      decompose: vi.fn(() => ok(decomposeResp)),
     };
     const vm = new EquipmentVm(adapter, metaFactory);
     vm.load();
@@ -474,17 +565,17 @@ describe("PaymentVm", () => {
     productId: "product_001",
     amount: 1,
     currencyType: "cny",
-    status: "created"
+    status: "created",
   };
 
   it("maps order updates to explicit vm states", () => {
     const response: ShopPayCreateResponse = {
       requestId: meta.requestId,
       order,
-      sandboxPayParams: { provider: "sandbox", orderId: order.orderId, amount: order.amount }
+      sandboxPayParams: { provider: "sandbox", orderId: order.orderId, amount: order.amount },
     };
     const adapter: PaymentAdapter = {
-      createOrder: vi.fn(() => ok(response))
+      createOrder: vi.fn(() => ok(response)),
     };
     const vm = new PaymentVm(adapter, metaFactory);
 

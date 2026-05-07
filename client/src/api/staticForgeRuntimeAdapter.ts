@@ -6,7 +6,7 @@ import type {
   ForgeCompleteRequest,
   ForgeCompleteResponse,
   ForgeEnterRequest,
-  ForgeEnterResponse
+  ForgeEnterResponse,
 } from "../../../shared/types/forge.types.js";
 import type { ForgePrototypeAdapter } from "../store/forgePrototypeVm.js";
 
@@ -36,22 +36,22 @@ export class StaticForgeRuntimeAdapter implements ForgePrototypeAdapter {
             choiceId: "forge_choice_thunder_001",
             choiceType: "attack",
             textKey: "forge.choice.thunder",
-            recommended: true
+            recommended: true,
           },
           {
             choiceId: "forge_choice_drop_001",
             choiceType: "drop",
             textKey: "forge.choice.drop",
-            recommended: false
+            recommended: false,
           },
           {
             choiceId: "forge_choice_refine_001",
             choiceType: "refine",
             textKey: "forge.choice.refine",
-            recommended: false
-          }
-        ]
-      }
+            recommended: false,
+          },
+        ],
+      },
     };
   }
 
@@ -69,8 +69,8 @@ export class StaticForgeRuntimeAdapter implements ForgePrototypeAdapter {
       data: {
         runId: request.runId,
         choiceId,
-        source: request.choiceId ? "manual" : "recommended_timeout"
-      }
+        source: request.choiceId ? "manual" : "recommended_timeout",
+      },
     };
   }
 
@@ -101,13 +101,13 @@ export class StaticForgeRuntimeAdapter implements ForgePrototypeAdapter {
                 itemId: "item_lingshi",
                 amount: 32,
                 bindRule: "bound",
-                createdAt: request.meta.timestamp
-              }
+                createdAt: request.meta.timestamp,
+              },
             ]
           : [],
         assetSnapshot: snapshot(request.meta.roleId),
-        eventNames: ["forge_run_enter", "forge_choice", "forge_run_complete"]
-      }
+        eventNames: ["forge_run_enter", "forge_choice", "forge_run_complete"],
+      },
     };
   }
 }
@@ -127,10 +127,10 @@ function snapshot(roleId: string): PlayerAssetState {
         itemId: "item_lingshi",
         amount: 32,
         bindRule: "bound",
-        createdAt: 1777800000000
-      }
+        createdAt: 1777800000000,
+      },
     ],
-    appliedOperations: ["runtime-forge-complete"]
+    appliedOperations: ["runtime-forge-complete"],
   };
 }
 
@@ -138,6 +138,6 @@ function error<T>(errorCode: string): ApiResult<T> {
   return {
     ok: false,
     errorCode,
-    messageKey: "error.config_missing"
+    messageKey: "error.config_missing",
   };
 }

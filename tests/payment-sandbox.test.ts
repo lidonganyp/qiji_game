@@ -8,7 +8,7 @@ const meta: ApiRequestMeta = {
   roleId: "role_pay_001",
   configVersion: "2026.05.03.001",
   timestamp: 1777800000000,
-  nonce: "pay"
+  nonce: "pay",
 };
 
 describe("MVP payment sandbox", () => {
@@ -18,13 +18,13 @@ describe("MVP payment sandbox", () => {
     const created = payment.createOrder({
       meta,
       productId: "shop_mvp_sandbox_lingshi_001",
-      scene: "mvp_sandbox"
+      scene: "mvp_sandbox",
     });
     expect(created.ok).toBe(true);
     expect(created.data?.order).toMatchObject({
       productId: "shop_mvp_sandbox_lingshi_001",
       amount: 1,
-      status: "created"
+      status: "created",
     });
 
     const delivered = payment.callback({
@@ -33,7 +33,7 @@ describe("MVP payment sandbox", () => {
       paidAmount: 1,
       status: "success",
       sandboxSignature: "sandbox-ok",
-      timestamp: 1777800001000
+      timestamp: 1777800001000,
     });
 
     expect(delivered.ok).toBe(true);
@@ -44,7 +44,7 @@ describe("MVP payment sandbox", () => {
     expect(delivered.data?.ledgerEntries[0]).toMatchObject({
       source: "payment",
       itemId: "item_lingshi",
-      amount: 100
+      amount: 100,
     });
   });
 
@@ -53,7 +53,7 @@ describe("MVP payment sandbox", () => {
     const created = payment.createOrder({
       meta: { ...meta, requestId: "pay-create-002" },
       productId: "shop_mvp_sandbox_lingshi_001",
-      scene: "mvp_sandbox"
+      scene: "mvp_sandbox",
     });
     expect(created.ok).toBe(true);
 
@@ -63,7 +63,7 @@ describe("MVP payment sandbox", () => {
       paidAmount: 1,
       status: "success" as const,
       sandboxSignature: "sandbox-ok" as const,
-      timestamp: 1777800001000
+      timestamp: 1777800001000,
     };
 
     const first = payment.callback(callback);
@@ -82,7 +82,7 @@ describe("MVP payment sandbox", () => {
     const created = payment.createOrder({
       meta: { ...meta, requestId: "pay-create-003" },
       productId: "shop_mvp_sandbox_lingshi_001",
-      scene: "mvp_sandbox"
+      scene: "mvp_sandbox",
     });
     expect(created.ok).toBe(true);
 
@@ -92,12 +92,12 @@ describe("MVP payment sandbox", () => {
       paidAmount: 2,
       status: "success",
       sandboxSignature: "sandbox-ok",
-      timestamp: 1777800001000
+      timestamp: 1777800001000,
     });
 
     expect(callback).toMatchObject({
       ok: false,
-      errorCode: "ERR_PAY_AMOUNT_MISMATCH"
+      errorCode: "ERR_PAY_AMOUNT_MISMATCH",
     });
   });
 
@@ -106,7 +106,7 @@ describe("MVP payment sandbox", () => {
     const created = payment.createOrder({
       meta: { ...meta, requestId: "pay-create-risk-held" },
       productId: "shop_mvp_sandbox_lingshi_001",
-      scene: "mvp_sandbox"
+      scene: "mvp_sandbox",
     });
     expect(created.ok).toBe(true);
 
@@ -116,7 +116,7 @@ describe("MVP payment sandbox", () => {
       paidAmount: 2,
       status: "success",
       sandboxSignature: "sandbox-ok",
-      timestamp: 1777800001000
+      timestamp: 1777800001000,
     });
     expect(mismatch.ok).toBe(false);
 
@@ -126,12 +126,12 @@ describe("MVP payment sandbox", () => {
       paidAmount: 1,
       status: "success",
       sandboxSignature: "sandbox-ok",
-      timestamp: 1777800002000
+      timestamp: 1777800002000,
     });
 
     expect(valid).toMatchObject({
       ok: false,
-      errorCode: "ERR_PAY_RISK_HOLD"
+      errorCode: "ERR_PAY_RISK_HOLD",
     });
   });
 
@@ -140,7 +140,7 @@ describe("MVP payment sandbox", () => {
     const created = payment.createOrder({
       meta: { ...meta, requestId: "pay-create-004" },
       productId: "shop_mvp_sandbox_lingshi_001",
-      scene: "mvp_sandbox"
+      scene: "mvp_sandbox",
     });
     expect(created.ok).toBe(true);
 
@@ -150,12 +150,12 @@ describe("MVP payment sandbox", () => {
       paidAmount: 1,
       status: "success",
       sandboxSignature: "bad-signature" as "sandbox-ok",
-      timestamp: 1777800001000
+      timestamp: 1777800001000,
     });
 
     expect(callback).toMatchObject({
       ok: false,
-      errorCode: "ERR_PAY_INVALID_SIGNATURE"
+      errorCode: "ERR_PAY_INVALID_SIGNATURE",
     });
   });
 
@@ -165,12 +165,12 @@ describe("MVP payment sandbox", () => {
     const first = payment.createOrder({
       meta: { ...meta, requestId: "pay-create-shared", roleId: "role_pay_a" },
       productId: "shop_mvp_sandbox_lingshi_001",
-      scene: "mvp_sandbox"
+      scene: "mvp_sandbox",
     });
     const second = payment.createOrder({
       meta: { ...meta, requestId: "pay-create-shared", roleId: "role_pay_b" },
       productId: "shop_mvp_sandbox_lingshi_001",
-      scene: "mvp_sandbox"
+      scene: "mvp_sandbox",
     });
 
     expect(first.ok).toBe(true);
@@ -186,12 +186,12 @@ describe("MVP payment sandbox", () => {
     const first = payment.createOrder({
       meta: { ...meta, requestId: "pay-create-conflict" },
       productId: "shop_mvp_sandbox_lingshi_001",
-      scene: "mvp_sandbox"
+      scene: "mvp_sandbox",
     });
     const second = payment.createOrder({
       meta: { ...meta, requestId: "pay-create-conflict" },
       productId: "missing_product",
-      scene: "mvp_sandbox"
+      scene: "mvp_sandbox",
     });
 
     expect(first.ok).toBe(true);

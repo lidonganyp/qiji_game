@@ -1,3 +1,4 @@
+import type { ApiRequestMeta } from "./api.types.js";
 import type { AssetLedgerEntry, PlayerAssetState } from "./asset.types.js";
 
 export interface VipLevelDefinition {
@@ -21,7 +22,7 @@ export interface VipState {
 }
 
 export interface VipListRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
 }
 
 export interface VipListResponse {
@@ -30,7 +31,7 @@ export interface VipListResponse {
 }
 
 export interface VipRechargeRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   amount: number;
 }
 
@@ -41,7 +42,7 @@ export interface VipRechargeResponse {
 }
 
 export interface VipClaimDailyRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
 }
 
 export interface VipClaimDailyResponse {

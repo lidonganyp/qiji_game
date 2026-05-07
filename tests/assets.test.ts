@@ -7,7 +7,7 @@ import {
   getInventorySummary,
   MVP_INVENTORY_CAPACITY,
   grantRewards,
-  unequipItem
+  unequipItem,
 } from "../shared/domain/assets.js";
 
 describe("shared/domain asset grants", () => {
@@ -18,7 +18,7 @@ describe("shared/domain asset grants", () => {
       source: "forge",
       operationId: "forge:run-001:complete",
       createdAt: 1777800000000,
-      currencyItemIds: ["item_lingshi"]
+      currencyItemIds: ["item_lingshi"],
     });
 
     expect(result.applied).toBe(true);
@@ -28,7 +28,7 @@ describe("shared/domain asset grants", () => {
       source: "forge",
       operationId: "forge:run-001:complete",
       itemId: "item_lingshi",
-      amount: 32
+      amount: 32,
     });
   });
 
@@ -39,7 +39,7 @@ describe("shared/domain asset grants", () => {
       source: "forge",
       operationId: "forge:run-001:complete",
       createdAt: 1777800000000,
-      currencyItemIds: ["item_lingshi"]
+      currencyItemIds: ["item_lingshi"],
     });
 
     const second = grantRewards({
@@ -48,7 +48,7 @@ describe("shared/domain asset grants", () => {
       source: "forge",
       operationId: "forge:run-001:complete",
       createdAt: 1777800000001,
-      currencyItemIds: ["item_lingshi"]
+      currencyItemIds: ["item_lingshi"],
     });
 
     expect(second.applied).toBe(false);
@@ -62,16 +62,16 @@ describe("shared/domain asset grants", () => {
       state: createPlayerAssetState("role_asset_001"),
       rewards: [
         { itemId: "equip_tier_001", amount: 1, bindRule: "bound" },
-        { itemId: "equip_tier_001", amount: 2, bindRule: "bound" }
+        { itemId: "equip_tier_001", amount: 2, bindRule: "bound" },
       ],
       source: "forge",
       operationId: "forge:run-002:complete",
       createdAt: 1777800000000,
-      currencyItemIds: ["item_lingshi"]
+      currencyItemIds: ["item_lingshi"],
     });
 
     expect(result.state.inventory).toEqual([
-      { itemId: "equip_tier_001", amount: 3, bindRule: "bound" }
+      { itemId: "equip_tier_001", amount: 3, bindRule: "bound" },
     ]);
   });
 
@@ -87,13 +87,13 @@ describe("shared/domain asset grants", () => {
       source: "forge",
       operationId: "forge:full:reward",
       createdAt: 1777800000000,
-      currencyItemIds: ["item_lingshi"]
+      currencyItemIds: ["item_lingshi"],
     });
 
     expect(result).toMatchObject({
       ok: false,
       applied: false,
-      errorCode: "ERR_INVENTORY_FULL"
+      errorCode: "ERR_INVENTORY_FULL",
     });
     expect(result.state.inventory).toHaveLength(MVP_INVENTORY_CAPACITY);
     expect(result.state.appliedOperations).not.toContain("forge:full:reward");
@@ -112,7 +112,7 @@ describe("shared/domain asset grants", () => {
       source: "forge",
       operationId: "forge:full:stack-reward",
       createdAt: 1777800000000,
-      currencyItemIds: ["item_lingshi"]
+      currencyItemIds: ["item_lingshi"],
     });
 
     expect(result.ok).toBe(true);
@@ -131,7 +131,7 @@ describe("shared/domain asset grants", () => {
           quality: "blue",
           levelReq: 1,
           bindRule: "bound",
-          battleScore: 10
+          battleScore: 10,
         }),
         createEquipmentInstance({
           equipId: "equip_new_weapon",
@@ -141,9 +141,9 @@ describe("shared/domain asset grants", () => {
           levelReq: 1,
           bindRule: "bound",
           buildTags: ["crit"],
-          battleScore: 25
-        })
-      ]
+          battleScore: 25,
+        }),
+      ],
     };
     state.equipment[0]!.equipped = true;
 
@@ -151,16 +151,22 @@ describe("shared/domain asset grants", () => {
       state,
       equipId: "equip_new_weapon",
       operationId: "equipment:equip:new",
-      createdAt: 1777800000000
+      createdAt: 1777800000000,
     });
 
     expect(result.ok).toBe(true);
     expect(result.ok && result.battleScoreDelta).toBe(15);
-    expect(result.ok && result.state.equipment.find((item) => item.equipId === "equip_old_weapon")?.equipped).toBe(false);
-    expect(result.ok && result.state.equipment.find((item) => item.equipId === "equip_new_weapon")?.equipped).toBe(true);
+    expect(
+      result.ok &&
+        result.state.equipment.find((item) => item.equipId === "equip_old_weapon")?.equipped,
+    ).toBe(false);
+    expect(
+      result.ok &&
+        result.state.equipment.find((item) => item.equipId === "equip_new_weapon")?.equipped,
+    ).toBe(true);
     expect(result.ok && result.state.ledger[0]).toMatchObject({
       source: "equipment",
-      itemId: "equip_new_weapon"
+      itemId: "equip_new_weapon",
     });
   });
 
@@ -173,8 +179,8 @@ describe("shared/domain asset grants", () => {
         slot: "armor",
         quality: "blue",
         levelReq: 1,
-        bindRule: "bound"
-      })
+        bindRule: "bound",
+      }),
     );
     state.equipment[0]!.equipped = true;
 
@@ -188,12 +194,12 @@ describe("shared/domain asset grants", () => {
       state,
       equipId: "equip_equipped",
       operationId: "equipment:unequip:full",
-      createdAt: 1777800000000
+      createdAt: 1777800000000,
     });
 
     expect(result).toMatchObject({
       ok: false,
-      errorCode: "ERR_INVENTORY_FULL"
+      errorCode: "ERR_INVENTORY_FULL",
     });
   });
 
@@ -208,20 +214,20 @@ describe("shared/domain asset grants", () => {
           quality: "purple",
           levelReq: 1,
           bindRule: "bound",
-          battleScore: 12
-        })
-      ]
+          battleScore: 12,
+        }),
+      ],
     };
 
     const blocked = decomposeEquipment({
       state,
       equipIds: ["equip_purple_gloves"],
       operationId: "equipment:decompose:purple",
-      createdAt: 1777800000000
+      createdAt: 1777800000000,
     });
     expect(blocked).toMatchObject({
       ok: false,
-      errorCode: "ERR_DECOMPOSE_CONFIRM_REQUIRED"
+      errorCode: "ERR_DECOMPOSE_CONFIRM_REQUIRED",
     });
 
     const result = decomposeEquipment({
@@ -229,21 +235,21 @@ describe("shared/domain asset grants", () => {
       equipIds: ["equip_purple_gloves"],
       confirmQuality: "purple",
       operationId: "equipment:decompose:purple",
-      createdAt: 1777800000000
+      createdAt: 1777800000000,
     });
 
     expect(result.ok).toBe(true);
     expect(result.ok && result.removedEquipIds).toEqual(["equip_purple_gloves"]);
     expect(result.ok && result.rewards).toEqual([
-      { itemId: "item_refine_stone", amount: 12, bindRule: "bound" }
+      { itemId: "item_refine_stone", amount: 12, bindRule: "bound" },
     ]);
     expect(result.ok && result.state.inventory).toEqual([
-      { itemId: "item_refine_stone", amount: 12, bindRule: "bound" }
+      { itemId: "item_refine_stone", amount: 12, bindRule: "bound" },
     ]);
     expect(result.ok && result.ledgerEntries[0]).toMatchObject({
       source: "equipment",
       itemId: "item_refine_stone",
-      amount: 12
+      amount: 12,
     });
   });
 
@@ -260,8 +266,8 @@ describe("shared/domain asset grants", () => {
         quality: "orange",
         levelReq: 1,
         bindRule: "bound",
-        battleScore: 30
-      })
+        battleScore: 30,
+      }),
     );
 
     const result = decomposeEquipment({
@@ -269,12 +275,12 @@ describe("shared/domain asset grants", () => {
       equipIds: ["equip_orange_boots"],
       confirmQuality: "orange",
       operationId: "equipment:decompose:full",
-      createdAt: 1777800000000
+      createdAt: 1777800000000,
     });
 
     expect(result).toMatchObject({
       ok: false,
-      errorCode: "ERR_INVENTORY_FULL"
+      errorCode: "ERR_INVENTORY_FULL",
     });
     expect(state.equipment).toHaveLength(1);
   });

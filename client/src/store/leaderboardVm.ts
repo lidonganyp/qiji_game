@@ -1,7 +1,9 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  LeaderboardQueryRequest, LeaderboardQueryResponse,
-  LeaderboardEntry, LeaderboardType
+  LeaderboardQueryRequest,
+  LeaderboardQueryResponse,
+  LeaderboardEntry,
+  LeaderboardType,
 } from "../../../shared/types/leaderboard.types.js";
 
 export interface LeaderboardAdapter {
@@ -19,14 +21,23 @@ export interface LeaderboardVmState {
 }
 
 export class LeaderboardVm {
-  private vmState: LeaderboardVmState = { type: null, entries: [], myRank: 0, myValue: 0, total: 0, page: 1 };
+  private vmState: LeaderboardVmState = {
+    type: null,
+    entries: [],
+    myRank: 0,
+    myValue: 0,
+    total: 0,
+    page: 1,
+  };
 
   constructor(
     private readonly adapter: LeaderboardAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
-  snapshot(): LeaderboardVmState { return { ...this.vmState, entries: [...this.vmState.entries] }; }
+  snapshot(): LeaderboardVmState {
+    return { ...this.vmState, entries: [...this.vmState.entries] };
+  }
 
   load(type: LeaderboardType, page?: number): LeaderboardVmState {
     const result = this.adapter.query({ meta: this.metaFactory(), type, page, pageSize: 20 });
@@ -40,7 +51,7 @@ export class LeaderboardVm {
       myRank: result.data.myRank,
       myValue: result.data.myValue,
       total: result.data.total,
-      page: result.data.page
+      page: result.data.page,
     };
     return this.snapshot();
   }

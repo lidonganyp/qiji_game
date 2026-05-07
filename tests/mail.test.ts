@@ -8,7 +8,6 @@ import {
   deleteMail,
   removeExpiredMails,
   getUnreadCount,
-  getMailsWithUnclaimedAttachments
 } from "../shared/domain/mail.js";
 import { FakeMailCloudFunction } from "../server/cloudfunctions/mail/index.js";
 import { InMemoryAssetStore } from "../server/runtime/inMemoryAssetStore.js";
@@ -26,7 +25,15 @@ describe("Mail Domain", () => {
     it("should send a mail", () => {
       const state = createMailState();
       const now = Date.now();
-      const result = sendMail(state, "system", "系统", "标题", "内容", [{ itemId: "gold", amount: 100 }], now);
+      const result = sendMail(
+        state,
+        "system",
+        "系统",
+        "标题",
+        "内容",
+        [{ itemId: "gold", amount: 100 }],
+        now,
+      );
       expect(result.state.mails.length).toBe(1);
       expect(result.state.mails[0].subject).toBe("标题");
       expect(result.state.mails[0].isRead).toBe(false);
@@ -34,7 +41,7 @@ describe("Mail Domain", () => {
     });
 
     it("should increment mail id", () => {
-      let state = createMailState();
+      const state = createMailState();
       const now = Date.now();
       let result = sendMail(state, "system", "系统", "标题1", "内容", [], now);
       result = sendMail(result.state, "system", "系统", "标题2", "内容", [], now);
@@ -44,7 +51,10 @@ describe("Mail Domain", () => {
     it("should cap attachments at max", () => {
       const state = createMailState();
       const now = Date.now();
-      const attachments = Array.from({ length: 10 }, (_, i) => ({ itemId: `item_${i}`, amount: 1 }));
+      const attachments = Array.from({ length: 10 }, (_, i) => ({
+        itemId: `item_${i}`,
+        amount: 1,
+      }));
       const result = sendMail(state, "system", "系统", "标题", "内容", attachments, now);
       expect(result.state.mails[0].attachments.length).toBe(8);
     });
@@ -62,9 +72,17 @@ describe("Mail Domain", () => {
 
   describe("claimAttachment", () => {
     it("should claim attachment from mail", () => {
-      let state = createMailState();
+      const state = createMailState();
       const now = Date.now();
-      const result = sendMail(state, "system", "系统", "标题", "内容", [{ itemId: "gold", amount: 100 }], now);
+      const result = sendMail(
+        state,
+        "system",
+        "系统",
+        "标题",
+        "内容",
+        [{ itemId: "gold", amount: 100 }],
+        now,
+      );
       const claimResult = claimAttachment(result.state, result.mailId);
       expect(claimResult.ok).toBe(true);
       expect(claimResult.claimedItems.length).toBe(1);
@@ -73,9 +91,17 @@ describe("Mail Domain", () => {
     });
 
     it("should not claim already claimed attachments", () => {
-      let state = createMailState();
+      const state = createMailState();
       const now = Date.now();
-      const result = sendMail(state, "system", "系统", "标题", "内容", [{ itemId: "gold", amount: 100 }], now);
+      const result = sendMail(
+        state,
+        "system",
+        "系统",
+        "标题",
+        "内容",
+        [{ itemId: "gold", amount: 100 }],
+        now,
+      );
       let claimResult = claimAttachment(result.state, result.mailId);
       expect(claimResult.ok).toBe(true);
       claimResult = claimAttachment(claimResult.state, result.mailId);
@@ -91,10 +117,26 @@ describe("Mail Domain", () => {
 
   describe("claimAllAttachments", () => {
     it("should claim all attachments from all mails", () => {
-      let state = createMailState();
+      const state = createMailState();
       const now = Date.now();
-      let result = sendMail(state, "system", "系统", "标题1", "内容", [{ itemId: "gold", amount: 100 }], now);
-      result = sendMail(result.state, "system", "系统", "标题2", "内容", [{ itemId: "silver", amount: 200 }], now);
+      let result = sendMail(
+        state,
+        "system",
+        "系统",
+        "标题1",
+        "内容",
+        [{ itemId: "gold", amount: 100 }],
+        now,
+      );
+      result = sendMail(
+        result.state,
+        "system",
+        "系统",
+        "标题2",
+        "内容",
+        [{ itemId: "silver", amount: 200 }],
+        now,
+      );
       const claimResult = claimAllAttachments(result.state);
       expect(claimResult.claimedItems.length).toBe(2);
       expect(claimResult.unclaimedMails).toBe(2);
@@ -105,8 +147,16 @@ describe("Mail Domain", () => {
     it("should delete mail with all attachments claimed", () => {
       let state = createMailState();
       const now = Date.now();
-      const result = sendMail(state, "system", "系统", "标题", "内容", [{ itemId: "gold", amount: 100 }], now);
-      let claimResult = claimAttachment(result.state, result.mailId);
+      const result = sendMail(
+        state,
+        "system",
+        "系统",
+        "标题",
+        "内容",
+        [{ itemId: "gold", amount: 100 }],
+        now,
+      );
+      const claimResult = claimAttachment(result.state, result.mailId);
       expect(claimResult.ok).toBe(true);
       state = deleteMail(claimResult.state, result.mailId);
       expect(state.mails.length).toBe(0);
@@ -115,7 +165,15 @@ describe("Mail Domain", () => {
     it("should not delete mail with unclaimed attachments", () => {
       let state = createMailState();
       const now = Date.now();
-      const result = sendMail(state, "system", "系统", "标题", "内容", [{ itemId: "gold", amount: 100 }], now);
+      const result = sendMail(
+        state,
+        "system",
+        "系统",
+        "标题",
+        "内容",
+        [{ itemId: "gold", amount: 100 }],
+        now,
+      );
       state = deleteMail(result.state, result.mailId);
       expect(state.mails.length).toBe(1);
     });
@@ -133,7 +191,7 @@ describe("Mail Domain", () => {
 
   describe("getUnreadCount", () => {
     it("should count unread mails", () => {
-      let state = createMailState();
+      const state = createMailState();
       const now = Date.now();
       const result = sendMail(state, "system", "系统", "标题", "内容", [], now);
       expect(getUnreadCount(result.state)).toBe(1);
@@ -147,7 +205,7 @@ describe("FakeMailCloudFunction", () => {
     roleId: "role_mail_cloud_001",
     configVersion: "2026.05.03.001",
     timestamp: 1777800000000,
-    nonce: "mail"
+    nonce: "mail",
   };
 
   it("applies claimed attachments to the asset ledger idempotently", () => {
@@ -160,7 +218,7 @@ describe("FakeMailCloudFunction", () => {
       body: "reward",
       attachments: [{ itemId: "item_refine_stone", amount: 2 }],
       mailType: "system",
-      expiryDays: 7
+      expiryDays: 7,
     });
     expect(sent.ok).toBe(true);
 
@@ -173,7 +231,7 @@ describe("FakeMailCloudFunction", () => {
     expect(first.data?.assetApplied).toBe(true);
     expect(second.data?.assetSnapshot.ledger).toHaveLength(1);
     expect(assetStore.getSnapshot(meta.roleId).inventory).toEqual([
-      { itemId: "item_refine_stone", amount: 2, bindRule: "bound" }
+      { itemId: "item_refine_stone", amount: 2, bindRule: "bound" },
     ]);
   });
 });

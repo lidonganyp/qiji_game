@@ -13,27 +13,26 @@ const installedEditors =
   profile?.editor?.Creator3D?.map((item: { version: string; file: string }) => ({
     version: item.version,
     file: item.file,
-    exists: existsSync(item.file)
+    exists: existsSync(item.file),
   })) ?? [];
 
 const result = {
   dashboard: {
     path: dashboardPath,
-    exists: existsSync(dashboardPath)
+    exists: existsSync(dashboardPath),
   },
   requiredCreator: {
     version: "3.8.7",
     path: creator387Path,
-    exists: existsSync(creator387Path)
+    exists: existsSync(creator387Path),
   },
   detectedCreator388: {
     version: "3.8.8",
     path: creator388Path,
-    exists: existsSync(creator388Path)
+    exists: existsSync(creator388Path),
   },
   installedEditors,
-  status: existsSync(creator387Path) ? "ready" : "blocked_version_mismatch"
+  status: existsSync(creator387Path) ? "ready" : "blocked_version_mismatch",
 };
 
 console.log(JSON.stringify(result, null, 2));
-

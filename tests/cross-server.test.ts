@@ -4,9 +4,12 @@ import {
   getCrossServerScope,
   shouldEnableCrossServerFeature,
   generateCrossServerPlayerRef,
-  validateCrossServerTrade
+  validateCrossServerTrade,
 } from "../shared/domain/cross-server.js";
-import type { CrossServerConfig, CrossServerTradeOrder } from "../shared/types/cross-server.types.js";
+import type {
+  CrossServerConfig,
+  CrossServerTradeOrder,
+} from "../shared/types/cross-server.types.js";
 
 describe("getCrossServerScope", () => {
   const config: CrossServerConfig = CROSS_SERVER_CONFIG;
@@ -70,7 +73,7 @@ describe("generateCrossServerPlayerRef", () => {
       level: 50,
       power: 1000,
       guildId: "g1",
-      guildName: "Guild1"
+      guildName: "Guild1",
     });
   });
 
@@ -91,7 +94,7 @@ describe("validateCrossServerTrade", () => {
     currency: "lingshi",
     listedAt: 1000000,
     expiresAt: 2000000,
-    status: "active"
+    status: "active",
   };
 
   it("validates a valid trade", () => {
@@ -101,11 +104,7 @@ describe("validateCrossServerTrade", () => {
   });
 
   it("rejects inactive order", () => {
-    const result = validateCrossServerTrade(
-      { ...baseOrder, status: "sold" },
-      "server_b",
-      1500000
-    );
+    const result = validateCrossServerTrade({ ...baseOrder, status: "sold" }, "server_b", 1500000);
     expect(result.valid).toBe(false);
     expect(result.reason).toBe("order_not_active");
   });

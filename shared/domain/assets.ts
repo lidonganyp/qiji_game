@@ -7,7 +7,7 @@ import type {
   GrantRewardsInput,
   GrantRewardsResult,
   InventorySummary,
-  PlayerAssetState
+  PlayerAssetState,
 } from "../types/asset.types.js";
 import type { ForgeReward } from "../types/forge.types.js";
 
@@ -21,7 +21,7 @@ export const EQUIPMENT_SLOTS: EquipmentSlot[] = [
   "boots",
   "necklace",
   "ring_left",
-  "ring_right"
+  "ring_right",
 ];
 
 export const MVP_INVENTORY_CAPACITY = 40;
@@ -33,7 +33,7 @@ export function createPlayerAssetState(roleId: string): PlayerAssetState {
     inventory: [],
     equipment: [],
     ledger: [],
-    appliedOperations: []
+    appliedOperations: [],
   };
 }
 
@@ -43,9 +43,7 @@ export function grantRewards(input: GrantRewardsInput): GrantRewardsResult {
       ok: true,
       state: input.state,
       applied: false,
-      ledgerEntries: input.state.ledger.filter(
-        (entry) => entry.operationId === input.operationId
-      )
+      ledgerEntries: input.state.ledger.filter((entry) => entry.operationId === input.operationId),
     };
   }
 
@@ -74,7 +72,7 @@ export function grantRewards(input: GrantRewardsInput): GrantRewardsResult {
       itemId: reward.itemId,
       amount: reward.amount,
       bindRule: reward.bindRule,
-      createdAt: input.createdAt
+      createdAt: input.createdAt,
     });
   });
 
@@ -87,13 +85,13 @@ export function grantRewards(input: GrantRewardsInput): GrantRewardsResult {
       equipment: input.state.equipment.map((equipment) => ({
         ...equipment,
         affixes: equipment.affixes.map((affix) => ({ ...affix })),
-        buildTags: [...equipment.buildTags]
+        buildTags: [...equipment.buildTags],
       })),
       ledger: [...input.state.ledger, ...ledgerEntries],
-      appliedOperations: [...input.state.appliedOperations, input.operationId]
+      appliedOperations: [...input.state.appliedOperations, input.operationId],
     },
     applied: true,
-    ledgerEntries
+    ledgerEntries,
   };
 }
 
@@ -121,7 +119,7 @@ export function createEquipmentInstance(input: {
     affixes: input.affixes?.map((affix) => ({ ...affix })) ?? [],
     buildTags: [...(input.buildTags ?? [])],
     battleScore: input.battleScore ?? 0,
-    equipped: false
+    equipped: false,
   };
 }
 
@@ -133,7 +131,7 @@ export function getInventorySummary(state: PlayerAssetState): InventorySummary {
     capacity: MVP_INVENTORY_CAPACITY,
     used,
     free,
-    full: free === 0
+    full: free === 0,
   };
 }
 
@@ -170,7 +168,7 @@ export function equipItem(input: {
     createdAt: input.createdAt,
     itemId: target.equipId,
     amount: 1,
-    bindRule: target.bindRule
+    bindRule: target.bindRule,
   });
 }
 
@@ -208,7 +206,7 @@ export function unequipItem(input: {
     createdAt: input.createdAt,
     itemId: target.equipId,
     amount: 1,
-    bindRule: target.bindRule
+    bindRule: target.bindRule,
   });
 }
 
@@ -229,7 +227,9 @@ export function decomposeEquipment(input: {
   }
 
   const equipment = cloneEquipmentList(input.state.equipment);
-  const targets = uniqueEquipIds.map((equipId) => equipment.find((item) => item.equipId === equipId));
+  const targets = uniqueEquipIds.map((equipId) =>
+    equipment.find((item) => item.equipId === equipId),
+  );
   if (targets.some((item) => !item)) {
     return equipmentError("ERR_EQUIPMENT_NOT_FOUND", "error.equipment_not_found");
   }
@@ -247,7 +247,7 @@ export function decomposeEquipment(input: {
   const removedIds = new Set(uniqueEquipIds);
   const stateAfterRemoval: PlayerAssetState = {
     ...input.state,
-    equipment: input.state.equipment.filter((item) => !removedIds.has(item.equipId))
+    equipment: input.state.equipment.filter((item) => !removedIds.has(item.equipId)),
   };
   const rewards = mergeRewards(resolvedTargets.flatMap(resolveDecomposeRewards));
   if (!canFitInventoryRewards(stateAfterRemoval, rewards, [])) {
@@ -268,7 +268,7 @@ export function decomposeEquipment(input: {
       itemId: reward.itemId,
       amount: reward.amount,
       bindRule: reward.bindRule,
-      createdAt: input.createdAt
+      createdAt: input.createdAt,
     });
   });
 
@@ -278,7 +278,7 @@ export function decomposeEquipment(input: {
     inventory,
     equipment: equipment.filter((item) => !removedIds.has(item.equipId)),
     ledger: [...input.state.ledger, ...ledgerEntries],
-    appliedOperations: [...input.state.appliedOperations, input.operationId]
+    appliedOperations: [...input.state.appliedOperations, input.operationId],
   };
 
   return {
@@ -287,7 +287,7 @@ export function decomposeEquipment(input: {
     rewards,
     ledgerEntries,
     removedEquipIds: uniqueEquipIds,
-    battleScoreDelta: -sumBattleScore(resolvedTargets)
+    battleScoreDelta: -sumBattleScore(resolvedTargets),
   };
 }
 
@@ -319,7 +319,7 @@ export type DecomposeEquipmentResult = DecomposeEquipmentSuccess | EquipmentMuta
 
 function addInventoryStack(inventory: AssetStack[], reward: AssetStack): void {
   const existing = inventory.find(
-    (stack) => stack.itemId === reward.itemId && stack.bindRule === reward.bindRule
+    (stack) => stack.itemId === reward.itemId && stack.bindRule === reward.bindRule,
   );
 
   if (existing) {
@@ -333,7 +333,7 @@ function addInventoryStack(inventory: AssetStack[], reward: AssetStack): void {
 function canFitInventoryRewards(
   state: PlayerAssetState,
   rewards: readonly AssetStack[],
-  currencyItemIds: readonly string[]
+  currencyItemIds: readonly string[],
 ): boolean {
   const inventory = state.inventory.map((stack) => ({ ...stack }));
   for (const reward of rewards) {
@@ -342,7 +342,7 @@ function canFitInventoryRewards(
     }
 
     const existing = inventory.find(
-      (stack) => stack.itemId === reward.itemId && stack.bindRule === reward.bindRule
+      (stack) => stack.itemId === reward.itemId && stack.bindRule === reward.bindRule,
     );
     if (existing) {
       continue;
@@ -381,7 +381,7 @@ function commitEquipmentMutation(input: {
     itemId: input.itemId,
     amount: input.amount,
     bindRule: input.bindRule,
-    createdAt: input.createdAt
+    createdAt: input.createdAt,
   };
 
   return {
@@ -392,10 +392,10 @@ function commitEquipmentMutation(input: {
       inventory: input.state.inventory.map((stack) => ({ ...stack })),
       equipment: input.equipment,
       ledger: [...input.state.ledger, ledgerEntry],
-      appliedOperations: [...input.state.appliedOperations, input.operationId]
+      appliedOperations: [...input.state.appliedOperations, input.operationId],
     },
     ledgerEntries: [ledgerEntry],
-    battleScoreDelta: afterScore - beforeScore
+    battleScoreDelta: afterScore - beforeScore,
   };
 }
 
@@ -403,25 +403,25 @@ function cloneEquipmentList(equipment: readonly EquipmentInstance[]): EquipmentI
   return equipment.map((item) => ({
     ...item,
     affixes: item.affixes.map((affix) => ({ ...affix })),
-    buildTags: [...item.buildTags]
+    buildTags: [...item.buildTags],
   }));
 }
 
 function idempotentEquipmentResult(
   state: PlayerAssetState,
-  operationId: string
+  operationId: string,
 ): EquipmentMutationResult {
   return {
     ok: true,
     state,
     ledgerEntries: state.ledger.filter((entry) => entry.operationId === operationId),
-    battleScoreDelta: 0
+    battleScoreDelta: 0,
   };
 }
 
 function idempotentDecomposeResult(
   state: PlayerAssetState,
-  operationId: string
+  operationId: string,
 ): DecomposeEquipmentResult {
   return {
     ok: true,
@@ -431,7 +431,7 @@ function idempotentDecomposeResult(
       .map((entry) => ({ itemId: entry.itemId, amount: entry.amount, bindRule: entry.bindRule })),
     ledgerEntries: state.ledger.filter((entry) => entry.operationId === operationId),
     removedEquipIds: [],
-    battleScoreDelta: 0
+    battleScoreDelta: 0,
   };
 }
 
@@ -442,7 +442,7 @@ function equipmentError(errorCode: string, messageKey: string): EquipmentMutatio
 function assetGrantError(
   state: PlayerAssetState,
   errorCode: string,
-  messageKey: string
+  messageKey: string,
 ): GrantRewardsResult {
   return { ok: false, state, applied: false, ledgerEntries: [], errorCode, messageKey };
 }
@@ -454,11 +454,11 @@ function resolveDecomposeRewards(equipment: EquipmentInstance): ForgeReward[] {
     blue: 6,
     purple: 12,
     orange: 30,
-    red: 45
+    red: 45,
   };
 
   const rewards: ForgeReward[] = [
-    { itemId: "item_refine_stone", amount: amountByQuality[equipment.quality], bindRule: "bound" }
+    { itemId: "item_refine_stone", amount: amountByQuality[equipment.quality], bindRule: "bound" },
   ];
 
   if (equipment.quality === "orange" || equipment.quality === "red") {
@@ -472,7 +472,7 @@ function mergeRewards(rewards: ForgeReward[]): ForgeReward[] {
   const merged: ForgeReward[] = [];
   for (const reward of rewards) {
     const existing = merged.find(
-      (item) => item.itemId === reward.itemId && item.bindRule === reward.bindRule
+      (item) => item.itemId === reward.itemId && item.bindRule === reward.bindRule,
     );
     if (existing) {
       existing.amount += reward.amount;
@@ -490,7 +490,7 @@ function requiresDecomposeConfirm(quality: EquipmentQuality): boolean {
 
 function highestQuality(qualities: EquipmentQuality[]): EquipmentQuality {
   return qualities.reduce((highest, quality) =>
-    qualityRank(quality) > qualityRank(highest) ? quality : highest
+    qualityRank(quality) > qualityRank(highest) ? quality : highest,
   );
 }
 
@@ -501,7 +501,7 @@ function qualityRank(quality: EquipmentQuality): number {
     blue: 3,
     purple: 4,
     orange: 5,
-    red: 6
+    red: 6,
   };
 
   return ranks[quality];

@@ -7,14 +7,14 @@ export function createPlayerClass(classDef: ClassDefinition, level: number): Pla
     level,
     rebirth: 0,
     attrs,
-    bonusAttrPoints: 0
+    bonusAttrPoints: 0,
   };
 }
 
 export function calculateAttrs(
   classDef: ClassDefinition,
   level: number,
-  rebirthBonus: number
+  rebirthBonus: number,
 ): PlayerAttrs {
   const safeLevel = Math.max(1, level);
   const base = classDef.baseAttrs;
@@ -27,16 +27,17 @@ export function calculateAttrs(
     stamina: base.stamina + growth.stamina * (safeLevel - 1) + rebirthBonus * 0.2,
     spirit: base.spirit + growth.spirit * (safeLevel - 1) + rebirthBonus * 0.2,
     hp: base.hp + growth.hp * (safeLevel - 1) + rebirthBonus * 20,
-    qi: base.qi + growth.qi * (safeLevel - 1) + rebirthBonus * 10
+    qi: base.qi + growth.qi * (safeLevel - 1) + rebirthBonus * 10,
   };
 }
 
 export function calculateBattleScore(attrs: PlayerAttrs, classDef: ClassDefinition): number {
-  const atk = classDef.attackType === "magical"
-    ? attrs.intelligence * 4.5
-    : classDef.attackType === "hybrid"
-      ? (attrs.strength + attrs.intelligence) * 2.25
-      : attrs.strength * 4.5;
+  const atk =
+    classDef.attackType === "magical"
+      ? attrs.intelligence * 4.5
+      : classDef.attackType === "hybrid"
+        ? (attrs.strength + attrs.intelligence) * 2.25
+        : attrs.strength * 4.5;
 
   const def = attrs.stamina * 1;
   const hp = attrs.hp;

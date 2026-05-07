@@ -104,7 +104,7 @@
             "_value": true
           },
           "primitive": {
-            "_value": false
+            "_value": true
           },
           "profiler": {
             "_value": true
@@ -211,6 +211,7 @@
           "mask",
           "meshopt",
           "particle-2d",
+          "primitive",
           "procedural-animation",
           "profiler",
           "rich-text",

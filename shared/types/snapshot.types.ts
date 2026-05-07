@@ -4,7 +4,7 @@ import type {
   AssetStack,
   EquipmentInstance,
   EquipmentSlotView,
-  InventorySummary
+  InventorySummary,
 } from "./asset.types.js";
 
 export interface SnapshotGetRequest {

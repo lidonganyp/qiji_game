@@ -12,4 +12,3 @@ export interface ApiResult<T> {
   errorCode?: string;
   messageKey?: string;
 }
-

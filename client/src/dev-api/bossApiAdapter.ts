@@ -1,6 +1,6 @@
 import type { ApiResult } from "../../../shared/types/api.types.js";
 import type { AssetLedgerEntry, PlayerAssetState } from "../../../shared/types/asset.types.js";
-import { FakeBossCloudFunction } from "../../../server/cloudfunctions/boss/index.js";
+import { type FakeBossCloudFunction } from "../../../server/cloudfunctions/boss/index.js";
 import type { BossState } from "../../../shared/domain/boss.js";
 
 interface BossRewardResponse {
@@ -18,7 +18,11 @@ export class BossApiAdapter {
     return this.fn.spawn(req);
   }
 
-  attack(req: { meta: { roleId: string }; bossId: string; power: number }): ApiResult<{ boss: BossState; damageDealt: number }> {
+  attack(req: {
+    meta: { roleId: string };
+    bossId: string;
+    power: number;
+  }): ApiResult<{ boss: BossState; damageDealt: number }> {
     return this.fn.attack(req);
   }
 
@@ -26,7 +30,10 @@ export class BossApiAdapter {
     return this.fn.state(req);
   }
 
-  reward(req: { meta: { roleId: string; timestamp?: number }; bossId: string }): ApiResult<BossRewardResponse> {
+  reward(req: {
+    meta: { roleId: string; timestamp?: number };
+    bossId: string;
+  }): ApiResult<BossRewardResponse> {
     return this.fn.reward(req);
   }
 }

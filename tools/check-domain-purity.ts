@@ -9,7 +9,7 @@ const forbidden = [
   { pattern: /\bwx\.cloud\b/, label: "cloud SDK usage" },
   { pattern: /\blocalStorage\b/, label: "localStorage usage" },
   { pattern: /\bMath\.random\s*\(/, label: "implicit random usage" },
-  { pattern: /\bDate\.now\s*\(/, label: "implicit time usage" }
+  { pattern: /\bDate\.now\s*\(/, label: "implicit time usage" },
 ];
 
 const files = listTypeScriptFiles(root);

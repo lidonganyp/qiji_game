@@ -1,3 +1,5 @@
+import type { ApiRequestMeta } from "./api.types.js";
+
 export type WingStage = 1 | 2 | 3 | 4;
 
 export type WingQuality = "blue" | "purple" | "orange" | "orange_plus";
@@ -40,7 +42,7 @@ export interface WingUpgradeResult {
 }
 
 export interface WingListRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
 }
 
 export interface WingListResponse {
@@ -49,7 +51,7 @@ export interface WingListResponse {
 }
 
 export interface WingUpgradeRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   targetWingId: string;
 }
 
@@ -59,7 +61,7 @@ export interface WingUpgradeResponse {
 }
 
 export interface WingEquipRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   wingId: string;
 }
 

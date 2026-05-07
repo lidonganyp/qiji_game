@@ -58,7 +58,7 @@ export function createDefaultCombatUnit(overrides?: Partial<CombatUnit>): Combat
     leechRate: 0,
     elementAtk: {},
     elementRes: {},
-    ...overrides
+    ...overrides,
   };
 }
 
@@ -76,13 +76,7 @@ export function resolveCombat(input: CombatInput): CombatResult {
     turn += 1;
 
     if (turn % input.playerAttackInterval === 0) {
-      const playerEvent = resolveAttack(
-        player,
-        monster,
-        `${input.seed}:p:${turn}`,
-        "player",
-        turn
-      );
+      const playerEvent = resolveAttack(player, monster, `${input.seed}:p:${turn}`, "player", turn);
       events.push(playerEvent);
       totalDamageDealt += playerEvent.damage;
       if (playerEvent.isCrit) critCount += 1;
@@ -98,7 +92,7 @@ export function resolveCombat(input: CombatInput): CombatResult {
         player,
         `${input.seed}:m:${turn}`,
         "monster",
-        turn
+        turn,
       );
       events.push(monsterEvent);
       totalDamageTaken += monsterEvent.damage;
@@ -116,7 +110,7 @@ export function resolveCombat(input: CombatInput): CombatResult {
     critCount,
     leechAmount,
     turns: turn,
-    events
+    events,
   };
 }
 
@@ -125,7 +119,7 @@ function resolveAttack(
   defender: CombatUnit,
   seed: string,
   actor: "player" | "monster",
-  turn: number
+  turn: number,
 ): CombatEvent {
   const roll = deterministicUnit(seed);
   const isCrit = roll < attacker.critRate;
@@ -134,9 +128,7 @@ function resolveAttack(
   const rawDef = defender.def + defender.mdef;
   const baseDamage = Math.max(1, rawAtk - rawDef * 0.5);
 
-  const damage = isCrit
-    ? Math.floor(baseDamage * attacker.critDmg)
-    : Math.floor(baseDamage);
+  const damage = isCrit ? Math.floor(baseDamage * attacker.critDmg) : Math.floor(baseDamage);
 
   const actualDamage = Math.min(damage, defender.hp);
   defender.hp -= actualDamage;
@@ -150,13 +142,12 @@ function resolveAttack(
     damage: actualDamage,
     isCrit,
     leechAmount: leech,
-    targetHpAfter: Math.max(0, defender.hp)
+    targetHpAfter: Math.max(0, defender.hp),
   };
 }
 
 export function calculateCombatPower(unit: CombatUnit): number {
-  const offensivePower =
-    (unit.atk + unit.matk) * (1 + unit.critRate * (unit.critDmg - 1));
+  const offensivePower = (unit.atk + unit.matk) * (1 + unit.critRate * (unit.critDmg - 1));
   const defensivePower = (unit.def + unit.mdef) * 1.2 + unit.maxHp * 0.5;
   const sustainPower = unit.leechRate * offensivePower * 0.3;
 
@@ -166,7 +157,7 @@ export function calculateCombatPower(unit: CombatUnit): number {
 export function applyElementDamage(
   baseDamage: number,
   attackerElement: string,
-  defenderResists: Record<string, number>
+  defenderResists: Record<string, number>,
 ): number {
   const resist = defenderResists[attackerElement] ?? 0;
   const multiplier = 1 - Math.max(-0.5, Math.min(0.75, resist));
@@ -175,7 +166,7 @@ export function applyElementDamage(
 
 export function getElementWeaknessMultiplier(
   attackElement: string,
-  monsterElement: string
+  monsterElement: string,
 ): number {
   const weaknessMap: Record<string, Record<string, number>> = {
     fire: { ice: 1.5, wind: 0.75 },
@@ -183,7 +174,7 @@ export function getElementWeaknessMultiplier(
     thunder: { ice: 0.75, dark: 1.5 },
     wind: { fire: 1.5, thunder: 0.75 },
     dark: { light: 1.5, thunder: 0.75 },
-    light: { dark: 1.5, fire: 0.75 }
+    light: { dark: 1.5, fire: 0.75 },
   };
 
   if (attackElement === "none" || monsterElement === "none") return 1.0;

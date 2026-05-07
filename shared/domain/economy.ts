@@ -1,6 +1,11 @@
 import type { ConfigRecord, DropGroupConfig, RefineConfig } from "../types/config.types.js";
 
-export type EconomyMetric = "lingshi" | "refine_stone" | "orange_equipment" | "xianyu_unbound" | "build_drop_impact";
+export type EconomyMetric =
+  | "lingshi"
+  | "refine_stone"
+  | "orange_equipment"
+  | "xianyu_unbound"
+  | "build_drop_impact";
 export type EconomyWarningLevel = "green" | "yellow" | "red";
 export type EconomyStatus = "pass" | "conditional_pass" | "fail";
 
@@ -103,7 +108,7 @@ export const DEFAULT_ECONOMY_SEGMENTS: readonly EconomyPlayerSegment[] = [
     refineAttemptsPerDay: 0.4,
     tradeTransactionsPerDay: 0,
     activeLingshiPerDay: 130,
-    paidXianyuPerDay: 0
+    paidXianyuPerDay: 0,
   },
   {
     segmentId: "active_regular",
@@ -115,7 +120,7 @@ export const DEFAULT_ECONOMY_SEGMENTS: readonly EconomyPlayerSegment[] = [
     refineAttemptsPerDay: 1.5,
     tradeTransactionsPerDay: 0.02,
     activeLingshiPerDay: 170,
-    paidXianyuPerDay: 0
+    paidXianyuPerDay: 0,
   },
   {
     segmentId: "monthly_card",
@@ -127,7 +132,7 @@ export const DEFAULT_ECONOMY_SEGMENTS: readonly EconomyPlayerSegment[] = [
     refineAttemptsPerDay: 3,
     tradeTransactionsPerDay: 0.08,
     activeLingshiPerDay: 220,
-    paidXianyuPerDay: 20
+    paidXianyuPerDay: 20,
   },
   {
     segmentId: "mid_spender",
@@ -139,7 +144,7 @@ export const DEFAULT_ECONOMY_SEGMENTS: readonly EconomyPlayerSegment[] = [
     refineAttemptsPerDay: 6,
     tradeTransactionsPerDay: 0.4,
     activeLingshiPerDay: 280,
-    paidXianyuPerDay: 80
+    paidXianyuPerDay: 80,
   },
   {
     segmentId: "whale_core",
@@ -151,31 +156,38 @@ export const DEFAULT_ECONOMY_SEGMENTS: readonly EconomyPlayerSegment[] = [
     refineAttemptsPerDay: 10,
     tradeTransactionsPerDay: 1.5,
     activeLingshiPerDay: 380,
-    paidXianyuPerDay: 600
-  }
+    paidXianyuPerDay: 600,
+  },
 ];
 
 export const DEFAULT_ECONOMY_STOCK: EconomyStock = {
   lingshi: 5_000_000,
   refineStone: 400_000,
   orangeEquipment: 10_000,
-  xianyuUnbound: 200_000
+  xianyuUnbound: 200_000,
 };
 
 export function buildEconomySimulationInput(
   records: readonly ConfigRecord[],
-  options: Partial<Pick<EconomySimulationInput, "days" | "segments" | "initialStock">> = {}
+  options: Partial<Pick<EconomySimulationInput, "days" | "segments" | "initialStock">> = {},
 ): EconomySimulationInput {
   const assumptions: string[] = [
     "DAU baseline follows docs/04 economy model player segments.",
     "Monster equipment rolls are normalized per 100 chop actions to match economy model units.",
-    "Unbound xianyu only enters through paid recharge in this simulation."
+    "Unbound xianyu only enters through paid recharge in this simulation.",
   ];
-  const forgeLingshiPerRun = expectedDropAmount(records, "drop_forge_stage_001", "item_lingshi") ?? 0;
-  const configuredForgeRefineStone = expectedDropAmount(records, "drop_forge_stage_001", "item_refine_stone");
+  const forgeLingshiPerRun =
+    expectedDropAmount(records, "drop_forge_stage_001", "item_lingshi") ?? 0;
+  const configuredForgeRefineStone = expectedDropAmount(
+    records,
+    "drop_forge_stage_001",
+    "item_refine_stone",
+  );
   const forgeRefineStonePerRun = configuredForgeRefineStone ?? 2.2;
   if (configuredForgeRefineStone === undefined) {
-    assumptions.push("drop_forge_stage_001 has no item_refine_stone entry; using docs/04 baseline 1-4 stones per forge run, expected 2.2.");
+    assumptions.push(
+      "drop_forge_stage_001 has no item_refine_stone entry; using docs/04 baseline 1-4 stones per forge run, expected 2.2.",
+    );
   }
 
   return {
@@ -199,8 +211,8 @@ export function buildEconomySimulationInput(
       tradeTaxRate: 0.05,
       listingFeeRate: 0.01,
       shopXianyuSinkRate: 0.35,
-      buildDropImpactRate: maxBuildDropImpact(records)
-    }
+      buildDropImpactRate: maxBuildDropImpact(records),
+    },
   };
 }
 
@@ -211,8 +223,10 @@ export function simulateEconomy(input: EconomySimulationInput): EconomySimulatio
   for (let day = 1; day <= input.days; day += 1) {
     const totals = aggregateSegmentActivity(input.segments, day);
     const activePlayers = Math.max(totals.activePlayers, 1);
-    const orangeFromChops = totals.chopActions / 100 * input.rates.monsterOrangeDropRatePerHundredChops;
-    const orangeFromDungeons = totals.dungeonRuns * input.rates.dungeonOrangeFragmentsPerRun / 100;
+    const orangeFromChops =
+      (totals.chopActions / 100) * input.rates.monsterOrangeDropRatePerHundredChops;
+    const orangeFromDungeons =
+      (totals.dungeonRuns * input.rates.dungeonOrangeFragmentsPerRun) / 100;
     const orangeCreated = orangeFromChops + orangeFromDungeons;
     const orangeRecycled = orangeCreated * input.rates.orangeRecycleRate;
     const tradeGross = totals.tradeTransactions * input.rates.tradeAveragePrice;
@@ -221,19 +235,22 @@ export function simulateEconomy(input: EconomySimulationInput): EconomySimulatio
 
     const production: EconomyStock = {
       lingshi: totals.forgeRuns * input.rates.forgeLingshiPerRun + totals.activeLingshi,
-      refineStone: totals.forgeRuns * input.rates.forgeRefineStonePerRun
-        + totals.dungeonRuns * input.rates.dungeonRefineStonePerRun
-        + orangeRecycled * input.rates.refineStoneFromOrangeDecompose,
+      refineStone:
+        totals.forgeRuns * input.rates.forgeRefineStonePerRun +
+        totals.dungeonRuns * input.rates.dungeonRefineStonePerRun +
+        orangeRecycled * input.rates.refineStoneFromOrangeDecompose,
       orangeEquipment: orangeCreated,
-      xianyuUnbound: totals.paidXianyu
+      xianyuUnbound: totals.paidXianyu,
     };
     const consumption: EconomyStock = {
-      lingshi: production.lingshi * input.rates.lingshiSinkRate
-        + totals.refineAttempts * input.rates.lingshiRefineCostPerAttempt
-        + listingFee,
+      lingshi:
+        production.lingshi * input.rates.lingshiSinkRate +
+        totals.refineAttempts * input.rates.lingshiRefineCostPerAttempt +
+        listingFee,
       refineStone: totals.refineAttempts * input.rates.refineStoneCostPerAttempt,
       orangeEquipment: orangeRecycled,
-      xianyuUnbound: tradeTax + listingFee + production.xianyuUnbound * input.rates.shopXianyuSinkRate
+      xianyuUnbound:
+        tradeTax + listingFee + production.xianyuUnbound * input.rates.shopXianyuSinkRate,
     };
     const net = subtractStock(production, consumption);
     const previous = stock;
@@ -242,7 +259,7 @@ export function simulateEconomy(input: EconomySimulationInput): EconomySimulatio
     const growthRates = {
       lingshi: growthRate(net.lingshi, previous.lingshi),
       refineStone: growthRate(net.refineStone, previous.refineStone),
-      orangeEquipment: growthRate(net.orangeEquipment, previous.orangeEquipment)
+      orangeEquipment: growthRate(net.orangeEquipment, previous.orangeEquipment),
     };
     const xianyuNonRechargeDelta = 0;
     const orangeNewPerDau = orangeCreated / activePlayers;
@@ -250,7 +267,7 @@ export function simulateEconomy(input: EconomySimulationInput): EconomySimulatio
       growthRates,
       orangeNewPerDau,
       xianyuNonRechargeDelta,
-      buildDropImpactRate: input.rates.buildDropImpactRate
+      buildDropImpactRate: input.rates.buildDropImpactRate,
     });
 
     daily.push({
@@ -264,7 +281,7 @@ export function simulateEconomy(input: EconomySimulationInput): EconomySimulatio
       orangeNewPerDau,
       xianyuNonRechargeDelta,
       tradeTaxRecycled: tradeTax,
-      warnings
+      warnings,
     });
   }
 
@@ -279,7 +296,7 @@ export function simulateEconomy(input: EconomySimulationInput): EconomySimulatio
     maxBuildDropImpactRate: input.rates.buildDropImpactRate,
     totalTradeTaxRecycled: daily.reduce((sum, day) => sum + day.tradeTaxRecycled, 0),
     redWarningCount,
-    yellowWarningCount
+    yellowWarningCount,
   };
 
   return {
@@ -289,7 +306,7 @@ export function simulateEconomy(input: EconomySimulationInput): EconomySimulatio
     assumptions: [...input.assumptions],
     daily,
     summary,
-    recommendations: buildRecommendations(allWarnings)
+    recommendations: buildRecommendations(allWarnings),
   };
 }
 
@@ -315,8 +332,8 @@ function aggregateSegmentActivity(segments: readonly EconomyPlayerSegment[], day
       refineAttempts: 0,
       tradeTransactions: 0,
       activeLingshi: 0,
-      paidXianyu: 0
-    }
+      paidXianyu: 0,
+    },
   );
 }
 
@@ -328,16 +345,34 @@ function evaluateWarnings(input: {
 }): EconomyWarning[] {
   return [
     growthWarning("lingshi", input.growthRates.lingshi, 0.08, 0.15, "lingshi daily stock growth"),
-    growthWarning("refine_stone", input.growthRates.refineStone, 0.06, 0.12, "refine stone daily stock growth"),
-    growthWarning("orange_equipment", input.orangeNewPerDau, 0.25, 0.5, "orange equipment daily new per DAU"),
-    growthWarning("build_drop_impact", input.buildDropImpactRate, 0.05, 0.1, "build tag drop impact"),
+    growthWarning(
+      "refine_stone",
+      input.growthRates.refineStone,
+      0.06,
+      0.12,
+      "refine stone daily stock growth",
+    ),
+    growthWarning(
+      "orange_equipment",
+      input.orangeNewPerDau,
+      0.25,
+      0.5,
+      "orange equipment daily new per DAU",
+    ),
+    growthWarning(
+      "build_drop_impact",
+      input.buildDropImpactRate,
+      0.05,
+      0.1,
+      "build tag drop impact",
+    ),
     {
       metric: "xianyu_unbound",
       level: input.xianyuNonRechargeDelta > 0 ? "red" : "green",
       value: input.xianyuNonRechargeDelta,
       threshold: "must be 0 outside paid recharge",
-      message: "unbound xianyu non-recharge net delta"
-    }
+      message: "unbound xianyu non-recharge net delta",
+    },
   ];
 }
 
@@ -346,14 +381,14 @@ function growthWarning(
   value: number,
   greenMax: number,
   yellowMax: number,
-  message: string
+  message: string,
 ): EconomyWarning {
   return {
     metric,
     level: value <= greenMax ? "green" : value <= yellowMax ? "yellow" : "red",
     value,
     threshold: `green<=${greenMax}, yellow<=${yellowMax}`,
-    message
+    message,
   };
 }
 
@@ -366,27 +401,42 @@ function buildRecommendations(warnings: readonly EconomyWarning[]): string[] {
   const metrics = new Set(activeWarnings.map((warning) => warning.metric));
   const recommendations: string[] = [];
   if (metrics.has("lingshi")) {
-    recommendations.push("Lower daily/forge lingshi output or increase shop, storage, and refine lingshi sinks.");
+    recommendations.push(
+      "Lower daily/forge lingshi output or increase shop, storage, and refine lingshi sinks.",
+    );
   }
   if (metrics.has("refine_stone")) {
-    recommendations.push("Lower refine stone drops or increase +10 and above refine material costs.");
+    recommendations.push(
+      "Lower refine stone drops or increase +10 and above refine material costs.",
+    );
   }
   if (metrics.has("orange_equipment")) {
-    recommendations.push("Reduce orange equipment drop rates or raise decomposition/inheritance recycling pressure.");
+    recommendations.push(
+      "Reduce orange equipment drop rates or raise decomposition/inheritance recycling pressure.",
+    );
   }
   if (metrics.has("xianyu_unbound")) {
-    recommendations.push("Freeze non-recharge unbound xianyu sources and audit asset ledgers before release.");
+    recommendations.push(
+      "Freeze non-recharge unbound xianyu sources and audit asset ledgers before release.",
+    );
   }
   if (metrics.has("build_drop_impact")) {
-    recommendations.push("Disable build-tag economic boosts and keep build effects presentation-only until rebalanced.");
+    recommendations.push(
+      "Disable build-tag economic boosts and keep build effects presentation-only until rebalanced.",
+    );
   }
 
   return recommendations;
 }
 
-function expectedDropAmount(records: readonly ConfigRecord[], dropGroupId: string, itemId: string): number | undefined {
+function expectedDropAmount(
+  records: readonly ConfigRecord[],
+  dropGroupId: string,
+  itemId: string,
+): number | undefined {
   const group = records.find(
-    (record): record is DropGroupConfig => record.table === "drop_group_config" && record.dropGroupId === dropGroupId
+    (record): record is DropGroupConfig =>
+      record.table === "drop_group_config" && record.dropGroupId === dropGroupId,
   );
   if (!group) return undefined;
 
@@ -411,7 +461,13 @@ function expectedRefineStoneCost(records: readonly ConfigRecord[]): number {
   if (refineConfigs.length === 0) return 16;
 
   const total = refineConfigs.reduce((sum, config) => {
-    return sum + config.costItems.reduce((itemSum, item) => itemSum + (item.itemId === "item_refine_stone" ? item.amount : 0), 0);
+    return (
+      sum +
+      config.costItems.reduce(
+        (itemSum, item) => itemSum + (item.itemId === "item_refine_stone" ? item.amount : 0),
+        0,
+      )
+    );
   }, 0);
 
   return total / refineConfigs.length;
@@ -448,7 +504,7 @@ function addStock(left: EconomyStock, right: EconomyStock): EconomyStock {
     lingshi: left.lingshi + right.lingshi,
     refineStone: left.refineStone + right.refineStone,
     orangeEquipment: left.orangeEquipment + right.orangeEquipment,
-    xianyuUnbound: left.xianyuUnbound + right.xianyuUnbound
+    xianyuUnbound: left.xianyuUnbound + right.xianyuUnbound,
   };
 }
 
@@ -457,7 +513,7 @@ function subtractStock(left: EconomyStock, right: EconomyStock): EconomyStock {
     lingshi: left.lingshi - right.lingshi,
     refineStone: left.refineStone - right.refineStone,
     orangeEquipment: left.orangeEquipment - right.orangeEquipment,
-    xianyuUnbound: left.xianyuUnbound - right.xianyuUnbound
+    xianyuUnbound: left.xianyuUnbound - right.xianyuUnbound,
   };
 }
 

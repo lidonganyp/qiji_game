@@ -1,9 +1,12 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  WingListRequest, WingListResponse,
-  WingUpgradeRequest, WingUpgradeResponse,
-  WingEquipRequest, WingEquipResponse,
-  WingState
+  WingListRequest,
+  WingListResponse,
+  WingUpgradeRequest,
+  WingUpgradeResponse,
+  WingEquipRequest,
+  WingEquipResponse,
+  WingState,
 } from "../../../shared/types/wing.types.js";
 
 export interface WingAdapter {
@@ -24,10 +27,12 @@ export class WingVm {
 
   constructor(
     private readonly adapter: WingAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
-  snapshot(): WingVmState { return { ...this.vmState }; }
+  snapshot(): WingVmState {
+    return { ...this.vmState };
+  }
 
   load(): WingVmState {
     const result = this.adapter.list({ meta: this.metaFactory() });
@@ -37,8 +42,13 @@ export class WingVm {
     }
     this.vmState = {
       state: result.data.state,
-      availableWings: result.data.availableWings.map((w) => ({ wingId: w.wingId, name: w.name, stage: w.stage, quality: w.quality })),
-      lastUpgradeResult: null
+      availableWings: result.data.availableWings.map((w) => ({
+        wingId: w.wingId,
+        name: w.name,
+        stage: w.stage,
+        quality: w.quality,
+      })),
+      lastUpgradeResult: null,
     };
     return this.snapshot();
   }
@@ -52,7 +62,10 @@ export class WingVm {
     this.vmState = {
       ...this.vmState,
       state: result.data.state,
-      lastUpgradeResult: { success: result.data.result.success, newStage: result.data.result.newStage }
+      lastUpgradeResult: {
+        success: result.data.result.success,
+        newStage: result.data.result.newStage,
+      },
     };
     return this.snapshot();
   }

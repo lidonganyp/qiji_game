@@ -3,7 +3,7 @@ import {
   createSchoolState,
   getSchoolDef,
   calcSchoolCounts,
-  getActiveBonuses
+  getActiveBonuses,
 } from "../shared/domain/school.js";
 import type { EquipmentSchool } from "../shared/types/school.types.js";
 
@@ -33,7 +33,7 @@ describe("shared/domain school", () => {
     it("counts schools across equipment", () => {
       const counts = calcSchoolCounts([
         { equipmentId: "eq1", schools: ["berserker", "berserker"] },
-        { equipmentId: "eq2", schools: ["berserker", "guardian"] }
+        { equipmentId: "eq2", schools: ["berserker", "guardian"] },
       ]);
 
       expect(counts.berserker).toBe(3);

@@ -1,9 +1,9 @@
 import type { ApiResult } from "../../../shared/types/api.types.js";
 import type {
   TutorialCompleteRequest,
-  TutorialCompleteResponse
+  TutorialCompleteResponse,
 } from "../../../shared/types/retention.types.js";
-import { FakeRetentionCloudFunction } from "../../../server/cloudfunctions/retention/index.js";
+import { type FakeRetentionCloudFunction } from "../../../server/cloudfunctions/retention/index.js";
 import type { NewbieProtectionConfig } from "../../../shared/domain/retention.js";
 
 export class RetentionApiAdapter {

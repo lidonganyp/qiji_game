@@ -9,10 +9,10 @@ import {
   calculateGuildLevelUpCost,
   createWarStateMachine,
   advanceWarPhase,
-  canRegisterForWar
+  canRegisterForWar,
 } from "../shared/domain/social.js";
 import { FakeSocialCloudFunction } from "../server/cloudfunctions/social/index.js";
-import type { ChatChannel, GuildRole, WarPhase } from "../shared/types/social.types.js";
+import type { ChatChannel } from "../shared/types/social.types.js";
 
 describe("social domain", () => {
   describe("checkChatRateLimit", () => {
@@ -20,7 +20,7 @@ describe("social domain", () => {
       channel,
       lastMessageAt: 0,
       messageCount: 0,
-      windowStartAt: 0
+      windowStartAt: 0,
     });
 
     it("allows message when cooldown elapsed for world channel", () => {
@@ -232,7 +232,7 @@ describe("social domain", () => {
       roleId: "role_chat_cloud_001",
       configVersion: "2026.05.03.001",
       timestamp: 1777800000000,
-      nonce: "chat"
+      nonce: "chat",
     };
 
     it("rejects client system chat messages", () => {
@@ -240,7 +240,7 @@ describe("social domain", () => {
 
       expect(social.sendChat({ meta, channel: "system", content: "notice" })).toMatchObject({
         ok: false,
-        errorCode: "ERR_CHAT_SYSTEM_FORBIDDEN"
+        errorCode: "ERR_CHAT_SYSTEM_FORBIDDEN",
       });
     });
 
@@ -264,7 +264,7 @@ describe("social domain", () => {
 
       expect(social.sendChat({ meta, channel: "world", content: "changed" })).toMatchObject({
         ok: false,
-        errorCode: "ERR_CHAT_IDEMPOTENCY_CONFLICT"
+        errorCode: "ERR_CHAT_IDEMPOTENCY_CONFLICT",
       });
     });
   });

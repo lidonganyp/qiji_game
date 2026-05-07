@@ -8,7 +8,7 @@ import {
   checkTrigger,
   castSkill,
   cleanupExpiredBuffs,
-  getActiveBuffEffects
+  getActiveBuffEffects,
 } from "../shared/domain/skill.js";
 import type { SkillConfig, SkillCastContext } from "../shared/types/skill.types.js";
 
@@ -25,7 +25,7 @@ const mockSkill: SkillConfig = {
   baseEffect: { damageMultiplier: 1.5 },
   perLevelGrowth: { damageMultiplier: 0.12 },
   maxLevel: 20,
-  cooldownSec: 5
+  cooldownSec: 5,
 };
 
 const mockSurvivalSkill: SkillConfig = {
@@ -41,7 +41,7 @@ const mockSurvivalSkill: SkillConfig = {
   baseEffect: { shieldMultiplier: 2.0, durationSec: 10 },
   perLevelGrowth: { shieldMultiplier: 0.15 },
   maxLevel: 15,
-  cooldownSec: 30
+  cooldownSec: 30,
 };
 
 const mockUltimateSkill: SkillConfig = {
@@ -57,7 +57,7 @@ const mockUltimateSkill: SkillConfig = {
   baseEffect: { damageMultiplier: 5.0 },
   perLevelGrowth: {},
   maxLevel: 1,
-  cooldownSec: 120
+  cooldownSec: 120,
 };
 
 const baseContext: SkillCastContext = {
@@ -65,7 +65,7 @@ const baseContext: SkillCastContext = {
   bossHpPercent: 100,
   playerHpPercent: 100,
   playerQiPercent: 100,
-  isDungeon: false
+  isDungeon: false,
 };
 
 describe("shared/domain skill", () => {
@@ -159,17 +159,23 @@ describe("shared/domain skill", () => {
   describe("checkTrigger", () => {
     it("combo threshold triggers when met", () => {
       const state = createSkillState();
-      expect(checkTrigger(mockSkill, { ...baseContext, comboCount: 15 }, state, Date.now())).toBe(true);
+      expect(checkTrigger(mockSkill, { ...baseContext, comboCount: 15 }, state, Date.now())).toBe(
+        true,
+      );
     });
 
     it("combo threshold does not trigger when below", () => {
       const state = createSkillState();
-      expect(checkTrigger(mockSkill, { ...baseContext, comboCount: 5 }, state, Date.now())).toBe(false);
+      expect(checkTrigger(mockSkill, { ...baseContext, comboCount: 5 }, state, Date.now())).toBe(
+        false,
+      );
     });
 
     it("hp threshold triggers when low", () => {
       const state = createSkillState();
-      expect(checkTrigger(mockSurvivalSkill, { ...baseContext, playerHpPercent: 20 }, state, Date.now())).toBe(true);
+      expect(
+        checkTrigger(mockSurvivalSkill, { ...baseContext, playerHpPercent: 20 }, state, Date.now()),
+      ).toBe(true);
     });
 
     it("manual always triggers", () => {
@@ -181,14 +187,18 @@ describe("shared/domain skill", () => {
       const state = unlockSkill(createSkillState(), mockSkill, Date.now());
       const now = Date.now();
       const afterCast = castSkill(mockSkill, state, baseContext, now);
-      expect(checkTrigger(mockSkill, { ...baseContext, comboCount: 15 }, afterCast.state, now + 1000)).toBe(false);
+      expect(
+        checkTrigger(mockSkill, { ...baseContext, comboCount: 15 }, afterCast.state, now + 1000),
+      ).toBe(false);
     });
 
     it("triggers after cooldown expires", () => {
       const state = unlockSkill(createSkillState(), mockSkill, Date.now());
       const now = Date.now();
       const afterCast = castSkill(mockSkill, state, baseContext, now);
-      expect(checkTrigger(mockSkill, { ...baseContext, comboCount: 15 }, afterCast.state, now + 6000)).toBe(true);
+      expect(
+        checkTrigger(mockSkill, { ...baseContext, comboCount: 15 }, afterCast.state, now + 6000),
+      ).toBe(true);
     });
   });
 
@@ -206,7 +216,12 @@ describe("shared/domain skill", () => {
     it("survival skill adds buff", () => {
       const state = createSkillState();
       const unlocked = unlockSkill(state, mockSurvivalSkill, Date.now());
-      const result = castSkill(mockSurvivalSkill, unlocked, { ...baseContext, playerHpPercent: 20 }, Date.now());
+      const result = castSkill(
+        mockSurvivalSkill,
+        unlocked,
+        { ...baseContext, playerHpPercent: 20 },
+        Date.now(),
+      );
 
       expect(result.state.activeBuffs).toHaveLength(1);
       expect(result.state.activeBuffs[0].skillId).toBe("mage_iceshield");
@@ -218,7 +233,12 @@ describe("shared/domain skill", () => {
       const state = createSkillState();
       const unlocked = unlockSkill(state, mockSurvivalSkill, Date.now());
       const now = Date.now();
-      const result = castSkill(mockSurvivalSkill, unlocked, { ...baseContext, playerHpPercent: 20 }, now);
+      const result = castSkill(
+        mockSurvivalSkill,
+        unlocked,
+        { ...baseContext, playerHpPercent: 20 },
+        now,
+      );
 
       expect(result.state.activeBuffs).toHaveLength(1);
 
@@ -230,7 +250,12 @@ describe("shared/domain skill", () => {
       const state = createSkillState();
       const unlocked = unlockSkill(state, mockSurvivalSkill, Date.now());
       const now = Date.now();
-      const result = castSkill(mockSurvivalSkill, unlocked, { ...baseContext, playerHpPercent: 20 }, now);
+      const result = castSkill(
+        mockSurvivalSkill,
+        unlocked,
+        { ...baseContext, playerHpPercent: 20 },
+        now,
+      );
 
       const cleaned = cleanupExpiredBuffs(result.state, now + 1000);
       expect(cleaned.activeBuffs).toHaveLength(1);
@@ -242,7 +267,12 @@ describe("shared/domain skill", () => {
       const state = createSkillState();
       const unlocked = unlockSkill(state, mockSurvivalSkill, Date.now());
       const now = Date.now();
-      const result = castSkill(mockSurvivalSkill, unlocked, { ...baseContext, playerHpPercent: 20 }, now);
+      const result = castSkill(
+        mockSurvivalSkill,
+        unlocked,
+        { ...baseContext, playerHpPercent: 20 },
+        now,
+      );
 
       const effects = getActiveBuffEffects(result.state, now + 1000);
       expect(effects.shieldMultiplier).toBeGreaterThan(0);

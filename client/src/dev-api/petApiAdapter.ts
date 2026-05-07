@@ -1,9 +1,12 @@
 import type { ApiResult } from "../../../shared/types/api.types.js";
-import { FakePetCloudFunction } from "../../../server/cloudfunctions/pet/index.js";
+import { type FakePetCloudFunction } from "../../../server/cloudfunctions/pet/index.js";
 import type {
-  PetListRequest, PetListResponse,
-  PetActivateRequest, PetActivateResponse,
-  PetUpgradeRequest, PetUpgradeResponse
+  PetListRequest,
+  PetListResponse,
+  PetActivateRequest,
+  PetActivateResponse,
+  PetUpgradeRequest,
+  PetUpgradeResponse,
 } from "../../../shared/types/pet.types.js";
 
 export class PetApiAdapter {

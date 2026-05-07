@@ -1,10 +1,15 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  SkillListRequest, SkillListResponse,
-  SkillUpgradeRequest, SkillUpgradeResponse,
-  SkillCastRequest, SkillCastResponse,
+  SkillListRequest,
+  SkillListResponse,
+  SkillUpgradeRequest,
+  SkillUpgradeResponse,
+  SkillCastRequest,
+  SkillCastResponse,
   SkillCastContext,
-  PlayerSkill, SkillUpgradeInfo, ActiveBuff
+  PlayerSkill,
+  SkillUpgradeInfo,
+  ActiveBuff,
 } from "../../../shared/types/skill.types.js";
 
 export interface SkillAdapter {
@@ -22,11 +27,16 @@ export interface SkillVmState {
 }
 
 export class SkillVm {
-  private state: SkillVmState = { skills: [], activeBuffs: [], availableUpgrades: [], lastCastResult: null };
+  private state: SkillVmState = {
+    skills: [],
+    activeBuffs: [],
+    availableUpgrades: [],
+    lastCastResult: null,
+  };
 
   constructor(
     private readonly adapter: SkillAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
   snapshot(): SkillVmState {
@@ -34,7 +44,7 @@ export class SkillVm {
       ...this.state,
       skills: [...this.state.skills],
       activeBuffs: [...this.state.activeBuffs],
-      availableUpgrades: [...this.state.availableUpgrades]
+      availableUpgrades: [...this.state.availableUpgrades],
     };
   }
 
@@ -48,7 +58,7 @@ export class SkillVm {
       skills: result.data.skills,
       activeBuffs: result.data.activeBuffs,
       availableUpgrades: result.data.availableUpgrades,
-      lastCastResult: null
+      lastCastResult: null,
     };
     return this.snapshot();
   }

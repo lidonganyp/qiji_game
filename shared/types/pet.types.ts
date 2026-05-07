@@ -1,3 +1,5 @@
+import type { ApiRequestMeta } from "./api.types.js";
+
 export type PetQuality = "blue" | "purple" | "orange" | "gold";
 
 export interface PetDefinition {
@@ -29,7 +31,7 @@ export interface PetState {
 }
 
 export interface PetListRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
 }
 
 export interface PetListResponse {
@@ -38,7 +40,7 @@ export interface PetListResponse {
 }
 
 export interface PetActivateRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   petId: string;
 }
 
@@ -47,7 +49,7 @@ export interface PetActivateResponse {
 }
 
 export interface PetUpgradeRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   petId: string;
 }
 

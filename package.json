@@ -6,9 +6,14 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "domain:purity": "tsx tools/check-domain-purity.ts",
     "env:cocos": "tsx tools/check-cocos-env.ts",
     "client:cocos": "tsx tools/check-client-cocos-project.ts",
+    "client:ui": "tsx tools/check-client-ui.ts",
+    "ui:parity": "node tools/check-ui-prototype-parity.mjs",
+    "ui:visual-diff": "node tools/check-ui-visual-diff.mjs",
+    "license:check": "tsx tools/check-license-compliance.ts",
     "stage:m0": "tsx tools/check-m0-stage.ts",
     "stage:mvp": "tsx tools/check-mvp-stage.ts",
     "completion:check": "tsx tools/check-completion.ts",
@@ -24,18 +29,46 @@
     "build:shared": "node tools/build-shared.mjs",
     "build:client": "node tools/build-client.mjs",
     "build:server": "node tools/build-server.mjs",
+    "cocos:fix-preview-import-map": "node tools/fix-cocos-preview-import-map.mjs",
     "build": "npm run build:shared && npm run build:client && npm run build:server",
     "deploy:cloudfunctions": "node tools/deploy-cloudfunctions.mjs",
     "release": "npm run verify && npm run stage:m0 && npm run stage:mvp && npm run build && npm run completion:check && npm run deploy:cloudfunctions",
-    "verify": "npm run typecheck && npm run domain:purity && npm run test && npm run config:validate && npm run m0:forge && npm run mvp:payment && npm run mvp:share && npm run mvp:snapshot && npm run mvp:equipment && npm run mvp:refine && npm run uat:smoke && npm run economy:sim && npm run client:cocos"
+    "verify": "npm run typecheck && npm run domain:purity && npm run license:check && npm run test && npm run config:validate && npm run m0:forge && npm run mvp:payment && npm run mvp:share && npm run mvp:snapshot && npm run mvp:equipment && npm run mvp:refine && npm run uat:smoke && npm run economy:sim && npm run client:cocos && npm run client:ui && npm run test:e2e",
+    "lint": "eslint shared/ tools/ tests/ client/src/",
+    "lint:strict": "eslint shared/ tools/ tests/ client/src/ --max-warnings=0",
+    "lint:fix": "eslint shared/ tools/ tests/ client/src/ --fix",
+    "format": "prettier --write \"shared/**/*.ts\" \"tools/**/*.ts\" \"tests/**/*.ts\" \"client/src/**/*.ts\"",
+    "format:check": "prettier --check \"shared/**/*.ts\" \"tools/**/*.ts\" \"tests/**/*.ts\" \"client/src/**/*.ts\"",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.ts": [
+      "eslint --fix",
+      "prettier --write"
+    ]
   },
   "devDependencies": {
+    "@commitlint/cli": "^20.5.3",
+    "@commitlint/config-conventional": "^20.5.3",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.59.1",
     "@types/node": "^24.10.1",
+    "@types/pngjs": "^6.0.5",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "esbuild": "^0.25.0",
+    "eslint": "^10.3.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.5",
+    "globals": "^17.6.0",
+    "husky": "^9.1.7",
+    "license-checker-rseidelsohn": "^4.4.2",
+    "lint-staged": "^16.4.0",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.8.3",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.59.2",
     "vitest": "^4.0.8"
   }
 }

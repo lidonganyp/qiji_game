@@ -6,7 +6,7 @@ import type {
   EquipmentQuality,
   EquipmentSlotView,
   InventorySummary,
-  PlayerAssetState
+  PlayerAssetState,
 } from "./asset.types.js";
 import type { ForgeReward } from "./forge.types.js";
 

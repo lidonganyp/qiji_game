@@ -9,7 +9,7 @@ const meta: ApiRequestMeta = {
   configVersion: "2026.05.03.001",
   // Fixed MVP smoke timestamp keeps share-card output reproducible.
   timestamp: 1777800000000,
-  nonce: "mvp-share"
+  nonce: "mvp-share",
 };
 
 const share = new FakeShareCloudFunction(loadConfigRecords("config-data/json"));
@@ -21,8 +21,8 @@ const generated = share.generate({
     roleName: "玄铁客",
     quality: "橙色",
     buildName: "火雨流",
-    powerGain: 1280
-  }
+    powerGain: 1280,
+  },
 });
 assertOk(generated.ok, "share generate failed");
 
@@ -33,8 +33,8 @@ const tracked = analytics.track({
   eventName: "share_card",
   params: {
     templateId: generated.data!.templateId,
-    sent: false
-  }
+    sent: false,
+  },
 });
 assertOk(tracked.ok, "share analytics failed");
 
@@ -45,11 +45,11 @@ console.log(
       title: generated.data!.title,
       body: generated.data!.body,
       allowedChannels: generated.data!.allowedChannels,
-      analyticsAccepted: tracked.data!.accepted
+      analyticsAccepted: tracked.data!.accepted,
     },
     null,
-    2
-  )
+    2,
+  ),
 );
 
 function assertOk(condition: boolean, message: string): asserts condition {

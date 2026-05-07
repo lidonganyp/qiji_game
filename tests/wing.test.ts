@@ -8,7 +8,6 @@ import {
   equipWing,
   unequipWing,
   getActiveWingBonuses,
-  WING_DEFINITIONS
 } from "../shared/domain/wing.js";
 import { FakeWingCloudFunction } from "../server/cloudfunctions/wing/index.js";
 
@@ -163,7 +162,7 @@ describe("Wing Domain", () => {
         roleId: "role_wing_deterministic",
         configVersion: "2026.05.03.001",
         timestamp: 1777800000000,
-        nonce: "wing"
+        nonce: "wing",
       };
 
       first.equip({ meta, wingId: "wing_sword_3" });
@@ -182,7 +181,7 @@ describe("Wing Domain", () => {
         roleId: "role_wing_idem",
         configVersion: "2026.05.03.001",
         timestamp: 1777800000000,
-        nonce: "wing"
+        nonce: "wing",
       };
 
       wing.equip({ meta, wingId: "wing_sword_3" });
@@ -202,7 +201,7 @@ describe("Wing Domain", () => {
         roleId: "role_wing_conflict",
         configVersion: "2026.05.03.001",
         timestamp: 1777800000000,
-        nonce: "wing"
+        nonce: "wing",
       };
 
       wing.equip({ meta, wingId: "wing_sword_3" });

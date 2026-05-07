@@ -7,7 +7,7 @@ export function createRebirthState(): RebirthState {
     totalAttrBonus: 0,
     comboLimit: 10,
     expMultiplier: 1.0,
-    unlockedMaps: ["M01"]
+    unlockedMaps: ["M01"],
   };
 }
 
@@ -15,7 +15,7 @@ export function canRebirth(
   state: RebirthState,
   definition: RebirthDefinition,
   playerLevel: number,
-  hasEquipRequirement: boolean
+  hasEquipRequirement: boolean,
 ): { can: boolean; missing: string[] } {
   const missing: string[] = [];
 
@@ -38,7 +38,7 @@ export function attemptRebirth(
   state: RebirthState,
   definition: RebirthDefinition,
   useProtectionCharm: boolean,
-  seed: string
+  seed: string,
 ): { success: boolean; newState: RebirthState } {
   const effectiveRate = useProtectionCharm ? 1.0 : definition.successRate;
   const success = deterministicUnit(seed) < effectiveRate;
@@ -52,7 +52,7 @@ export function attemptRebirth(
     totalAttrBonus: state.totalAttrBonus + definition.attrBonus,
     comboLimit: definition.comboLimit,
     expMultiplier: definition.expMultiplier,
-    unlockedMaps: [...new Set([...state.unlockedMaps, ...definition.unlockMaps])]
+    unlockedMaps: [...new Set([...state.unlockedMaps, ...definition.unlockMaps])],
   };
 
   return { success: true, newState };
@@ -62,7 +62,7 @@ export function getComboLimit(
   rebirthState: RebirthState,
   vipComboLimit: number,
   petComboBonus: number,
-  eventComboBonus: number
+  eventComboBonus: number,
 ): number {
   const base = Math.max(rebirthState.comboLimit, vipComboLimit);
   const total = base + petComboBonus + eventComboBonus;

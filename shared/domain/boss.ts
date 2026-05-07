@@ -23,7 +23,7 @@ export function createBossState(boss: WorldBoss, now: number): BossState {
     damageMap: {},
     startedAt: now,
     expiresAt: now + boss.surviveMinutes * 60 * 1000,
-    status: "alive"
+    status: "alive",
   };
 }
 
@@ -53,7 +53,7 @@ export function applyDamage(state: BossState, playerId: string, damage: number):
     hp: newHp,
     participants: state.participants + (isNewParticipant ? 1 : 0),
     damageMap: newDamageMap,
-    status: newHp <= 0 ? "dead" : "alive"
+    status: newHp <= 0 ? "dead" : "alive",
   };
 }
 
@@ -65,10 +65,9 @@ export function calcBossReward(
   dropSystem: BossDropSystem,
   damageMap: Record<string, number>,
   playerId: string,
-  options: { lastHitPlayerId?: string; randomUnit?: (seed: string) => number } = {}
+  options: { lastHitPlayerId?: string; randomUnit?: (seed: string) => number } = {},
 ): { rank: number; rewards: Array<{ itemId: string; amount: number }> } {
-  const sorted = Object.entries(damageMap)
-    .sort(([, a], [, b]) => b - a);
+  const sorted = Object.entries(damageMap).sort(([, a], [, b]) => b - a);
 
   const rank = sorted.findIndex(([id]) => id === playerId) + 1;
   if (rank === 0) return { rank: 0, rewards: [] };
@@ -90,7 +89,7 @@ function shouldDropRankBonus(
   bonusDropRate: number,
   playerId: string,
   rank: number,
-  randomUnit: ((seed: string) => number) | undefined
+  randomUnit: ((seed: string) => number) | undefined,
 ): boolean {
   if (bonusDropRate >= 1) return true;
   if (bonusDropRate <= 0) return false;

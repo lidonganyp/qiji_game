@@ -1,7 +1,8 @@
 import type { ApiResult } from "../../../shared/types/api.types.js";
-import { FakeLeaderboardCloudFunction } from "../../../server/cloudfunctions/leaderboard/index.js";
+import { type FakeLeaderboardCloudFunction } from "../../../server/cloudfunctions/leaderboard/index.js";
 import type {
-  LeaderboardQueryRequest, LeaderboardQueryResponse
+  LeaderboardQueryRequest,
+  LeaderboardQueryResponse,
 } from "../../../shared/types/leaderboard.types.js";
 
 export class LeaderboardApiAdapter {

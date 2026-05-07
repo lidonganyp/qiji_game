@@ -7,9 +7,12 @@ export function createMailState(): MailState {
 
 export function getMailExpiryMs(mailType: MailType): number {
   switch (mailType) {
-    case "compensation": return 14 * 24 * 60 * 60 * 1000;
-    case "payment": return 30 * 24 * 60 * 60 * 1000;
-    default: return 7 * 24 * 60 * 60 * 1000;
+    case "compensation":
+      return 14 * 24 * 60 * 60 * 1000;
+    case "payment":
+      return 30 * 24 * 60 * 60 * 1000;
+    default:
+      return 7 * 24 * 60 * 60 * 1000;
   }
 }
 
@@ -29,18 +32,20 @@ export function sendMail(
   body: string,
   attachments: { itemId: string; amount: number }[],
   nowMs: number,
-  customExpiryDays?: number
+  customExpiryDays?: number,
 ): { state: MailState; mailId: string } {
   const mailId = `mail_${state.nextMailId}`;
   const expiryMs = customExpiryDays
     ? customExpiryDays * 24 * 60 * 60 * 1000
     : getMailExpiryMs(mailType);
 
-  const mailAttachments: MailAttachment[] = attachments.slice(0, getMaxAttachmentsPerMail()).map((a) => ({
-    itemId: a.itemId,
-    amount: a.amount,
-    claimed: false
-  }));
+  const mailAttachments: MailAttachment[] = attachments
+    .slice(0, getMaxAttachmentsPerMail())
+    .map((a) => ({
+      itemId: a.itemId,
+      amount: a.amount,
+      claimed: false,
+    }));
 
   const mail: MailItem = {
     mailId,
@@ -51,15 +56,15 @@ export function sendMail(
     attachments: mailAttachments,
     isRead: false,
     createdAt: nowMs,
-    expiresAt: nowMs + expiryMs
+    expiresAt: nowMs + expiryMs,
   };
 
   return {
     state: {
       mails: [...state.mails, mail],
-      nextMailId: state.nextMailId + 1
+      nextMailId: state.nextMailId + 1,
     },
-    mailId
+    mailId,
   };
 }
 
@@ -80,8 +85,10 @@ export function markAsRead(state: MailState, mailId: string): MailState {
 
 export function claimAttachment(
   state: MailState,
-  mailId: string
-): { ok: true; state: MailState; claimedItems: { itemId: string; amount: number }[] } | { ok: false; state: MailState; claimedItems: []; errorCode: string } {
+  mailId: string,
+):
+  | { ok: true; state: MailState; claimedItems: { itemId: string; amount: number }[] }
+  | { ok: false; state: MailState; claimedItems: []; errorCode: string } {
   const idx = state.mails.findIndex((m) => m.mailId === mailId);
   if (idx === -1) return { ok: false, state, claimedItems: [], errorCode: "mail_not_found" };
 
@@ -102,9 +109,11 @@ export function claimAttachment(
   return { ok: true, state: { ...state, mails: newMails }, claimedItems };
 }
 
-export function claimAllAttachments(
-  state: MailState
-): { state: MailState; claimedItems: { itemId: string; amount: number }[]; unclaimedMails: number } {
+export function claimAllAttachments(state: MailState): {
+  state: MailState;
+  claimedItems: { itemId: string; amount: number }[];
+  unclaimedMails: number;
+} {
   let allClaimed: { itemId: string; amount: number }[] = [];
   let unclaimedMails = 0;
 
@@ -130,7 +139,7 @@ export function claimAllAttachments(
   return {
     state: { ...state, mails: newMails },
     claimedItems: allClaimed,
-    unclaimedMails
+    unclaimedMails,
   };
 }
 
@@ -147,7 +156,7 @@ export function deleteMail(state: MailState, mailId: string): MailState {
 export function removeExpiredMails(state: MailState, nowMs: number): MailState {
   return {
     ...state,
-    mails: state.mails.filter((m) => m.expiresAt > nowMs)
+    mails: state.mails.filter((m) => m.expiresAt > nowMs),
   };
 }
 

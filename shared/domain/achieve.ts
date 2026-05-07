@@ -7,7 +7,7 @@ import type {
   CheckInReward,
   BattlePassState,
   BattlePassLevel,
-  BattlePassType
+  BattlePassType,
 } from "../types/achieve.types.js";
 
 export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
@@ -17,12 +17,32 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     name: "砍伐大师",
     descriptionKey: "ach.total_chops",
     tiers: [
-      { tier: 1, targetValue: 1000, rewards: [{ itemId: "gold_pouch_01", amount: 1 }], titleReward: "初学乍练" },
-      { tier: 2, targetValue: 10000, rewards: [{ itemId: "gold_pouch_02", amount: 1 }], titleReward: "砍伐能手" },
-      { tier: 3, targetValue: 100000, rewards: [{ itemId: "gold_pouch_03", amount: 1 }], titleReward: "砍伐大师" },
-      { tier: 4, targetValue: 1000000, rewards: [{ itemId: "legendary_chest_01", amount: 1 }], titleReward: "伐木天尊" }
+      {
+        tier: 1,
+        targetValue: 1000,
+        rewards: [{ itemId: "gold_pouch_01", amount: 1 }],
+        titleReward: "初学乍练",
+      },
+      {
+        tier: 2,
+        targetValue: 10000,
+        rewards: [{ itemId: "gold_pouch_02", amount: 1 }],
+        titleReward: "砍伐能手",
+      },
+      {
+        tier: 3,
+        targetValue: 100000,
+        rewards: [{ itemId: "gold_pouch_03", amount: 1 }],
+        titleReward: "砍伐大师",
+      },
+      {
+        tier: 4,
+        targetValue: 1000000,
+        rewards: [{ itemId: "legendary_chest_01", amount: 1 }],
+        titleReward: "伐木天尊",
+      },
     ],
-    isHidden: false
+    isHidden: false,
   },
   {
     achievementId: "ach_max_combo",
@@ -30,11 +50,26 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     name: "连击至尊",
     descriptionKey: "ach.max_combo",
     tiers: [
-      { tier: 1, targetValue: 50, rewards: [{ itemId: "item_refine_stone", amount: 5 }], titleReward: "连击新手" },
-      { tier: 2, targetValue: 100, rewards: [{ itemId: "item_refine_stone", amount: 5 }], titleReward: "连击达人" },
-      { tier: 3, targetValue: 200, rewards: [{ itemId: "item_refine_stone", amount: 5 }], titleReward: "连击至尊" }
+      {
+        tier: 1,
+        targetValue: 50,
+        rewards: [{ itemId: "item_refine_stone", amount: 5 }],
+        titleReward: "连击新手",
+      },
+      {
+        tier: 2,
+        targetValue: 100,
+        rewards: [{ itemId: "item_refine_stone", amount: 5 }],
+        titleReward: "连击达人",
+      },
+      {
+        tier: 3,
+        targetValue: 200,
+        rewards: [{ itemId: "item_refine_stone", amount: 5 }],
+        titleReward: "连击至尊",
+      },
     ],
-    isHidden: false
+    isHidden: false,
   },
   {
     achievementId: "ach_dungeon_clears",
@@ -44,9 +79,9 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     tiers: [
       { tier: 1, targetValue: 10, rewards: [{ itemId: "dungeon_key_01", amount: 3 }] },
       { tier: 2, targetValue: 50, rewards: [{ itemId: "dungeon_key_02", amount: 3 }] },
-      { tier: 3, targetValue: 200, rewards: [{ itemId: "dungeon_key_03", amount: 3 }] }
+      { tier: 3, targetValue: 200, rewards: [{ itemId: "dungeon_key_03", amount: 3 }] },
     ],
-    isHidden: false
+    isHidden: false,
   },
   {
     achievementId: "ach_boss_kills",
@@ -56,9 +91,9 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     tiers: [
       { tier: 1, targetValue: 5, rewards: [{ itemId: "boss_token_01", amount: 2 }] },
       { tier: 2, targetValue: 25, rewards: [{ itemId: "boss_token_02", amount: 2 }] },
-      { tier: 3, targetValue: 100, rewards: [{ itemId: "boss_token_03", amount: 2 }] }
+      { tier: 3, targetValue: 100, rewards: [{ itemId: "boss_token_03", amount: 2 }] },
     ],
-    isHidden: false
+    isHidden: false,
   },
   {
     achievementId: "ach_rebirth_count",
@@ -66,12 +101,32 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     name: "转生之路",
     descriptionKey: "ach.rebirth_count",
     tiers: [
-      { tier: 1, targetValue: 1, rewards: [{ itemId: "rebirth_pill_01", amount: 3 }], titleReward: "筑基修士" },
-      { tier: 2, targetValue: 2, rewards: [{ itemId: "rebirth_pill_02", amount: 3 }], titleReward: "金丹真人" },
-      { tier: 3, targetValue: 3, rewards: [{ itemId: "rebirth_pill_03", amount: 3 }], titleReward: "元婴老祖" },
-      { tier: 4, targetValue: 4, rewards: [{ itemId: "legendary_chest_02", amount: 1 }], titleReward: "化神天尊" }
+      {
+        tier: 1,
+        targetValue: 1,
+        rewards: [{ itemId: "rebirth_pill_01", amount: 3 }],
+        titleReward: "筑基修士",
+      },
+      {
+        tier: 2,
+        targetValue: 2,
+        rewards: [{ itemId: "rebirth_pill_02", amount: 3 }],
+        titleReward: "金丹真人",
+      },
+      {
+        tier: 3,
+        targetValue: 3,
+        rewards: [{ itemId: "rebirth_pill_03", amount: 3 }],
+        titleReward: "元婴老祖",
+      },
+      {
+        tier: 4,
+        targetValue: 4,
+        rewards: [{ itemId: "legendary_chest_02", amount: 1 }],
+        titleReward: "化神天尊",
+      },
     ],
-    isHidden: false
+    isHidden: false,
   },
   {
     achievementId: "ach_guild_join",
@@ -79,9 +134,14 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     name: "宗门弟子",
     descriptionKey: "ach.guild_join",
     tiers: [
-      { tier: 1, targetValue: 1, rewards: [{ itemId: "gold_pouch_01", amount: 2 }], titleReward: "宗门弟子" }
+      {
+        tier: 1,
+        targetValue: 1,
+        rewards: [{ itemId: "gold_pouch_01", amount: 2 }],
+        titleReward: "宗门弟子",
+      },
     ],
-    isHidden: false
+    isHidden: false,
   },
   {
     achievementId: "ach_secret_boss",
@@ -89,10 +149,15 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     name: "???",
     descriptionKey: "ach.secret_boss",
     tiers: [
-      { tier: 1, targetValue: 1, rewards: [{ itemId: "legendary_chest_03", amount: 1 }], titleReward: "秘境探索者" }
+      {
+        tier: 1,
+        targetValue: 1,
+        rewards: [{ itemId: "legendary_chest_03", amount: 1 }],
+        titleReward: "秘境探索者",
+      },
     ],
-    isHidden: true
-  }
+    isHidden: true,
+  },
 ];
 
 export const CHECK_IN_REWARDS: CheckInReward[] = [
@@ -102,7 +167,7 @@ export const CHECK_IN_REWARDS: CheckInReward[] = [
   { day: 4, rewards: [{ itemId: "gold_pouch_02", amount: 1 }], isSpecial: false },
   { day: 5, rewards: [{ itemId: "item_refine_stone", amount: 3 }], isSpecial: false },
   { day: 6, rewards: [{ itemId: "boss_token_01", amount: 1 }], isSpecial: false },
-  { day: 7, rewards: [{ itemId: "legendary_chest_01", amount: 1 }], isSpecial: true }
+  { day: 7, rewards: [{ itemId: "legendary_chest_01", amount: 1 }], isSpecial: true },
 ];
 
 export const BATTLE_PASS_LEVELS: BattlePassLevel[] = Array.from({ length: 50 }, (_, i) => {
@@ -111,14 +176,16 @@ export const BATTLE_PASS_LEVELS: BattlePassLevel[] = Array.from({ length: 50 }, 
   return {
     level,
     expRequired,
-    freeRewards: level % 5 === 0
-      ? [{ itemId: "gold_pouch_02", amount: 1 }]
-      : [{ itemId: "gold_pouch_01", amount: 1 }],
-    premiumRewards: level % 10 === 0
-      ? [{ itemId: "legendary_chest_01", amount: 1 }]
-      : level % 5 === 0
-        ? [{ itemId: "item_refine_stone", amount: 3 }]
-        : [{ itemId: "item_refine_stone", amount: 2 }]
+    freeRewards:
+      level % 5 === 0
+        ? [{ itemId: "gold_pouch_02", amount: 1 }]
+        : [{ itemId: "gold_pouch_01", amount: 1 }],
+    premiumRewards:
+      level % 10 === 0
+        ? [{ itemId: "legendary_chest_01", amount: 1 }]
+        : level % 5 === 0
+          ? [{ itemId: "item_refine_stone", amount: 3 }]
+          : [{ itemId: "item_refine_stone", amount: 2 }],
   };
 });
 
@@ -127,7 +194,7 @@ export function createAchievementState(): AchievementState {
     achievementId: def.achievementId,
     currentValue: 0,
     completedTiers: [],
-    maxTier: def.tiers.length
+    maxTier: def.tiers.length,
   }));
 
   return { achievements, totalPoints: 0 };
@@ -138,7 +205,7 @@ export function createCheckInState(nowMs: number = 0): CheckInState {
     currentDay: 1,
     checkedInDays: [],
     lastCheckInAt: 0,
-    cycleStartAt: nowMs
+    cycleStartAt: nowMs,
   };
 }
 
@@ -149,14 +216,14 @@ export function createBattlePassState(seasonId: string): BattlePassState {
     hasPremium: false,
     claimedFreeLevels: [],
     claimedPremiumLevels: [],
-    seasonId
+    seasonId,
   };
 }
 
 export function updateAchievement(
   state: AchievementState,
   achievementId: string,
-  increment: number
+  increment: number,
 ): { state: AchievementState; newlyCompletedTiers: number[] } {
   if (!Number.isInteger(increment) || increment <= 0) {
     return { state, newlyCompletedTiers: [] };
@@ -168,7 +235,7 @@ export function updateAchievement(
 export function setAchievementProgress(
   state: AchievementState,
   achievementId: string,
-  value: number
+  value: number,
 ): { state: AchievementState; newlyCompletedTiers: number[] } {
   return updateAchievementValue(state, achievementId, value, "max");
 }
@@ -177,7 +244,7 @@ function updateAchievementValue(
   state: AchievementState,
   achievementId: string,
   value: number,
-  mode: "increment" | "max"
+  mode: "increment" | "max",
 ): { state: AchievementState; newlyCompletedTiers: number[] } {
   const idx = state.achievements.findIndex((a) => a.achievementId === achievementId);
   if (idx === -1) return { state, newlyCompletedTiers: [] };
@@ -186,9 +253,10 @@ function updateAchievementValue(
   const def = ACHIEVEMENT_DEFINITIONS.find((d) => d.achievementId === achievementId);
   if (!def) return { state, newlyCompletedTiers: [] };
 
-  const newValue = mode === "increment"
-    ? achievement.currentValue + value
-    : Math.max(achievement.currentValue, value);
+  const newValue =
+    mode === "increment"
+      ? achievement.currentValue + value
+      : Math.max(achievement.currentValue, value);
   const newlyCompletedTiers: number[] = [];
 
   for (const tier of def.tiers) {
@@ -201,20 +269,28 @@ function updateAchievementValue(
   newAchievements[idx] = {
     ...achievement,
     currentValue: newValue,
-    completedTiers: [...new Set([...achievement.completedTiers, ...newlyCompletedTiers])]
+    completedTiers: [...new Set([...achievement.completedTiers, ...newlyCompletedTiers])],
   };
 
   return {
-    state: { ...state, achievements: newAchievements, totalPoints: state.totalPoints + newlyCompletedTiers.length * 10 },
-    newlyCompletedTiers
+    state: {
+      ...state,
+      achievements: newAchievements,
+      totalPoints: state.totalPoints + newlyCompletedTiers.length * 10,
+    },
+    newlyCompletedTiers,
   };
 }
 
-export function checkIn(state: CheckInState, nowMs: number): { state: CheckInState; reward: CheckInReward | null } {
+export function checkIn(
+  state: CheckInState,
+  nowMs: number,
+): { state: CheckInState; reward: CheckInReward | null } {
   const lastCheckIn = new Date(state.lastCheckInAt);
   const now = new Date(nowMs);
 
-  const isNewDay = lastCheckIn.getDate() !== now.getDate() ||
+  const isNewDay =
+    lastCheckIn.getDate() !== now.getDate() ||
     lastCheckIn.getMonth() !== now.getMonth() ||
     lastCheckIn.getFullYear() !== now.getFullYear();
 
@@ -226,10 +302,10 @@ export function checkIn(state: CheckInState, nowMs: number): { state: CheckInSta
   const reward = CHECK_IN_REWARDS.find((r) => r.day === nextDay) ?? null;
 
   const newState: CheckInState = {
-    currentDay: nextDay >= 7 ? 1 : (nextDay + 1) as CheckInDay,
+    currentDay: nextDay >= 7 ? 1 : ((nextDay + 1) as CheckInDay),
     checkedInDays: [...state.checkedInDays, nextDay],
     lastCheckInAt: nowMs,
-    cycleStartAt: nextDay === 1 ? nowMs : state.cycleStartAt
+    cycleStartAt: nextDay === 1 ? nowMs : state.cycleStartAt,
   };
 
   return { state: newState, reward };
@@ -237,7 +313,7 @@ export function checkIn(state: CheckInState, nowMs: number): { state: CheckInSta
 
 export function addBattlePassExp(
   state: BattlePassState,
-  exp: number
+  exp: number,
 ): { state: BattlePassState; newUnlocks: BattlePassLevel[] } {
   if (!Number.isInteger(exp) || exp <= 0) {
     return { state, newUnlocks: [] };
@@ -259,15 +335,19 @@ export function addBattlePassExp(
   }
 
   return {
-    state: { ...state, currentLevel: Math.min(currentLevel, BATTLE_PASS_LEVELS.length), currentExp },
-    newUnlocks
+    state: {
+      ...state,
+      currentLevel: Math.min(currentLevel, BATTLE_PASS_LEVELS.length),
+      currentExp,
+    },
+    newUnlocks,
   };
 }
 
 export function claimBattlePassReward(
   state: BattlePassState,
   level: number,
-  passType: BattlePassType
+  passType: BattlePassType,
 ): { state: BattlePassState; rewards: { itemId: string; amount: number }[] } {
   const levelDef = BATTLE_PASS_LEVELS[level - 1];
   if (!levelDef || level > state.currentLevel) {
@@ -278,7 +358,7 @@ export function claimBattlePassReward(
     if (state.claimedFreeLevels.includes(level)) return { state, rewards: [] };
     return {
       state: { ...state, claimedFreeLevels: [...state.claimedFreeLevels, level] },
-      rewards: levelDef.freeRewards
+      rewards: levelDef.freeRewards,
     };
   }
 
@@ -287,6 +367,6 @@ export function claimBattlePassReward(
 
   return {
     state: { ...state, claimedPremiumLevels: [...state.claimedPremiumLevels, level] },
-    rewards: levelDef.premiumRewards
+    rewards: levelDef.premiumRewards,
   };
 }

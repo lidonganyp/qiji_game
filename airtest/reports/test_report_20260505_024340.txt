@@ -1,0 +1,26 @@
+test_01_device_connected (test_01_launch.TestGameLaunch.test_01_device_connected) ... ok
+test_02_game_window_visible (test_01_launch.TestGameLaunch.test_02_game_window_visible) ... ok
+test_03_wait_for_loading (test_01_launch.TestGameLaunch.test_03_wait_for_loading) ... ok
+test_04_main_screen_elements (test_01_launch.TestGameLaunch.test_04_main_screen_elements) ... ok
+test_01_main_screen_visible (test_02_main_screen.TestMainScreen.test_01_main_screen_visible) ... ok
+test_02_top_bar_elements (test_02_main_screen.TestMainScreen.test_02_top_bar_elements) ... ok
+test_03_navigate_to_forge (test_02_main_screen.TestMainScreen.test_03_navigate_to_forge) ... ok
+test_04_forge_back_to_main (test_02_main_screen.TestMainScreen.test_04_forge_back_to_main) ... ok
+test_05_navigate_feature_pages (test_02_main_screen.TestMainScreen.test_05_navigate_feature_pages) ... ok
+test_01_enter_forge (test_03_forge_flow.TestForgeFlow.test_01_enter_forge) ... ok
+test_02_forge_choices_visible (test_03_forge_flow.TestForgeFlow.test_02_forge_choices_visible) ... ok
+test_03_select_recommendation (test_03_forge_flow.TestForgeFlow.test_03_select_recommendation) ... ok
+test_04_confirm_selection (test_03_forge_flow.TestForgeFlow.test_04_confirm_selection) ... ok
+test_05_result_screen (test_03_forge_flow.TestForgeFlow.test_05_result_screen) ... ok
+test_06_return_to_main (test_03_forge_flow.TestForgeFlow.test_06_return_to_main) ... ok
+test_01_bag_page (test_04_feature_pages.TestFeaturePages.test_01_bag_page) ... ok
+test_02_skill_page (test_04_feature_pages.TestFeaturePages.test_02_skill_page) ... ok
+test_03_dungeon_page (test_04_feature_pages.TestFeaturePages.test_03_dungeon_page) ... ok
+test_04_guild_page (test_04_feature_pages.TestFeaturePages.test_04_guild_page) ... ok
+test_05_shop_page (test_04_feature_pages.TestFeaturePages.test_05_shop_page) ... ok
+test_06_trial_page (test_04_feature_pages.TestFeaturePages.test_06_trial_page) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 121.591s
+
+OK

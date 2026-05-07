@@ -1,12 +1,17 @@
 import type { ApiRequestMeta } from "./api.types.js";
 import type { ElementType } from "./element.types.js";
-import type { EquipmentQuality } from "./asset.types.js";
 
 export type MapId = "M01" | "M02" | "M03" | "M04" | "M05" | "M06" | "M07";
 
 export type MonsterElement = ElementType | "none";
 
-export type MonsterType = "normal" | "elite" | "world_boss" | "dungeon_boss" | "activity_boss" | "guild_boss";
+export type MonsterType =
+  | "normal"
+  | "elite"
+  | "world_boss"
+  | "dungeon_boss"
+  | "activity_boss"
+  | "guild_boss";
 
 export type BossCategory = "elite" | "world_boss" | "dungeon_boss" | "activity_boss" | "guild_boss";
 

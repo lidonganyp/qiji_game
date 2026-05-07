@@ -1,10 +1,14 @@
 import type { ApiResult } from "../../../shared/types/api.types.js";
-import { FakeTradeCloudFunction } from "../../../server/cloudfunctions/trade/index.js";
+import { type FakeTradeCloudFunction } from "../../../server/cloudfunctions/trade/index.js";
 import type {
-  TradeListRequest, TradeListResponse,
-  TradeListItemRequest, TradeListItemResponse,
-  TradeBuyRequest, TradeBuyResponse,
-  TradeCancelRequest, TradeCancelResponse
+  TradeListRequest,
+  TradeListResponse,
+  TradeListItemRequest,
+  TradeListItemResponse,
+  TradeBuyRequest,
+  TradeBuyResponse,
+  TradeCancelRequest,
+  TradeCancelResponse,
 } from "../../../shared/types/trade.types.js";
 
 export class TradeApiAdapter {

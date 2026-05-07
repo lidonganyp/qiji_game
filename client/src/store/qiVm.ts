@@ -1,9 +1,13 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  QiInfoRequest, QiInfoResponse,
-  QiConsumeRequest, QiConsumeResponse,
-  QiRegenRequest, QiRegenResponse,
-  QiState, QiSkillCost
+  QiInfoRequest,
+  QiInfoResponse,
+  QiConsumeRequest,
+  QiConsumeResponse,
+  QiRegenRequest,
+  QiRegenResponse,
+  QiState,
+  QiSkillCost,
 } from "../../../shared/types/qi.types.js";
 
 export interface QiAdapter {
@@ -24,7 +28,7 @@ export class QiVm {
 
   constructor(
     private readonly adapter: QiAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
   snapshot(): QiVmState {
@@ -40,7 +44,7 @@ export class QiVm {
     this.state = {
       state: result.data.state,
       skillCosts: result.data.skillCosts,
-      lastConsume: null
+      lastConsume: null,
     };
     return this.snapshot();
   }

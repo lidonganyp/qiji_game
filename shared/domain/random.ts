@@ -19,7 +19,7 @@ export interface WeightedEntry {
 
 export function pickWeightedIndex<T extends WeightedEntry>(
   entries: readonly T[],
-  seed: string
+  seed: string,
 ): number {
   if (entries.length === 0) {
     throw new Error("weighted entries must not be empty");
@@ -44,4 +44,3 @@ export function pickWeightedIndex<T extends WeightedEntry>(
 
   return entries.length - 1;
 }
-

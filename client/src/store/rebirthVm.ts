@@ -1,8 +1,11 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  RebirthInfoRequest, RebirthInfoResponse,
-  RebirthAttemptRequest, RebirthAttemptResponse,
-  RebirthState, RebirthDefinition
+  RebirthInfoRequest,
+  RebirthInfoResponse,
+  RebirthAttemptRequest,
+  RebirthAttemptResponse,
+  RebirthState,
+  RebirthDefinition,
 } from "../../../shared/types/rebirth.types.js";
 
 export interface RebirthAdapter {
@@ -21,13 +24,16 @@ export interface RebirthVmState {
 
 export class RebirthVm {
   private state: RebirthVmState = {
-    current: null, nextRebirth: null, canRebirth: false,
-    missingRequirements: [], lastAttempt: null
+    current: null,
+    nextRebirth: null,
+    canRebirth: false,
+    missingRequirements: [],
+    lastAttempt: null,
   };
 
   constructor(
     private readonly adapter: RebirthAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
   snapshot(): RebirthVmState {
@@ -45,7 +51,7 @@ export class RebirthVm {
       nextRebirth: result.data.nextRebirth,
       canRebirth: result.data.canRebirth,
       missingRequirements: result.data.missingRequirements,
-      lastAttempt: null
+      lastAttempt: null,
     };
     return this.snapshot();
   }

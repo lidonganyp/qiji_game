@@ -1,15 +1,23 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  ShopPayCreateRequest, ShopPayCreateResponse,
+  ShopPayCreateRequest,
+  ShopPayCreateResponse,
   PaymentOrderStatus,
-  PaymentOrderView
+  PaymentOrderView,
 } from "../../../shared/types/payment.types.js";
 
 export interface PaymentAdapter {
   createOrder(request: ShopPayCreateRequest): ApiResult<ShopPayCreateResponse>;
 }
 
-export type PaymentVmStatus = "idle" | "creating" | "pending_pay" | "paid" | "delivered" | "risk_hold" | "error";
+export type PaymentVmStatus =
+  | "idle"
+  | "creating"
+  | "pending_pay"
+  | "paid"
+  | "delivered"
+  | "risk_hold"
+  | "error";
 
 export interface PaymentVmState {
   status: PaymentVmStatus;
@@ -23,22 +31,29 @@ export class PaymentVm {
 
   constructor(
     private readonly adapter: PaymentAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
-  snapshot(): PaymentVmState { return { ...this.state }; }
+  snapshot(): PaymentVmState {
+    return { ...this.state };
+  }
 
   createOrder(productId: string): PaymentVmState {
     this.state = { ...this.state, status: "creating" };
     const result = this.adapter.createOrder({ meta: this.metaFactory(), productId, scene: "shop" });
     if (!result.ok || !result.data) {
-      this.state = { status: "error", currentOrder: null, lastResult: null, errorCode: result.errorCode };
+      this.state = {
+        status: "error",
+        currentOrder: null,
+        lastResult: null,
+        errorCode: result.errorCode,
+      };
       return this.snapshot();
     }
     this.state = {
       status: "pending_pay",
       currentOrder: result.data.order,
-      lastResult: result.data
+      lastResult: result.data,
     };
     return this.snapshot();
   }

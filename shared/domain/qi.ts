@@ -6,7 +6,7 @@ export function createQiState(maxQi: number, qiRegenPerSec: number): QiState {
     maxQi,
     qiRegenPerSec,
     qiRegenBonus: 0,
-    qiEfficiency: 1.0
+    qiEfficiency: 1.0,
   };
 }
 
@@ -26,7 +26,7 @@ export const DEFAULT_SKILL_QI_COSTS: QiSkillCost[] = [
   { skillId: "hybrid_dualform", baseQiCost: 60, qiCostPerLevel: 0 },
   { skillId: "hybrid_flameblade", baseQiCost: 25, qiCostPerLevel: 3 },
   { skillId: "hybrid_thunderfield", baseQiCost: 45, qiCostPerLevel: 5 },
-  { skillId: "hybrid_unity", baseQiCost: 150, qiCostPerLevel: 0 }
+  { skillId: "hybrid_unity", baseQiCost: 150, qiCostPerLevel: 0 },
 ];
 
 export function getSkillQiCost(skillId: string, skillLevel: number): number {
@@ -46,7 +46,7 @@ export function consumeQi(state: QiState, cost: number): QiState {
 
   return {
     ...state,
-    currentQi: Math.max(0, state.currentQi - effectiveCost)
+    currentQi: Math.max(0, state.currentQi - effectiveCost),
   };
 }
 
@@ -60,7 +60,7 @@ export function regenQi(state: QiState, elapsedSec: number): QiState {
 
   return {
     ...state,
-    currentQi: Math.floor(newQi)
+    currentQi: Math.floor(newQi),
   };
 }
 

@@ -58,7 +58,20 @@ export interface EquipmentSlotView {
 export interface AssetLedgerEntry {
   ledgerId: string;
   roleId: string;
-  source: "forge" | "payment" | "equipment" | "refine" | "dungeon" | "mail" | "daily" | "vip" | "achieve" | "boss" | "retention" | "trade" | "gm";
+  source:
+    | "forge"
+    | "payment"
+    | "equipment"
+    | "refine"
+    | "dungeon"
+    | "mail"
+    | "daily"
+    | "vip"
+    | "achieve"
+    | "boss"
+    | "retention"
+    | "trade"
+    | "gm";
   operationId: string;
   itemId: string;
   amount: number;

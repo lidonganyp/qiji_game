@@ -1,9 +1,12 @@
 import type { ApiResult } from "../../../shared/types/api.types.js";
-import { FakeMountCloudFunction } from "../../../server/cloudfunctions/mount/index.js";
+import { type FakeMountCloudFunction } from "../../../server/cloudfunctions/mount/index.js";
 import type {
-  MountListRequest, MountListResponse,
-  MountActivateRequest, MountActivateResponse,
-  MountUpgradeRequest, MountUpgradeResponse
+  MountListRequest,
+  MountListResponse,
+  MountActivateRequest,
+  MountActivateResponse,
+  MountUpgradeRequest,
+  MountUpgradeResponse,
 } from "../../../shared/types/mount.types.js";
 
 export class MountApiAdapter {

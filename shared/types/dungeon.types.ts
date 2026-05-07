@@ -1,16 +1,14 @@
 import type { ApiRequestMeta } from "./api.types.js";
 import type { AssetLedgerEntry, PlayerAssetState } from "./asset.types.js";
 
-export type DungeonType = "blood_shadow" | "demon_abyss" | "red_flame" | "element_trial" | "guild_abyss";
+export type DungeonType =
+  | "blood_shadow"
+  | "demon_abyss"
+  | "red_flame"
+  | "element_trial"
+  | "guild_abyss";
 
-export type DungeonLayer =
-  | "I"
-  | "II"
-  | "III"
-  | "IV"
-  | "V"
-  | "VI"
-  | "VII";
+export type DungeonLayer = "I" | "II" | "III" | "IV" | "V" | "VI" | "VII";
 
 export type DungeonGrade = "S" | "A" | "B" | "C";
 

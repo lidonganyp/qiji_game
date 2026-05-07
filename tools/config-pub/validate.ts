@@ -3,11 +3,22 @@ import { createRequire } from "node:module";
 import { join, relative } from "node:path";
 
 const require = createRequire(import.meta.url);
+interface AjvValidateFunction {
+  (data: unknown): boolean;
+  errors?: unknown[] | null;
+}
+
+interface AjvLike {
+  addFormat: (fmt: string, validate: unknown) => void;
+  compile: (schema: object) => AjvValidateFunction;
+  errorsText: (errors?: unknown[] | null, options?: { separator?: string }) => string;
+}
+
 const Ajv2020 = require("ajv/dist/2020.js").default as new (options: {
   allErrors: boolean;
   strict: boolean;
-}) => any;
-const addFormats = require("ajv-formats").default as (ajv: any) => void;
+}) => AjvLike;
+const addFormats = require("ajv-formats").default as (ajv: AjvLike) => void;
 
 type ConfigRecord = Record<string, unknown> & { table?: string; id?: string };
 
@@ -56,24 +67,94 @@ const idFieldByTable: Record<string, string> = {
   world_boss_config: "bossId",
   dungeon_layer_config: "id",
   dungeon_reward_config: "id",
-  boss_control_config: "id"
+  boss_control_config: "id",
 };
 
 const refRules: RefRule[] = [
-  { table: "class_config", field: "skillIds", targetTable: "skill_config", targetIdField: "skillId" },
-  { table: "skill_config", field: "classId", targetTable: "class_config", targetIdField: "classId" },
-  { table: "forge_stage_config", field: "dropGroupId", targetTable: "drop_group_config", targetIdField: "dropGroupId" },
-  { table: "forge_stage_config", field: "bossId", targetTable: "monster_config", targetIdField: "monsterId" },
-  { table: "forge_choice_config", field: "textKey", targetTable: "text_config", targetIdField: "textKey" },
-  { table: "equipment_build_config", field: "buildNameKey", targetTable: "text_config", targetIdField: "textKey" },
-  { table: "equipment_build_config", field: "shareTagKey", targetTable: "text_config", targetIdField: "textKey" },
-  { table: "equipment_build_config", field: "requiredAffixes", targetTable: "equipment_affix_config", targetIdField: "affixId" },
-  { table: "monster_config", field: "dropGroupId", targetTable: "drop_group_config", targetIdField: "dropGroupId" },
-  { table: "dungeon_config", field: "rewardGroupId", targetTable: "drop_group_config", targetIdField: "dropGroupId" },
-  { table: "activity_config", field: "textKey", targetTable: "text_config", targetIdField: "textKey" },
-  { table: "share_template_config", field: "titleKey", targetTable: "text_config", targetIdField: "textKey" },
-  { table: "share_template_config", field: "bodyTemplateKey", targetTable: "text_config", targetIdField: "textKey" },
-  { table: "error_code_config", field: "messageKey", targetTable: "text_config", targetIdField: "textKey" }
+  {
+    table: "class_config",
+    field: "skillIds",
+    targetTable: "skill_config",
+    targetIdField: "skillId",
+  },
+  {
+    table: "skill_config",
+    field: "classId",
+    targetTable: "class_config",
+    targetIdField: "classId",
+  },
+  {
+    table: "forge_stage_config",
+    field: "dropGroupId",
+    targetTable: "drop_group_config",
+    targetIdField: "dropGroupId",
+  },
+  {
+    table: "forge_stage_config",
+    field: "bossId",
+    targetTable: "monster_config",
+    targetIdField: "monsterId",
+  },
+  {
+    table: "forge_choice_config",
+    field: "textKey",
+    targetTable: "text_config",
+    targetIdField: "textKey",
+  },
+  {
+    table: "equipment_build_config",
+    field: "buildNameKey",
+    targetTable: "text_config",
+    targetIdField: "textKey",
+  },
+  {
+    table: "equipment_build_config",
+    field: "shareTagKey",
+    targetTable: "text_config",
+    targetIdField: "textKey",
+  },
+  {
+    table: "equipment_build_config",
+    field: "requiredAffixes",
+    targetTable: "equipment_affix_config",
+    targetIdField: "affixId",
+  },
+  {
+    table: "monster_config",
+    field: "dropGroupId",
+    targetTable: "drop_group_config",
+    targetIdField: "dropGroupId",
+  },
+  {
+    table: "dungeon_config",
+    field: "rewardGroupId",
+    targetTable: "drop_group_config",
+    targetIdField: "dropGroupId",
+  },
+  {
+    table: "activity_config",
+    field: "textKey",
+    targetTable: "text_config",
+    targetIdField: "textKey",
+  },
+  {
+    table: "share_template_config",
+    field: "titleKey",
+    targetTable: "text_config",
+    targetIdField: "textKey",
+  },
+  {
+    table: "share_template_config",
+    field: "bodyTemplateKey",
+    targetTable: "text_config",
+    targetIdField: "textKey",
+  },
+  {
+    table: "error_code_config",
+    field: "messageKey",
+    targetTable: "text_config",
+    targetIdField: "textKey",
+  },
 ];
 
 const targetPath = process.argv[2] ?? "config-data/json";
@@ -129,7 +210,7 @@ function loadRecords(file: string): LoadedRecord[] {
   return values.map((record, index) => ({
     file,
     index,
-    record
+    record,
   }));
 }
 
@@ -162,7 +243,7 @@ function checkDuplicateIds(records: LoadedRecord[]): string[] {
     const existing = seen.get(key);
     if (existing) {
       duplicateErrors.push(
-        `${formatLocation(loaded)} duplicates ${key} from ${formatLocation(existing)}`
+        `${formatLocation(loaded)} duplicates ${key} from ${formatLocation(existing)}`,
       );
     } else {
       seen.set(key, loaded);
@@ -189,7 +270,7 @@ function checkReferences(records: LoadedRecord[]): string[] {
       for (const value of values) {
         if (!targetSet?.has(value)) {
           referenceErrors.push(
-            `${formatLocation(loaded)} missing ${rule.field} reference ${value} in ${rule.targetTable}.${rule.targetIdField}`
+            `${formatLocation(loaded)} missing ${rule.field} reference ${value} in ${rule.targetTable}.${rule.targetIdField}`,
           );
         }
       }
@@ -229,13 +310,9 @@ function checkDropGroupRules(loaded: LoadedRecord): string[] {
 
     const minAmount = entry.minAmount;
     const maxAmount = entry.maxAmount;
-    if (
-      typeof minAmount === "number" &&
-      typeof maxAmount === "number" &&
-      maxAmount < minAmount
-    ) {
+    if (typeof minAmount === "number" && typeof maxAmount === "number" && maxAmount < minAmount) {
       errors.push(
-        `${formatLocation(loaded)} entries[${index}] maxAmount ${maxAmount} is lower than minAmount ${minAmount}`
+        `${formatLocation(loaded)} entries[${index}] maxAmount ${maxAmount} is lower than minAmount ${minAmount}`,
       );
     }
   });
@@ -291,7 +368,9 @@ function normalizeRefValues(value: unknown): string[] {
 
   if (Array.isArray(value)) {
     return value
-      .filter((item): item is string | number => typeof item === "string" || typeof item === "number")
+      .filter(
+        (item): item is string | number => typeof item === "string" || typeof item === "number",
+      )
       .map(String);
   }
 

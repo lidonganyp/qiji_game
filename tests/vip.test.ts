@@ -13,7 +13,6 @@ import {
   activateMonthlyCard,
   isMonthlyCardActive,
   activateLifetimeCard,
-  VIP_LEVELS
 } from "../shared/domain/vip.js";
 import { FakeVipCloudFunction } from "../server/cloudfunctions/vip/index.js";
 import { InMemoryAssetStore } from "../server/runtime/inMemoryAssetStore.js";
@@ -53,7 +52,7 @@ describe("VIP Domain", () => {
     });
 
     it("should accumulate recharges", () => {
-      let state = createVipState();
+      const state = createVipState();
       let result = addRecharge(state, 50);
       result = addRecharge(result.state, 50);
       expect(result.state.totalRecharged).toBe(100);
@@ -141,7 +140,7 @@ describe("VIP Domain", () => {
       roleId: "role_vip_cloud_001",
       configVersion: "2026.05.03.001",
       timestamp: 1777800000000,
-      nonce: "vip"
+      nonce: "vip",
     };
 
     it("rejects invalid recharge amounts", () => {
@@ -149,11 +148,13 @@ describe("VIP Domain", () => {
 
       expect(vip.recharge({ meta, amount: 0 })).toMatchObject({
         ok: false,
-        errorCode: "ERR_INVALID_RECHARGE_AMOUNT"
+        errorCode: "ERR_INVALID_RECHARGE_AMOUNT",
       });
-      expect(vip.recharge({ meta: { ...meta, requestId: "vip-recharge-negative" }, amount: -1 })).toMatchObject({
+      expect(
+        vip.recharge({ meta: { ...meta, requestId: "vip-recharge-negative" }, amount: -1 }),
+      ).toMatchObject({
         ok: false,
-        errorCode: "ERR_INVALID_RECHARGE_AMOUNT"
+        errorCode: "ERR_INVALID_RECHARGE_AMOUNT",
       });
     });
 
@@ -175,7 +176,7 @@ describe("VIP Domain", () => {
 
       expect(vip.recharge({ meta, amount: 300 })).toMatchObject({
         ok: false,
-        errorCode: "ERR_VIP_IDEMPOTENCY_CONFLICT"
+        errorCode: "ERR_VIP_IDEMPOTENCY_CONFLICT",
       });
     });
 
@@ -189,7 +190,7 @@ describe("VIP Domain", () => {
       expect(claimed.ok).toBe(true);
       expect(claimed.data?.assetApplied).toBe(true);
       expect(claimed.data?.assetSnapshot.inventory).toEqual([
-        { itemId: "item_refine_stone", amount: 5, bindRule: "bound" }
+        { itemId: "item_refine_stone", amount: 5, bindRule: "bound" },
       ]);
       expect(assetStore.getSnapshot(meta.roleId).ledger[0]).toMatchObject({ source: "vip" });
     });
@@ -202,14 +203,18 @@ describe("VIP Domain", () => {
       const first = vip.claimDaily({ meta: { ...meta, requestId: "vip-daily-day-1" } });
       const sameDay = vip.claimDaily({ meta: { ...meta, requestId: "vip-daily-day-1-repeat" } });
       const nextDay = vip.claimDaily({
-        meta: { ...meta, requestId: "vip-daily-day-2", timestamp: meta.timestamp + 24 * 60 * 60 * 1000 }
+        meta: {
+          ...meta,
+          requestId: "vip-daily-day-2",
+          timestamp: meta.timestamp + 24 * 60 * 60 * 1000,
+        },
       });
 
       expect(first.ok).toBe(true);
       expect(sameDay).toMatchObject({ ok: false, errorCode: "ERR_VIP_DAILY_UNAVAILABLE" });
       expect(nextDay.ok).toBe(true);
       expect(nextDay.data?.assetSnapshot.inventory).toEqual([
-        { itemId: "item_refine_stone", amount: 10, bindRule: "bound" }
+        { itemId: "item_refine_stone", amount: 10, bindRule: "bound" },
       ]);
     });
   });

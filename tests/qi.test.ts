@@ -5,7 +5,7 @@ import {
   canAffordQi,
   consumeQi,
   regenQi,
-  getQiPercentage
+  getQiPercentage,
 } from "../shared/domain/qi.js";
 import { FakeQiCloudFunction } from "../server/cloudfunctions/qi/index.js";
 
@@ -139,7 +139,7 @@ describe("shared/domain qi", () => {
       roleId: "role_qi_cloud_001",
       configVersion: "2026.05.03.001",
       timestamp: 1777800000000,
-      nonce: "qi"
+      nonce: "qi",
     };
 
     it("rejects unknown skills and invalid levels", () => {
@@ -147,11 +147,17 @@ describe("shared/domain qi", () => {
 
       expect(qi.consume({ meta, skillId: "unknown_skill", skillLevel: 1 })).toMatchObject({
         ok: false,
-        errorCode: "ERR_SKILL_NOT_FOUND"
+        errorCode: "ERR_SKILL_NOT_FOUND",
       });
-      expect(qi.consume({ meta: { ...meta, requestId: "qi-cloud-invalid-level" }, skillId: "sword_duanyue", skillLevel: 0 })).toMatchObject({
+      expect(
+        qi.consume({
+          meta: { ...meta, requestId: "qi-cloud-invalid-level" },
+          skillId: "sword_duanyue",
+          skillLevel: 0,
+        }),
+      ).toMatchObject({
         ok: false,
-        errorCode: "ERR_INVALID_SKILL_LEVEL"
+        errorCode: "ERR_INVALID_SKILL_LEVEL",
       });
     });
 
@@ -174,7 +180,7 @@ describe("shared/domain qi", () => {
 
       expect(qi.consume({ meta, skillId: "sword_thunder", skillLevel: 1 })).toMatchObject({
         ok: false,
-        errorCode: "ERR_QI_IDEMPOTENCY_CONFLICT"
+        errorCode: "ERR_QI_IDEMPOTENCY_CONFLICT",
       });
     });
 
@@ -183,7 +189,10 @@ describe("shared/domain qi", () => {
 
       const result = qi.regen({ meta, elapsedSec: -10 });
 
-      expect(result).toMatchObject({ ok: true, data: { qiBefore: 150, qiAfter: 150, regenAmount: 0 } });
+      expect(result).toMatchObject({
+        ok: true,
+        data: { qiBefore: 150, qiAfter: 150, regenAmount: 0 },
+      });
     });
   });
 });

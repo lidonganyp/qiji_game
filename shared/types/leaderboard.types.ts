@@ -1,3 +1,5 @@
+import type { ApiRequestMeta } from "./api.types.js";
+
 export type LeaderboardType = "power" | "level" | "wealth" | "guild";
 
 export interface LeaderboardEntry {
@@ -15,7 +17,7 @@ export interface LeaderboardState {
 }
 
 export interface LeaderboardQueryRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   type: LeaderboardType;
   page?: number;
   pageSize?: number;
@@ -31,7 +33,7 @@ export interface LeaderboardQueryResponse {
 }
 
 export interface LeaderboardUpdateRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   type: LeaderboardType;
   roleId: string;
   roleName: string;

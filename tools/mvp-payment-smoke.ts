@@ -9,13 +9,13 @@ const meta: ApiRequestMeta = {
   configVersion: "2026.05.03.001",
   // Fixed MVP smoke timestamp keeps sandbox payment output reproducible.
   timestamp: 1777800000000,
-  nonce: "mvp-payment"
+  nonce: "mvp-payment",
 };
 
 const created = payment.createOrder({
   meta,
   productId: "shop_mvp_sandbox_lingshi_001",
-  scene: "mvp_sandbox"
+  scene: "mvp_sandbox",
 });
 assertOk(created.ok, "payment create order failed");
 
@@ -25,7 +25,7 @@ const delivered = payment.callback({
   paidAmount: created.data!.order.amount,
   status: "success",
   sandboxSignature: "sandbox-ok",
-  timestamp: 1777800001000
+  timestamp: 1777800001000,
 });
 assertOk(delivered.ok, "payment callback failed");
 
@@ -35,7 +35,7 @@ const duplicate = payment.callback({
   paidAmount: created.data!.order.amount,
   status: "success",
   sandboxSignature: "sandbox-ok",
-  timestamp: 1777800001001
+  timestamp: 1777800001001,
 });
 assertOk(duplicate.ok, "payment duplicate callback failed");
 
@@ -49,11 +49,11 @@ console.log(
       firstAssetApplied: delivered.data!.assetApplied,
       duplicateAssetApplied: duplicate.data!.assetApplied,
       balances: duplicate.data!.assetSnapshot.balances,
-      ledgerCount: duplicate.data!.assetSnapshot.ledger.length
+      ledgerCount: duplicate.data!.assetSnapshot.ledger.length,
     },
     null,
-    2
-  )
+    2,
+  ),
 );
 
 function assertOk(condition: boolean, message: string): asserts condition {

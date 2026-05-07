@@ -1,8 +1,11 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  ChatSendRequest, ChatSendResponse,
-  ChatMessage, ChatChannel,
-  FriendRequest, FriendInfo
+  ChatSendRequest,
+  ChatSendResponse,
+  ChatMessage,
+  ChatChannel,
+  FriendRequest,
+  FriendInfo,
 } from "../../../shared/types/social.types.js";
 
 export interface SocialAdapter {
@@ -24,19 +27,24 @@ export class SocialVm {
 
   constructor(
     private readonly adapter: SocialAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
   snapshot(): SocialVmState {
     return {
       ...this.state,
       messages: [...this.state.messages],
-      friends: [...this.state.friends]
+      friends: [...this.state.friends],
     };
   }
 
   sendChat(channel: ChatChannel, content: string, targetRoleId?: string): SocialVmState {
-    const result = this.adapter.sendChat({ meta: this.metaFactory(), channel, content, targetRoleId });
+    const result = this.adapter.sendChat({
+      meta: this.metaFactory(),
+      channel,
+      content,
+      targetRoleId,
+    });
     if (!result.ok || !result.data) {
       this.state = { ...this.state, errorCode: result.errorCode };
       return this.snapshot();
@@ -67,7 +75,9 @@ export class SocialVm {
 
   addFriend(targetRoleId: string): SocialVmState {
     const result = this.adapter.manageFriend({
-      meta: this.metaFactory(), targetRoleId, action: "add"
+      meta: this.metaFactory(),
+      targetRoleId,
+      action: "add",
     });
     if (!result.ok || !result.data) {
       this.state = { ...this.state, errorCode: result.errorCode };

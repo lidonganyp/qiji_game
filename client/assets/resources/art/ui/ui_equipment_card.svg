@@ -1,10 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 256" role="img" aria-label="equipment card background">
-  <defs><linearGradient id="p" x1="0" x2="1"><stop stop-color="#15181d"/><stop offset="0.55" stop-color="#22242b"/><stop offset="1" stop-color="#120f0c"/></linearGradient></defs>
-  <rect width="512" height="256" rx="18" fill="#0b0d10"/>
-  <rect x="12" y="12" width="488" height="232" rx="14" fill="url(#p)" stroke="#8d672d" stroke-width="4"/>
-  <rect x="30" y="30" width="142" height="142" rx="12" fill="#101318" stroke="#d08a2f" stroke-width="4"/>
-  <path d="M206 48h252M206 86h200M206 124h232M206 162h174" stroke="#5f6670" stroke-width="10" stroke-linecap="round"/>
-  <path d="M34 207h444" stroke="#a56c29" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
-  <circle cx="101" cy="101" r="45" fill="#2b2118" stroke="#ff9b28" stroke-width="5"/>
-  <path d="M101 59l13 27 30 4-22 21 6 30-27-15-27 15 6-30-22-21 30-4z" fill="#ffae38"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 256" role="img" aria-label="legendary equipment card background">
+  <defs>
+    <linearGradient id="panel" x1="0" x2="1">
+      <stop stop-color="#11161d"/>
+      <stop offset="0.48" stop-color="#23232a"/>
+      <stop offset="1" stop-color="#120c08"/>
+    </linearGradient>
+    <linearGradient id="goldEdge" x1="0" x2="1">
+      <stop stop-color="#7d5525"/>
+      <stop offset="0.32" stop-color="#ffe19a"/>
+      <stop offset="0.64" stop-color="#d88a28"/>
+      <stop offset="1" stop-color="#6c3b17"/>
+    </linearGradient>
+    <radialGradient id="itemGlow" cx="33%" cy="38%" r="58%">
+      <stop stop-color="#fff0a8" stop-opacity="0.78"/>
+      <stop offset="0.38" stop-color="#ffb347" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#ff6b2a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softGlow" x="-25%" y="-35%" width="150%" height="170%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="256" rx="18" fill="#08090b"/>
+  <rect x="12" y="12" width="488" height="232" rx="14" fill="url(#panel)" stroke="url(#goldEdge)" stroke-width="4"/>
+  <path d="M20 18h232c72 0 119 26 153 68" fill="none" stroke="#ffe6a8" stroke-width="2" opacity="0.22"/>
+  <path d="M40 218h420" stroke="#ffb347" stroke-width="6" stroke-linecap="round" opacity="0.44" filter="url(#softGlow)"/>
+  <rect x="30" y="30" width="142" height="142" rx="12" fill="#101318" stroke="url(#goldEdge)" stroke-width="4"/>
+  <circle cx="101" cy="101" r="74" fill="url(#itemGlow)" filter="url(#softGlow)"/>
+  <circle cx="101" cy="101" r="45" fill="#2b2118" stroke="#ffb347" stroke-width="5"/>
+  <path d="M101 59l13 27 30 4-22 21 6 30-27-15-27 15 6-30-22-21 30-4z" fill="#ffb347" stroke="#fff0b8" stroke-width="3" filter="url(#softGlow)"/>
+  <path d="M206 48h252M206 86h200M206 124h232M206 162h174" stroke="#75808c" stroke-width="10" stroke-linecap="round" opacity="0.72"/>
+  <path d="M206 48h118M206 124h150" stroke="#ffd978" stroke-width="4" stroke-linecap="round" opacity="0.7" filter="url(#softGlow)"/>
+  <g fill="#ffe7a8" opacity="0.86">
+    <circle cx="62" cy="42" r="2"/>
+    <circle cx="155" cy="66" r="1.8"/>
+    <circle cx="178" cy="192" r="2.2"/>
+    <circle cx="438" cy="42" r="1.8"/>
+    <circle cx="470" cy="206" r="2"/>
+  </g>
 </svg>

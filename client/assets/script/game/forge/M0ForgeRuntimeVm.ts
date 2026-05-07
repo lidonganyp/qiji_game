@@ -29,17 +29,17 @@ export class M0ForgeRuntimeVm {
             choices: [
                 {
                     choiceId: "forge_choice_thunder_001",
-                    textKey: "forge.choice.thunder",
+                    textKey: "雷霆淬炼",
                     recommended: true
                 },
                 {
                     choiceId: "forge_choice_drop_001",
-                    textKey: "forge.choice.drop",
+                    textKey: "寒冰锻打",
                     recommended: false
                 },
                 {
                     choiceId: "forge_choice_refine_001",
-                    textKey: "forge.choice.refine",
+                    textKey: "精气炼化",
                     recommended: false
                 }
             ],
@@ -65,6 +65,19 @@ export class M0ForgeRuntimeVm {
         return this.snapshot();
     }
 
+    choose(choiceId: string): M0ForgePrototypeSnapshot {
+        if (this.state.status === "idle") {
+            this.enter();
+        }
+        this.state = {
+            ...this.state,
+            status: "chosen" satisfies RuntimeStatus,
+            selectedChoiceId: choiceId,
+            eventNames: [...this.state.eventNames, "forge_choice"]
+        };
+        return this.snapshot();
+    }
+
     complete(): M0ForgePrototypeSnapshot {
         if (this.state.status === "idle") {
             this.enter();
@@ -77,7 +90,7 @@ export class M0ForgeRuntimeVm {
         this.state = {
             ...this.state,
             status: "completed" satisfies RuntimeStatus,
-            rewards: [{ itemId: "item_lingshi", amount: 32, bindRule: "bound" }],
+            rewards: [{ itemId: "灵石", amount: 32, bindRule: "绑定" }],
             eventNames: ["forge_run_enter", "forge_choice", "forge_run_complete"]
         };
 

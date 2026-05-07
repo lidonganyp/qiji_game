@@ -12,7 +12,7 @@ const meta: ApiRequestMeta = {
   configVersion: "2026.05.03.001",
   // Fixed MVP smoke timestamp keeps equipment output reproducible.
   timestamp: 1777800000000,
-  nonce: "mvp-equipment"
+  nonce: "mvp-equipment",
 };
 
 assetStore.addEquipment({
@@ -25,8 +25,8 @@ assetStore.addEquipment({
     levelReq: 1,
     bindRule: "bound",
     buildTags: ["crit"],
-    battleScore: 88
-  }
+    battleScore: 88,
+  },
 });
 
 const before = equipment.list({ meta });
@@ -34,25 +34,25 @@ assertOk(before.ok, "equipment list failed");
 
 const equipped = equipment.equip({
   meta: { ...meta, requestId: "mvp-equipment-equip-001" },
-  equipId: "equip_smoke_weapon_001"
+  equipId: "equip_smoke_weapon_001",
 });
 assertOk(equipped.ok, "equipment equip failed");
 
 const unequipped = equipment.unequip({
   meta: { ...meta, requestId: "mvp-equipment-unequip-001" },
-  equipId: "equip_smoke_weapon_001"
+  equipId: "equip_smoke_weapon_001",
 });
 assertOk(unequipped.ok, "equipment unequip failed");
 
 const decomposed = equipment.decompose({
   meta: { ...meta, requestId: "mvp-equipment-decompose-001" },
   equipIds: ["equip_smoke_weapon_001"],
-  confirmQuality: "orange"
+  confirmQuality: "orange",
 });
 assertOk(decomposed.ok, "equipment decompose failed");
 
 const current = snapshot.get({
-  meta: { ...meta, requestId: "mvp-equipment-snapshot-001" }
+  meta: { ...meta, requestId: "mvp-equipment-snapshot-001" },
 });
 assertOk(current.ok, "snapshot after equipment flow failed");
 
@@ -67,11 +67,11 @@ console.log(
       inventorySummary: current.data!.inventorySummary,
       backpackEquipmentCount: current.data!.equipment.backpack.length,
       ledgerSources: current.data!.ledgerDelta.map((entry) => entry.source),
-      ledgerCount: current.data!.ledgerSeq
+      ledgerCount: current.data!.ledgerSeq,
     },
     null,
-    2
-  )
+    2,
+  ),
 );
 
 function assertOk(condition: boolean, message: string): asserts condition {

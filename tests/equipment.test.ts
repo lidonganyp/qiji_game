@@ -9,7 +9,7 @@ const meta: ApiRequestMeta = {
   roleId: "role_equipment_001",
   configVersion: "2026.05.03.001",
   timestamp: 1777800000000,
-  nonce: "equipment"
+  nonce: "equipment",
 };
 
 describe("MVP equipment inventory flow", () => {
@@ -25,8 +25,8 @@ describe("MVP equipment inventory flow", () => {
         levelReq: 1,
         bindRule: "bound",
         buildTags: ["crit"],
-        battleScore: 88
-      }
+        battleScore: 88,
+      },
     });
     const equipment = new FakeEquipmentCloudFunction(assetStore);
     const snapshot = new FakeSnapshotCloudFunction(assetStore);
@@ -41,16 +41,16 @@ describe("MVP equipment inventory flow", () => {
     expect(equipped.data?.battleScoreDelta).toBe(88);
     expect(equipped.data?.ledgerEntries[0]).toMatchObject({
       source: "equipment",
-      itemId: "equip_weapon_001"
+      itemId: "equip_weapon_001",
     });
 
     const current = snapshot.get({ meta: { ...meta, requestId: "equipment-snapshot-001" } });
     expect(current.ok).toBe(true);
     expect(current.data?.inventorySummary).toMatchObject({ used: 0, free: 40 });
     expect(current.data?.equipment.backpack).toEqual([]);
-    expect(current.data?.equipment.slots.find((slot) => slot.slot === "main_weapon")?.equipment?.equipId).toBe(
-      "equip_weapon_001"
-    );
+    expect(
+      current.data?.equipment.slots.find((slot) => slot.slot === "main_weapon")?.equipment?.equipId,
+    ).toBe("equip_weapon_001");
     expect(current.data?.equipment.buildTags).toEqual(["crit"]);
   });
 
@@ -65,13 +65,19 @@ describe("MVP equipment inventory flow", () => {
         quality: "blue",
         levelReq: 1,
         bindRule: "bound",
-        battleScore: 11
-      }
+        battleScore: 11,
+      },
     });
     const equipment = new FakeEquipmentCloudFunction(assetStore);
 
-    const first = equipment.equip({ meta: { ...meta, requestId: "equipment-idem-001" }, equipId: "equip_boots_001" });
-    const second = equipment.equip({ meta: { ...meta, requestId: "equipment-idem-001" }, equipId: "equip_boots_001" });
+    const first = equipment.equip({
+      meta: { ...meta, requestId: "equipment-idem-001" },
+      equipId: "equip_boots_001",
+    });
+    const second = equipment.equip({
+      meta: { ...meta, requestId: "equipment-idem-001" },
+      equipId: "equip_boots_001",
+    });
 
     expect(first.ok).toBe(true);
     expect(second.ok).toBe(true);
@@ -92,37 +98,40 @@ describe("MVP equipment inventory flow", () => {
         quality: "purple",
         levelReq: 1,
         bindRule: "bound",
-        battleScore: 40
-      }
+        battleScore: 40,
+      },
     });
     const equipment = new FakeEquipmentCloudFunction(assetStore);
 
-    const equipped = equipment.equip({ meta: { ...meta, requestId: "equipment-equip-armor" }, equipId: "equip_armor_001" });
+    const equipped = equipment.equip({
+      meta: { ...meta, requestId: "equipment-equip-armor" },
+      equipId: "equip_armor_001",
+    });
     expect(equipped.ok).toBe(true);
     expect(
       equipment.decompose({
         meta: { ...meta, requestId: "equipment-decompose-equipped" },
         equipIds: ["equip_armor_001"],
-        confirmQuality: "purple"
-      })
+        confirmQuality: "purple",
+      }),
     ).toMatchObject({ ok: false, errorCode: "ERR_EQUIPMENT_EQUIPPED" });
 
     const unequipped = equipment.unequip({
       meta: { ...meta, requestId: "equipment-unequip-armor" },
-      equipId: "equip_armor_001"
+      equipId: "equip_armor_001",
     });
     expect(unequipped.ok).toBe(true);
 
     const decomposed = equipment.decompose({
       meta: { ...meta, requestId: "equipment-decompose-armor" },
       equipIds: ["equip_armor_001"],
-      confirmQuality: "purple"
+      confirmQuality: "purple",
     });
 
     expect(decomposed.ok).toBe(true);
     expect(decomposed.data?.removedEquipIds).toEqual(["equip_armor_001"]);
     expect(decomposed.data?.rewards).toEqual([
-      { itemId: "item_refine_stone", amount: 12, bindRule: "bound" }
+      { itemId: "item_refine_stone", amount: 12, bindRule: "bound" },
     ]);
     expect(decomposed.data?.assetSnapshot.equipment).toEqual([]);
   });

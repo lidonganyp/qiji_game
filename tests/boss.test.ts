@@ -6,7 +6,7 @@ import {
   calcBossReward,
   isBossExpired,
   isBossAttackable,
-  getCurrentPhase
+  getCurrentPhase,
 } from "../shared/domain/boss.js";
 import type { WorldBoss, BossPhase, BossDropSystem } from "../shared/types/world.types.js";
 
@@ -14,7 +14,7 @@ const SAMPLE_PHASES: BossPhase[] = [
   { hpPercent: 100, skillName: "冰霜吐息", skillDesc: "冰系范围伤害" },
   { hpPercent: 70, skillName: "寒冰护甲", skillDesc: "防御提升" },
   { hpPercent: 40, skillName: "狂暴", skillDesc: "攻击力大幅提升" },
-  { hpPercent: 10, skillName: "终局狂暴", skillDesc: "极限攻击" }
+  { hpPercent: 10, skillName: "终局狂暴", skillDesc: "极限攻击" },
 ];
 
 const SAMPLE_DROP_SYSTEM: BossDropSystem = {
@@ -22,9 +22,9 @@ const SAMPLE_DROP_SYSTEM: BossDropSystem = {
   rankRewards: [
     { topN: 1, bonusDropRate: 0.5, bonusItems: ["item_legendary_chest_01"] },
     { topN: 3, bonusDropRate: 0.3, bonusItems: ["item_purple_chest_01"] },
-    { topN: 10, bonusDropRate: 0.1, bonusItems: ["item_blue_chest_01"] }
+    { topN: 10, bonusDropRate: 0.1, bonusItems: ["item_blue_chest_01"] },
   ],
-  lastHitRewards: ["item_title_progress_01"]
+  lastHitRewards: ["item_title_progress_01"],
 };
 
 const SAMPLE_BOSS: WorldBoss = {
@@ -39,7 +39,7 @@ const SAMPLE_BOSS: WorldBoss = {
   phases: SAMPLE_PHASES,
   spawnSchedule: { times: ["12:30", "18:30"] },
   surviveMinutes: 30,
-  dropSystem: SAMPLE_DROP_SYSTEM
+  dropSystem: SAMPLE_DROP_SYSTEM,
 };
 
 describe("boss domain", () => {
@@ -166,11 +166,13 @@ describe("boss domain", () => {
   describe("calcBossReward", () => {
     it("gives rank 1 reward for top damager", () => {
       const damageMap = { player1: 5000, player2: 3000, player3: 2000 };
-      const result = calcBossReward(SAMPLE_DROP_SYSTEM, damageMap, "player1", { randomUnit: () => 0 });
+      const result = calcBossReward(SAMPLE_DROP_SYSTEM, damageMap, "player1", {
+        randomUnit: () => 0,
+      });
       expect(result.rank).toBe(1);
       expect(result.rewards.map((reward) => reward.itemId)).toEqual([
         "item_boss_token_01",
-        "item_legendary_chest_01"
+        "item_legendary_chest_01",
       ]);
     });
 
@@ -187,13 +189,17 @@ describe("boss domain", () => {
 
     it("respects rank bonus drop rate", () => {
       const damageMap = { player1: 5000 };
-      const missed = calcBossReward(SAMPLE_DROP_SYSTEM, damageMap, "player1", { randomUnit: () => 0.99 });
-      const hit = calcBossReward(SAMPLE_DROP_SYSTEM, damageMap, "player1", { randomUnit: () => 0.1 });
+      const missed = calcBossReward(SAMPLE_DROP_SYSTEM, damageMap, "player1", {
+        randomUnit: () => 0.99,
+      });
+      const hit = calcBossReward(SAMPLE_DROP_SYSTEM, damageMap, "player1", {
+        randomUnit: () => 0.1,
+      });
 
       expect(missed.rewards.map((reward) => reward.itemId)).toEqual(["item_boss_token_01"]);
       expect(hit.rewards.map((reward) => reward.itemId)).toEqual([
         "item_boss_token_01",
-        "item_legendary_chest_01"
+        "item_legendary_chest_01",
       ]);
     });
 
@@ -201,7 +207,7 @@ describe("boss domain", () => {
       const damageMap = { player1: 5000, player2: 3000 };
       const result = calcBossReward(SAMPLE_DROP_SYSTEM, damageMap, "player2", {
         lastHitPlayerId: "player2",
-        randomUnit: () => 1
+        randomUnit: () => 1,
       });
 
       expect(result.rewards.map((reward) => reward.itemId)).toContain("item_title_progress_01");
@@ -229,7 +235,7 @@ describe("boss domain", () => {
     it("returns true for expired status", () => {
       const state: ReturnType<typeof createBossState> = {
         ...createBossState(SAMPLE_BOSS, 1000),
-        status: "expired"
+        status: "expired",
       };
       expect(isBossExpired(state, 1000)).toBe(true);
     });

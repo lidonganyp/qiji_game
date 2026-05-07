@@ -11,7 +11,7 @@ describe("P0 equipment build config", () => {
       "counter",
       "crit",
       "fire_rain",
-      "leech"
+      "leech",
     ]);
 
     for (const build of builds) {

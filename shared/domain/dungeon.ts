@@ -27,7 +27,7 @@ const LAYER_BONUS: Record<DungeonLayer, number> = {
   IV: 20,
   V: 35,
   VI: 55,
-  VII: 80
+  VII: 80,
 };
 
 export function calculateDungeonScore(input: DungeonScoreInput): DungeonScoreResult {
@@ -56,8 +56,8 @@ export function calculateDungeonScore(input: DungeonScoreInput): DungeonScoreRes
       timeScore,
       deathPenalty,
       comboScore,
-      layerBonus
-    }
+      layerBonus,
+    },
   };
 }
 
@@ -76,7 +76,7 @@ export interface BloodShadowGradeRule {
 
 export function calculateBloodShadowGrade(
   input: BloodShadowGradeInput,
-  rules: readonly BloodShadowGradeRule[]
+  rules: readonly BloodShadowGradeRule[],
 ): DungeonGrade {
   const sorted = [...rules].sort((a, b) => {
     const gradeOrder: Record<DungeonGrade, number> = { S: 0, A: 1, B: 2, C: 3 };
@@ -112,9 +112,7 @@ export interface DemonAbyssWaveResult {
   bonusMultiplier: number;
 }
 
-export function calculateDemonAbyssRewards(
-  input: DemonAbyssWaveInput
-): DemonAbyssWaveResult {
+export function calculateDemonAbyssRewards(input: DemonAbyssWaveInput): DemonAbyssWaveResult {
   let totalExp = 0;
   let totalGold = 0;
   let bonusTriggered = false;
@@ -172,7 +170,7 @@ export function calculateRedFlameScore(input: RedFlameScoreInput): RedFlameScore
 
   const totalScore = Math.max(
     0,
-    killScore + assistScore - deathPenalty + survivalScore + comboScore + guardBonus
+    killScore + assistScore - deathPenalty + survivalScore + comboScore + guardBonus,
   );
 
   return {
@@ -183,8 +181,8 @@ export function calculateRedFlameScore(input: RedFlameScoreInput): RedFlameScore
       deathPenalty,
       survivalScore,
       comboScore,
-      guardBonus
-    }
+      guardBonus,
+    },
   };
 }
 
@@ -196,9 +194,7 @@ export interface ElementTrialDamageInput {
   isWeaknessElement: boolean;
 }
 
-export function calculateElementTrialDamage(
-  input: ElementTrialDamageInput
-): number {
+export function calculateElementTrialDamage(input: ElementTrialDamageInput): number {
   const levelDiff = input.playerElementLevel - input.recommendedElementLevel;
   const levelMultiplier = 1 + Math.max(-0.5, Math.min(0.5, levelDiff * 0.1));
 
@@ -209,10 +205,7 @@ export function calculateElementTrialDamage(
   return Math.floor(input.baseDamage * levelMultiplier * resistMultiplier * weaknessMultiplier);
 }
 
-export function getDungeonLayerByLevel(
-  level: number,
-  rebirth: number
-): DungeonLayer {
+export function getDungeonLayerByLevel(level: number, rebirth: number): DungeonLayer {
   const effectiveLevel = level + rebirth * 200;
 
   if (effectiveLevel >= 450) return "VII";
@@ -224,10 +217,7 @@ export function getDungeonLayerByLevel(
   return "I";
 }
 
-export function getLayerRewardDecay(
-  playerLayer: DungeonLayer,
-  targetLayer: DungeonLayer
-): number {
+export function getLayerRewardDecay(playerLayer: DungeonLayer, targetLayer: DungeonLayer): number {
   const layerOrder: DungeonLayer[] = ["I", "II", "III", "IV", "V", "VI", "VII"];
   const playerIndex = layerOrder.indexOf(playerLayer);
   const targetIndex = layerOrder.indexOf(targetLayer);

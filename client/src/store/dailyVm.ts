@@ -1,9 +1,12 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  DailyTaskUpdateRequest, DailyTaskUpdateResponse,
-  DailyTaskClaimRequest, DailyTaskClaimResponse,
-  OfflineGainCalcRequest, OfflineGainCalcResponse,
-  DailyTaskProgress
+  DailyTaskUpdateRequest,
+  DailyTaskUpdateResponse,
+  DailyTaskClaimRequest,
+  DailyTaskClaimResponse,
+  OfflineGainCalcRequest,
+  OfflineGainCalcResponse,
+  DailyTaskProgress,
 } from "../../../shared/types/daily.types.js";
 
 export interface DailyAdapter {
@@ -22,12 +25,15 @@ export interface DailyVmState {
 
 export class DailyVm {
   private state: DailyVmState = {
-    tasks: [], activityPoints: 0, lastClaim: null, offlineGains: null
+    tasks: [],
+    activityPoints: 0,
+    lastClaim: null,
+    offlineGains: null,
   };
 
   constructor(
     private readonly adapter: DailyAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
   snapshot(): DailyVmState {

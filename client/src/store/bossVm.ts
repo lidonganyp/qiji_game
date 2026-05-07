@@ -12,9 +12,19 @@ interface BossRewardResponse {
 
 export interface BossAdapter {
   spawn(request: { meta: { roleId: string }; bossId: string }): ApiResult<{ boss: BossState }>;
-  attack(request: { meta: { roleId: string }; bossId: string; power: number }): ApiResult<{ boss: BossState; damageDealt: number }>;
-  state(request: { meta: { roleId: string }; bossId: string }): ApiResult<{ boss: BossState | null }>;
-  reward(request: { meta: { roleId: string; timestamp?: number }; bossId: string }): ApiResult<BossRewardResponse>;
+  attack(request: {
+    meta: { roleId: string };
+    bossId: string;
+    power: number;
+  }): ApiResult<{ boss: BossState; damageDealt: number }>;
+  state(request: {
+    meta: { roleId: string };
+    bossId: string;
+  }): ApiResult<{ boss: BossState | null }>;
+  reward(request: {
+    meta: { roleId: string; timestamp?: number };
+    bossId: string;
+  }): ApiResult<BossRewardResponse>;
 }
 
 export type BossVmStatus = "idle" | "spawned" | "fighting" | "dead" | "rewarded" | "error";
@@ -31,10 +41,12 @@ export class BossVm {
 
   constructor(
     private readonly adapter: BossAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
-  snapshot(): BossVmState { return { ...this.state }; }
+  snapshot(): BossVmState {
+    return { ...this.state };
+  }
 
   spawn(bossId: string): BossVmState {
     const result = this.adapter.spawn({ meta: this.metaFactory(), bossId });

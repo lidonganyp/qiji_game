@@ -1,14 +1,12 @@
 import { describe, it, expect } from "vitest";
 import {
   createPetState,
-  getPetDefinition,
   addPet,
   activatePet,
   deactivatePet,
   getUpgradeCost,
   upgradePet,
   getActivePetBonuses,
-  PET_DEFINITIONS
 } from "../shared/domain/pet.js";
 import { FakePetCloudFunction } from "../server/cloudfunctions/pet/index.js";
 
@@ -120,7 +118,7 @@ describe("Pet Domain", () => {
       roleId: "role_pet_cloud_001",
       configVersion: "2026.05.03.001",
       timestamp: 1777800000000,
-      nonce: "pet"
+      nonce: "pet",
     };
 
     it("keeps repeated upgrade requests idempotent", () => {
@@ -132,7 +130,9 @@ describe("Pet Domain", () => {
       const listed = pet.list({ meta: { ...meta, requestId: "pet-list-after-upgrade" } });
 
       expect(first).toEqual(second);
-      expect(listed.data?.state.pets.find((item) => item.petId === "pet_black_crystal")?.level).toBe(2);
+      expect(
+        listed.data?.state.pets.find((item) => item.petId === "pet_black_crystal")?.level,
+      ).toBe(2);
     });
 
     it("rejects conflicting pet upgrade idempotency keys", () => {
@@ -143,7 +143,7 @@ describe("Pet Domain", () => {
       expect(pet.upgrade({ meta, petId: "pet_black_crystal" }).ok).toBe(true);
       expect(pet.upgrade({ meta, petId: "pet_holy_wing" })).toMatchObject({
         ok: false,
-        errorCode: "ERR_PET_IDEMPOTENCY_CONFLICT"
+        errorCode: "ERR_PET_IDEMPOTENCY_CONFLICT",
       });
     });
   });

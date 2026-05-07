@@ -12,7 +12,7 @@ const meta: ApiRequestMeta = {
   roleId: "role_refine_001",
   configVersion: "2026.05.03.001",
   timestamp: 1777800000000,
-  nonce: "refine"
+  nonce: "refine",
 };
 
 describe("MVP equipment refine", () => {
@@ -26,19 +26,19 @@ describe("MVP equipment refine", () => {
       config: refineConfig({ refineLevel: 1, successRate: 1, amount: 1, failRule: "keep" }),
       operationId: "refine:unit:+1",
       seed: "unit:+1",
-      createdAt: 1777800000000
+      createdAt: 1777800000000,
     });
 
     expect(result.ok).toBe(true);
     expect(result.ok && result.success).toBe(true);
     expect(result.ok && result.resolvedLevel).toBe(1);
     expect(result.ok && result.state.inventory).toEqual([
-      { itemId: "item_refine_stone", amount: 2, bindRule: "bound" }
+      { itemId: "item_refine_stone", amount: 2, bindRule: "bound" },
     ]);
     expect(result.ok && result.ledgerEntries[0]).toMatchObject({
       source: "refine",
       itemId: "item_refine_stone",
-      amount: -1
+      amount: -1,
     });
   });
 
@@ -53,7 +53,7 @@ describe("MVP equipment refine", () => {
       config,
       operationId: "refine:unit:idempotent",
       seed: "unit:idempotent",
-      createdAt: 1777800000000
+      createdAt: 1777800000000,
     });
     expect(first.ok).toBe(true);
 
@@ -64,13 +64,13 @@ describe("MVP equipment refine", () => {
       config,
       operationId: "refine:unit:idempotent",
       seed: "unit:idempotent",
-      createdAt: 1777800000001
+      createdAt: 1777800000001,
     });
 
     expect(second.ok).toBe(true);
     expect(second.ok && second.applied).toBe(false);
     expect(second.ok && second.state.inventory).toEqual([
-      { itemId: "item_refine_stone", amount: 2, bindRule: "bound" }
+      { itemId: "item_refine_stone", amount: 2, bindRule: "bound" },
     ]);
     expect(second.ok && second.state.ledger).toHaveLength(1);
   });
@@ -83,7 +83,7 @@ describe("MVP equipment refine", () => {
       config: refineConfig({ refineLevel: 1, successRate: 1, amount: 1, failRule: "keep" }),
       operationId: "refine:unit:not-enough",
       seed: "unit:not-enough",
-      createdAt: 1777800000000
+      createdAt: 1777800000000,
     });
 
     expect(result).toMatchObject({ ok: false, errorCode: "ERR_ASSET_NOT_ENOUGH" });
@@ -95,10 +95,16 @@ describe("MVP equipment refine", () => {
       state,
       equipId: "equip_refine_001",
       targetLevel: 10,
-      config: refineConfig({ refineLevel: 10, successRate: 0, amount: 50, failRule: "downgrade", blessRequired: 30 }),
+      config: refineConfig({
+        refineLevel: 10,
+        successRate: 0,
+        amount: 50,
+        failRule: "downgrade",
+        blessRequired: 30,
+      }),
       operationId: "refine:unit:+10-fail",
       seed: "unit:+10-fail",
-      createdAt: 1777800000000
+      createdAt: 1777800000000,
     });
 
     expect(result.ok).toBe(true);
@@ -118,15 +124,15 @@ describe("MVP equipment refine", () => {
         quality: "orange",
         levelReq: 1,
         bindRule: "bound",
-        battleScore: 88
-      }
+        battleScore: 88,
+      },
     });
     assetStore.grantRewards({
       roleId: meta.roleId,
       rewards: [{ itemId: "item_refine_stone", amount: 3, bindRule: "bound" }],
       source: "gm",
       operationId: "gm:grant-refine-stone",
-      createdAt: 1777800000000
+      createdAt: 1777800000000,
     });
 
     const refine = new FakeRefineCloudFunction(loadConfigRecords("config-data/json"), assetStore);
@@ -138,15 +144,17 @@ describe("MVP equipment refine", () => {
     expect(result.data?.resolvedLevel).toBe(1);
     expect(duplicate.ok).toBe(true);
     expect(duplicate.data?.applied).toBe(false);
-    expect(duplicate.data?.assetSnapshot.ledger.filter((entry) => entry.source === "refine")).toHaveLength(1);
+    expect(
+      duplicate.data?.assetSnapshot.ledger.filter((entry) => entry.source === "refine"),
+    ).toHaveLength(1);
   });
 });
 
 function createRefineState(input: { stones: number; refineLevel: number; blessValue?: number }) {
   const state = createPlayerAssetState("role_refine_001");
-  state.inventory = [{ itemId: "item_refine_stone", amount: input.stones, bindRule: "bound" as const }].filter(
-    (stack) => stack.amount > 0
-  );
+  state.inventory = [
+    { itemId: "item_refine_stone", amount: input.stones, bindRule: "bound" as const },
+  ].filter((stack) => stack.amount > 0);
   state.equipment = [
     createEquipmentInstance({
       equipId: "equip_refine_001",
@@ -155,8 +163,8 @@ function createRefineState(input: { stones: number; refineLevel: number; blessVa
       quality: "orange",
       levelReq: 1,
       bindRule: "bound",
-      battleScore: 88
-    })
+      battleScore: 88,
+    }),
   ];
   state.equipment[0]!.refineLevel = input.refineLevel;
   state.equipment[0]!.blessValue = input.blessValue ?? 0;
@@ -178,6 +186,6 @@ function refineConfig(input: {
     costItems: [{ itemId: "item_refine_stone", amount: input.amount }],
     costCurrency: {},
     failRule: input.failRule,
-    blessRequired: input.blessRequired
+    blessRequired: input.blessRequired,
   };
 }

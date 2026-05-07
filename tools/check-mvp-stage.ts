@@ -17,10 +17,22 @@ const checks: CheckResult[] = [
   checkPath("refine types", join(root, "shared", "types", "refine.types.ts")),
   checkPath("in-memory asset store", join(root, "server", "runtime", "inMemoryAssetStore.ts")),
   checkPath("forge asset grant", join(root, "server", "cloudfunctions", "forge", "index.ts")),
-  checkPath("payment sandbox cloudfunction", join(root, "server", "cloudfunctions", "payment", "index.ts")),
-  checkPath("share card cloudfunction", join(root, "server", "cloudfunctions", "share", "index.ts")),
-  checkPath("snapshot cloudfunction", join(root, "server", "cloudfunctions", "snapshot", "index.ts")),
-  checkPath("equipment cloudfunction", join(root, "server", "cloudfunctions", "equipment", "index.ts")),
+  checkPath(
+    "payment sandbox cloudfunction",
+    join(root, "server", "cloudfunctions", "payment", "index.ts"),
+  ),
+  checkPath(
+    "share card cloudfunction",
+    join(root, "server", "cloudfunctions", "share", "index.ts"),
+  ),
+  checkPath(
+    "snapshot cloudfunction",
+    join(root, "server", "cloudfunctions", "snapshot", "index.ts"),
+  ),
+  checkPath(
+    "equipment cloudfunction",
+    join(root, "server", "cloudfunctions", "equipment", "index.ts"),
+  ),
   checkPath("refine cloudfunction", join(root, "server", "cloudfunctions", "refine", "index.ts")),
   checkPath("analytics collector", join(root, "server", "runtime", "analyticsCollector.ts")),
   checkPath("payment sandbox smoke", join(root, "tools", "mvp-payment-smoke.ts")),
@@ -37,12 +49,12 @@ const checks: CheckResult[] = [
   checkPath("snapshot tests", join(root, "tests", "snapshot.test.ts")),
   checkPath(
     "Cocos forge runtime VM",
-    join(root, "client", "assets", "script", "game", "forge", "M0ForgeRuntimeVm.ts")
+    join(root, "client", "assets", "script", "game", "forge", "M0ForgeRuntimeVm.ts"),
   ),
   checkFileIncludes(
     "Cocos panel uses runtime VM",
     join(root, "client", "assets", "script", "game", "forge", "M0ForgeRuntimePanel.ts"),
-    "M0ForgeRuntimeVm"
+    "M0ForgeRuntimeVm",
   ),
   checkPackageScript("mvp:payment"),
   checkPackageScript("mvp:share"),
@@ -56,13 +68,13 @@ const checks: CheckResult[] = [
   checkFileIncludes(
     "forge complete returns asset snapshot",
     join(root, "shared", "types", "forge.types.ts"),
-    "assetSnapshot"
+    "assetSnapshot",
   ),
   checkFileIncludes(
     "config semantic validation",
     join(root, "tools", "config-pub", "validate.ts"),
-    "checkSemanticRules"
-  )
+    "checkSemanticRules",
+  ),
 ];
 
 const failed = checks.filter((check) => !check.ok);
@@ -76,7 +88,7 @@ function checkPath(name: string, path: string): CheckResult {
   return {
     name,
     ok: existsSync(path),
-    detail: path
+    detail: path,
   };
 }
 
@@ -93,7 +105,7 @@ function checkPackageScript(scriptName: string): CheckResult {
   return {
     name: `package script ${scriptName}`,
     ok: typeof payload.scripts?.[scriptName] === "string",
-    detail: `package.json scripts.${scriptName}`
+    detail: `package.json scripts.${scriptName}`,
   };
 }
 
@@ -107,7 +119,7 @@ function checkConfigRecord(recordId: string): CheckResult {
   return {
     name: `config record ${recordId}`,
     ok: content.includes(`"id": "${recordId}"`),
-    detail: configPath
+    detail: configPath,
   };
 }
 
@@ -119,6 +131,6 @@ function checkFileIncludes(name: string, path: string, expected: string): CheckR
   return {
     name,
     ok: readFileSync(path, "utf8").includes(expected),
-    detail: path
+    detail: path,
   };
 }

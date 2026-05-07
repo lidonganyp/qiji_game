@@ -165,7 +165,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "0021cb5a-e4f0-4709-b0b6-5e21875720b7@f9941",
+      "__uuid__": "33759cec-ef3c-4cbb-af06-ead4bf0794f0@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -545,7 +545,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "1ac049d7-c899-492a-89a7-4e8d85ce4cb1@f9941",
+      "__uuid__": "22cd7051-87c6-4a32-8025-d2fb4e19243c@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 3,
@@ -810,7 +810,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "a2001856-24f5-4ac7-9309-1207a3210cd8@f9941",
+      "__uuid__": "e11c63a4-a502-4a0f-8bfc-811e98d60402@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -839,7 +839,7 @@
     "node": {
       "__id__": 8
     },
-    "_enabled": true,
+    "_enabled": false,
     "__prefab": {
       "__id__": 40
     },
@@ -863,7 +863,7 @@
     "node": {
       "__id__": 8
     },
-    "_enabled": true,
+    "_enabled": false,
     "__prefab": {
       "__id__": 42
     },

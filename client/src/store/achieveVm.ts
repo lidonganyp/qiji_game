@@ -1,10 +1,14 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  AchievementUpdateRequest, AchievementUpdateResponse,
-  CheckInRequest, CheckInResponse,
-  BattlePassExpRequest, BattlePassExpResponse,
-  BattlePassClaimRequest, BattlePassClaimResponse,
-  AchievementProgress
+  AchievementUpdateRequest,
+  AchievementUpdateResponse,
+  CheckInRequest,
+  CheckInResponse,
+  BattlePassExpRequest,
+  BattlePassExpResponse,
+  BattlePassClaimRequest,
+  BattlePassClaimResponse,
+  AchievementProgress,
 } from "../../../shared/types/achieve.types.js";
 
 export interface AchieveAdapter {
@@ -29,27 +33,36 @@ export interface AchieveVmState {
 
 export class AchieveVm {
   private state: AchieveVmState = {
-    achievements: [], totalPoints: 0,
-    checkInDay: 1, checkedInDays: [],
-    battlePassLevel: 1, battlePassExp: 0, hasPremium: false,
-    lastCheckIn: null, lastBattlePassClaim: null
+    achievements: [],
+    totalPoints: 0,
+    checkInDay: 1,
+    checkedInDays: [],
+    battlePassLevel: 1,
+    battlePassExp: 0,
+    hasPremium: false,
+    lastCheckIn: null,
+    lastBattlePassClaim: null,
   };
 
   constructor(
     private readonly adapter: AchieveAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
   snapshot(): AchieveVmState {
     return {
       ...this.state,
       achievements: [...this.state.achievements],
-      checkedInDays: [...this.state.checkedInDays]
+      checkedInDays: [...this.state.checkedInDays],
     };
   }
 
   updateAchievement(achievementId: string, increment: number): AchieveVmState {
-    const result = this.adapter.updateAchievement({ meta: this.metaFactory(), achievementId, increment });
+    const result = this.adapter.updateAchievement({
+      meta: this.metaFactory(),
+      achievementId,
+      increment,
+    });
     if (!result.ok || !result.data) {
       this.state = { ...this.state, errorCode: result.errorCode };
       return this.snapshot();
@@ -73,7 +86,7 @@ export class AchieveVm {
       ...this.state,
       checkInDay: result.data.nextDay,
       checkedInDays: [...this.state.checkedInDays, result.data.day],
-      lastCheckIn: result.data
+      lastCheckIn: result.data,
     };
     return this.snapshot();
   }
@@ -87,7 +100,7 @@ export class AchieveVm {
     this.state = {
       ...this.state,
       battlePassLevel: result.data.newLevel,
-      battlePassExp: result.data.currentExp
+      battlePassExp: result.data.currentExp,
     };
     return this.snapshot();
   }

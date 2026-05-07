@@ -1,11 +1,16 @@
 import type { ApiResult } from "../../../shared/types/api.types.js";
-import { FakeMailCloudFunction } from "../../../server/cloudfunctions/mail/index.js";
+import { type FakeMailCloudFunction } from "../../../server/cloudfunctions/mail/index.js";
 import type {
-  MailListRequest, MailListResponse,
-  MailReadRequest, MailReadResponse,
-  MailClaimAttachmentRequest, MailClaimAttachmentResponse,
-  MailClaimAllRequest, MailClaimAllResponse,
-  MailDeleteRequest, MailDeleteResponse
+  MailListRequest,
+  MailListResponse,
+  MailReadRequest,
+  MailReadResponse,
+  MailClaimAttachmentRequest,
+  MailClaimAttachmentResponse,
+  MailClaimAllRequest,
+  MailClaimAllResponse,
+  MailDeleteRequest,
+  MailDeleteResponse,
 } from "../../../shared/types/mail.types.js";
 
 export class MailApiAdapter {

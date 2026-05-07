@@ -22,9 +22,7 @@ export interface ResolveForgeChoiceResult {
   source: ForgeChoiceSource;
 }
 
-export function resolveForgeChoice(
-  input: ResolveForgeChoiceInput
-): ResolveForgeChoiceResult {
+export function resolveForgeChoice(input: ResolveForgeChoiceInput): ResolveForgeChoiceResult {
   if (input.choices.length !== 3) {
     throw new Error("forge choice resolution expects exactly three choices");
   }
@@ -42,7 +40,7 @@ export function resolveForgeChoice(
   const index = pickWeightedIndex(input.choices, input.seed);
   return {
     choiceId: input.choices[index].choiceId,
-    source: "deterministic_weighted"
+    source: "deterministic_weighted",
   };
 }
 
@@ -51,4 +49,3 @@ function assertChoiceExists(choices: readonly ForgeChoice[], choiceId: string): 
     throw new Error(`unknown forge choice: ${choiceId}`);
   }
 }
-

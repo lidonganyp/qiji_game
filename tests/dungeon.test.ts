@@ -1,8 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import {
-  calculateDungeonScore,
-  calculateBloodShadowGrade
-} from "../shared/domain/dungeon.js";
+import { calculateDungeonScore, calculateBloodShadowGrade } from "../shared/domain/dungeon.js";
 
 vi.mock("wx-server-sdk", () => ({
   default: {
@@ -12,11 +9,11 @@ vi.mock("wx-server-sdk", () => ({
     database: () => ({
       command: {
         gte: (value: unknown) => value,
-        in: (value: unknown) => value
+        in: (value: unknown) => value,
       },
-      collection: () => ({})
-    })
-  }
+      collection: () => ({}),
+    }),
+  },
 }));
 
 import { FakeDungeonCloudFunction } from "../server/cloudfunctions/dungeon/index.js";
@@ -28,7 +25,7 @@ const meta: ApiRequestMeta = {
   roleId: "role_dungeon_001",
   configVersion: "2026.05.03.001",
   timestamp: 1777800000000,
-  nonce: "dungeon"
+  nonce: "dungeon",
 };
 
 describe("dungeon domain", () => {
@@ -40,7 +37,7 @@ describe("dungeon domain", () => {
         deaths: 0,
         comboPeak: 60,
         comboThreshold: 50,
-        layer: "VII"
+        layer: "VII",
       });
       expect(result.grade).toBe("S");
       expect(result.score).toBeGreaterThanOrEqual(90);
@@ -53,7 +50,7 @@ describe("dungeon domain", () => {
         deaths: 5,
         comboPeak: 5,
         comboThreshold: 50,
-        layer: "I"
+        layer: "I",
       });
       expect(result.grade).toBe("C");
     });
@@ -65,7 +62,7 @@ describe("dungeon domain", () => {
         deaths: 0,
         comboPeak: 30,
         comboThreshold: 50,
-        layer: "III"
+        layer: "III",
       });
       const withDeath = calculateDungeonScore({
         timeElapsedSec: 100,
@@ -73,7 +70,7 @@ describe("dungeon domain", () => {
         deaths: 3,
         comboPeak: 30,
         comboThreshold: 50,
-        layer: "III"
+        layer: "III",
       });
       expect(noDeath.score).toBeGreaterThan(withDeath.score);
       expect(noDeath.breakdown.deathPenalty).toBe(0);
@@ -87,7 +84,7 @@ describe("dungeon domain", () => {
         deaths: 0,
         comboPeak: 30,
         comboThreshold: 50,
-        layer: "I"
+        layer: "I",
       });
       const layer7 = calculateDungeonScore({
         timeElapsedSec: 100,
@@ -95,7 +92,7 @@ describe("dungeon domain", () => {
         deaths: 0,
         comboPeak: 30,
         comboThreshold: 50,
-        layer: "VII"
+        layer: "VII",
       });
       expect(layer7.breakdown.layerBonus).toBeGreaterThan(layer1.breakdown.layerBonus);
     });
@@ -107,7 +104,7 @@ describe("dungeon domain", () => {
         deaths: 0,
         comboPeak: 0,
         comboThreshold: 50,
-        layer: "I"
+        layer: "I",
       });
       const slow = calculateDungeonScore({
         timeElapsedSec: 432,
@@ -115,7 +112,7 @@ describe("dungeon domain", () => {
         deaths: 0,
         comboPeak: 0,
         comboThreshold: 50,
-        layer: "I"
+        layer: "I",
       });
       expect(fast.breakdown.timeScore).toBeGreaterThan(slow.breakdown.timeScore);
     });
@@ -127,7 +124,7 @@ describe("dungeon domain", () => {
         deaths: 0,
         comboPeak: 50,
         comboThreshold: 50,
-        layer: "I"
+        layer: "I",
       });
       const lowCombo = calculateDungeonScore({
         timeElapsedSec: 100,
@@ -135,7 +132,7 @@ describe("dungeon domain", () => {
         deaths: 0,
         comboPeak: 10,
         comboThreshold: 50,
-        layer: "I"
+        layer: "I",
       });
       expect(highCombo.breakdown.comboScore).toBeGreaterThan(lowCombo.breakdown.comboScore);
     });
@@ -147,7 +144,7 @@ describe("dungeon domain", () => {
         deaths: 10,
         comboPeak: 0,
         comboThreshold: 50,
-        layer: "I"
+        layer: "I",
       });
       expect(result.score).toBeGreaterThanOrEqual(0);
     });
@@ -161,7 +158,7 @@ describe("dungeon domain", () => {
           deaths: 0,
           comboPeak: 25,
           comboThreshold: 50,
-          layer
+          layer,
         });
         expect(result.breakdown.layerBonus).toBeGreaterThanOrEqual(0);
       }
@@ -177,15 +174,15 @@ describe("dungeon domain", () => {
       dungeon.action({
         meta: { ...meta, requestId: "dungeon-action-001", timestamp: meta.timestamp + 10000 },
         runId: entered.data!.runId,
-        action: "combo"
+        action: "combo",
       });
       const first = dungeon.complete({
         meta: { ...meta, requestId: "dungeon-complete-001", timestamp: meta.timestamp + 20000 },
-        runId: entered.data!.runId
+        runId: entered.data!.runId,
       });
       const second = dungeon.complete({
         meta: { ...meta, requestId: "dungeon-complete-002", timestamp: meta.timestamp + 30000 },
-        runId: entered.data!.runId
+        runId: entered.data!.runId,
       });
 
       expect(first.ok).toBe(true);
@@ -202,13 +199,13 @@ describe("dungeon domain", () => {
       { grade: "S" as DungeonGrade, timeThresholdSec: 180, maxDeaths: 0, minComboPeak: 50 },
       { grade: "A" as DungeonGrade, timeThresholdSec: 300, maxDeaths: 1, minComboPeak: 30 },
       { grade: "B" as DungeonGrade, timeThresholdSec: 420, maxDeaths: 2, minComboPeak: 10 },
-      { grade: "C" as DungeonGrade, timeThresholdSec: 480, maxDeaths: 99, minComboPeak: 0 }
+      { grade: "C" as DungeonGrade, timeThresholdSec: 480, maxDeaths: 99, minComboPeak: 0 },
     ];
 
     it("gives S grade for fast, no death, high combo", () => {
       const grade = calculateBloodShadowGrade(
         { timeElapsedSec: 150, deaths: 0, comboPeak: 60 },
-        rules
+        rules,
       );
       expect(grade).toBe("S");
     });
@@ -216,7 +213,7 @@ describe("dungeon domain", () => {
     it("gives A grade for decent run", () => {
       const grade = calculateBloodShadowGrade(
         { timeElapsedSec: 250, deaths: 1, comboPeak: 35 },
-        rules
+        rules,
       );
       expect(grade).toBe("A");
     });
@@ -224,7 +221,7 @@ describe("dungeon domain", () => {
     it("gives C grade for slow run", () => {
       const grade = calculateBloodShadowGrade(
         { timeElapsedSec: 460, deaths: 3, comboPeak: 5 },
-        rules
+        rules,
       );
       expect(grade).toBe("C");
     });

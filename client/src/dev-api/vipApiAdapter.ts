@@ -1,9 +1,12 @@
 import type { ApiResult } from "../../../shared/types/api.types.js";
-import { FakeVipCloudFunction } from "../../../server/cloudfunctions/vip/index.js";
+import { type FakeVipCloudFunction } from "../../../server/cloudfunctions/vip/index.js";
 import type {
-  VipListRequest, VipListResponse,
-  VipRechargeRequest, VipRechargeResponse,
-  VipClaimDailyRequest, VipClaimDailyResponse
+  VipListRequest,
+  VipListResponse,
+  VipRechargeRequest,
+  VipRechargeResponse,
+  VipClaimDailyRequest,
+  VipClaimDailyResponse,
 } from "../../../shared/types/vip.types.js";
 
 export class VipApiAdapter {

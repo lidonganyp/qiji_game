@@ -1,5 +1,10 @@
 import type { ApiRequestMeta } from "./api.types.js";
-import type { AssetLedgerEntry, AssetStack, EquipmentInstance, PlayerAssetState } from "./asset.types.js";
+import type {
+  AssetLedgerEntry,
+  AssetStack,
+  EquipmentInstance,
+  PlayerAssetState,
+} from "./asset.types.js";
 
 export interface RefineAttemptRequest {
   meta: ApiRequestMeta;

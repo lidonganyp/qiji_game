@@ -44,30 +44,35 @@ export class M0ForgePrototypeViewComp extends Component {
     eventLabel: Label | null = null;
 
     render(snapshot: M0ForgePrototypeSnapshot) {
-        this.setText(this.statusLabel, snapshot.errorCode ?? snapshot.status);
+        const statusText: Record<string, string> = {
+            idle: "待机", entered: "进炉中", chosen: "已选路线",
+            completed: "锻造完成", error: "异常"
+        };
+        const code = snapshot.errorCode ?? snapshot.status;
+        this.setText(this.statusLabel, `状态：${statusText[code] ?? code}`);
         this.setText(
             this.stageLabel,
             snapshot.stageNo
-                ? `stage ${snapshot.stageNo} / ${snapshot.durationSec ?? 0}s`
-                : "stage pending"
+                ? `第 ${snapshot.stageNo} 阶段 / ${snapshot.durationSec ?? 0} 秒`
+                : "阶段待定"
         );
         this.setText(this.choicesLabel, this.formatChoices(snapshot));
         this.setText(this.rewardLabel, this.formatRewards(snapshot));
-        this.setText(this.eventLabel, snapshot.eventNames.join(" -> "));
+        this.setText(this.eventLabel, snapshot.eventNames.join(" → "));
     }
 
     private formatChoices(snapshot: M0ForgePrototypeSnapshot): string {
         if (snapshot.choices.length === 0) {
-            return "choices pending";
+            return "路线待定";
         }
 
         return snapshot.choices
             .map((choice) => {
                 const marks = [
-                    choice.recommended ? "recommended" : "",
-                    choice.choiceId === snapshot.selectedChoiceId ? "selected" : ""
+                    choice.recommended ? "推荐" : "",
+                    choice.choiceId === snapshot.selectedChoiceId ? "已选" : ""
                 ].filter(Boolean);
-                const suffix = marks.length > 0 ? ` (${marks.join(", ")})` : "";
+                const suffix = marks.length > 0 ? `【${marks.join("/")}】` : "";
                 return `${choice.textKey}${suffix}`;
             })
             .join("\n");
@@ -75,11 +80,11 @@ export class M0ForgePrototypeViewComp extends Component {
 
     private formatRewards(snapshot: M0ForgePrototypeSnapshot): string {
         if (snapshot.rewards.length === 0) {
-            return "rewards pending";
+            return "奖励待定";
         }
 
         return snapshot.rewards
-            .map((reward) => `${reward.itemId} x${reward.amount} [${reward.bindRule}]`)
+            .map((reward) => `${reward.itemId} ×${reward.amount}（${reward.bindRule}）`)
             .join("\n");
     }
 

@@ -14,7 +14,7 @@ import {
   calculateMailExpiry,
   getMailMaxCapacity,
   getMailAttachmentMaxCount,
-  getLeaderboardUpdateInterval
+  getLeaderboardUpdateInterval,
 } from "../shared/domain/retention.js";
 import { FakeRetentionCloudFunction } from "../server/cloudfunctions/retention/index.js";
 import { InMemoryAssetStore } from "../server/runtime/inMemoryAssetStore.js";
@@ -31,8 +31,13 @@ describe("retention domain", () => {
 
     it("returns null when all steps completed", () => {
       const allSteps = [
-        "class_select", "first_chop", "first_combo",
-        "first_equip", "first_refine", "power_display", "map_nav"
+        "class_select",
+        "first_chop",
+        "first_combo",
+        "first_equip",
+        "first_refine",
+        "power_display",
+        "map_nav",
       ];
       expect(isTutorialComplete(allSteps)).toBe(true);
       expect(getNextTutorialStep(allSteps)).toBeNull();
@@ -139,7 +144,7 @@ describe("retention domain", () => {
         hasRankingChange: false,
         hasShopDiscount: false,
         hasAchievementProgress: false,
-        guildAbyssOpen: false
+        guildAbyssOpen: false,
       });
       expect(rules.length).toBe(1);
       expect(rules[0].entryKey).toBe("backpack_full");
@@ -161,7 +166,7 @@ describe("retention domain", () => {
         hasRankingChange: false,
         hasShopDiscount: false,
         hasAchievementProgress: false,
-        guildAbyssOpen: false
+        guildAbyssOpen: false,
       });
       expect(rules.length).toBe(5);
     });
@@ -181,7 +186,7 @@ describe("retention domain", () => {
         hasRankingChange: false,
         hasShopDiscount: false,
         hasAchievementProgress: false,
-        guildAbyssOpen: false
+        guildAbyssOpen: false,
       });
       expect(rules.length).toBe(0);
     });
@@ -201,7 +206,7 @@ describe("retention domain", () => {
         hasRankingChange: false,
         hasShopDiscount: false,
         hasAchievementProgress: false,
-        guildAbyssOpen: false
+        guildAbyssOpen: false,
       });
       const aggregated = aggregateRedDots(rules);
       expect(aggregated.length).toBe(3);
@@ -263,7 +268,7 @@ describe("FakeRetentionCloudFunction", () => {
     roleId: "role_retention_cloud_001",
     configVersion: "2026.05.03.001",
     timestamp: 1777800000000,
-    nonce: "retention"
+    nonce: "retention",
   };
 
   it("applies tutorial rewards to the asset ledger idempotently", () => {

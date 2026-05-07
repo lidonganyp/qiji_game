@@ -4,7 +4,7 @@ import {
   resolveCombat,
   calculateCombatPower,
   applyElementDamage,
-  getElementWeaknessMultiplier
+  getElementWeaknessMultiplier,
 } from "../shared/domain/combat.js";
 
 describe("shared/domain combat", () => {
@@ -16,7 +16,7 @@ describe("shared/domain combat", () => {
         seed: "test:combat:001",
         maxTurns: 100,
         playerAttackInterval: 1,
-        monsterAttackInterval: 2
+        monsterAttackInterval: 2,
       });
 
       expect(result.winner).toBe("player");
@@ -32,7 +32,7 @@ describe("shared/domain combat", () => {
         seed: "test:combat:002",
         maxTurns: 100,
         playerAttackInterval: 1,
-        monsterAttackInterval: 1
+        monsterAttackInterval: 1,
       });
 
       expect(result.winner).toBe("monster");
@@ -46,7 +46,7 @@ describe("shared/domain combat", () => {
         seed: "test:combat:003",
         maxTurns: 100,
         playerAttackInterval: 1,
-        monsterAttackInterval: 2
+        monsterAttackInterval: 2,
       });
 
       expect(result.totalDamageDealt).toBeGreaterThan(0);
@@ -61,7 +61,7 @@ describe("shared/domain combat", () => {
         seed: "fixed:seed",
         maxTurns: 50,
         playerAttackInterval: 1,
-        monsterAttackInterval: 2
+        monsterAttackInterval: 2,
       });
 
       const b = resolveCombat({
@@ -70,7 +70,7 @@ describe("shared/domain combat", () => {
         seed: "fixed:seed",
         maxTurns: 50,
         playerAttackInterval: 1,
-        monsterAttackInterval: 2
+        monsterAttackInterval: 2,
       });
 
       expect(a.winner).toBe(b.winner);
@@ -80,12 +80,18 @@ describe("shared/domain combat", () => {
 
     it("crits increase damage", () => {
       const result = resolveCombat({
-        player: createDefaultCombatUnit({ hp: 500, maxHp: 500, atk: 20, critRate: 1.0, critDmg: 2.0 }),
+        player: createDefaultCombatUnit({
+          hp: 500,
+          maxHp: 500,
+          atk: 20,
+          critRate: 1.0,
+          critDmg: 2.0,
+        }),
         monster: createDefaultCombatUnit({ hp: 200, maxHp: 200, def: 0 }),
         seed: "test:combat:crit",
         maxTurns: 50,
         playerAttackInterval: 1,
-        monsterAttackInterval: 99
+        monsterAttackInterval: 99,
       });
 
       expect(result.critCount).toBeGreaterThan(0);
@@ -93,12 +99,19 @@ describe("shared/domain combat", () => {
 
     it("leech heals player on crit", () => {
       const result = resolveCombat({
-        player: createDefaultCombatUnit({ hp: 500, maxHp: 500, atk: 20, critRate: 1.0, critDmg: 1.5, leechRate: 0.5 }),
+        player: createDefaultCombatUnit({
+          hp: 500,
+          maxHp: 500,
+          atk: 20,
+          critRate: 1.0,
+          critDmg: 1.5,
+          leechRate: 0.5,
+        }),
         monster: createDefaultCombatUnit({ hp: 200, maxHp: 200, def: 0, atk: 10 }),
         seed: "test:combat:leech",
         maxTurns: 50,
         playerAttackInterval: 1,
-        monsterAttackInterval: 2
+        monsterAttackInterval: 2,
       });
 
       expect(result.leechAmount).toBeGreaterThan(0);

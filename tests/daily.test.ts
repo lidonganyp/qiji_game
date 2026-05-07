@@ -5,7 +5,7 @@ import {
   updateTaskProgress,
   claimTaskReward,
   resetDailyTasks,
-  calcOfflineGains
+  calcOfflineGains,
 } from "../shared/domain/daily.js";
 import { FakeDailyCloudFunction } from "../server/cloudfunctions/daily/index.js";
 import { InMemoryAssetStore } from "../server/runtime/inMemoryAssetStore.js";
@@ -160,7 +160,7 @@ describe("shared/domain daily", () => {
       roleId: "role_daily_cloud_001",
       configVersion: "2026.05.03.001",
       timestamp: 1777800000000,
-      nonce: "daily"
+      nonce: "daily",
     };
 
     it("rejects invalid task increments", () => {
@@ -168,7 +168,7 @@ describe("shared/domain daily", () => {
 
       expect(daily.updateTask({ meta, taskId: "daily_chop_100", increment: -1 })).toMatchObject({
         ok: false,
-        errorCode: "ERR_INVALID_TASK_INCREMENT"
+        errorCode: "ERR_INVALID_TASK_INCREMENT",
       });
     });
 
@@ -189,7 +189,7 @@ describe("shared/domain daily", () => {
 
       expect(daily.updateTask({ meta, taskId: "daily_chat_3", increment: 1 })).toMatchObject({
         ok: false,
-        errorCode: "ERR_DAILY_IDEMPOTENCY_CONFLICT"
+        errorCode: "ERR_DAILY_IDEMPOTENCY_CONFLICT",
       });
     });
 
@@ -207,7 +207,7 @@ describe("shared/domain daily", () => {
       expect(first.data?.assetApplied).toBe(true);
       expect(second.data?.assetApplied).toBe(true);
       expect(first.data?.assetSnapshot.inventory).toEqual([
-        { itemId: "item_refine_stone", amount: 3, bindRule: "bound" }
+        { itemId: "item_refine_stone", amount: 3, bindRule: "bound" },
       ]);
       expect(second.data?.assetSnapshot.ledger).toHaveLength(1);
       expect(assetStore.getSnapshot(meta.roleId).ledger).toHaveLength(1);

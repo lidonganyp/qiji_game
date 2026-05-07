@@ -16,7 +16,7 @@ const meta: ApiRequestMeta = {
   configVersion: "2026.05.03.001",
   // Fixed MVP smoke timestamp keeps snapshot output reproducible.
   timestamp: 1777800000000,
-  nonce: "mvp-snapshot"
+  nonce: "mvp-snapshot",
 };
 
 const enter = forge.enter({ meta, stageId: "forge_stage_001" });
@@ -28,7 +28,7 @@ assertOk(complete.ok, "forge complete failed");
 const created = payment.createOrder({
   meta: { ...meta, requestId: "mvp-snapshot-payment-001" },
   productId: "shop_mvp_sandbox_lingshi_001",
-  scene: "mvp_sandbox"
+  scene: "mvp_sandbox",
 });
 assertOk(created.ok, "payment create failed");
 
@@ -38,12 +38,12 @@ const delivered = payment.callback({
   paidAmount: created.data!.order.amount,
   status: "success",
   sandboxSignature: "sandbox-ok",
-  timestamp: 1777800001000
+  timestamp: 1777800001000,
 });
 assertOk(delivered.ok, "payment callback failed");
 
 const current = snapshot.get({
-  meta: { ...meta, requestId: "mvp-snapshot-get-001" }
+  meta: { ...meta, requestId: "mvp-snapshot-get-001" },
 });
 assertOk(current.ok, "snapshot get failed");
 
@@ -59,11 +59,11 @@ console.log(
       buildTags: current.data!.equipment.buildTags,
       ledgerSeq: current.data!.ledgerSeq,
       ledgerSources: current.data!.ledgerDelta.map((entry) => entry.source),
-      redDots: current.data!.redDots
+      redDots: current.data!.redDots,
     },
     null,
-    2
-  )
+    2,
+  ),
 );
 
 function assertOk(condition: boolean, message: string): asserts condition {

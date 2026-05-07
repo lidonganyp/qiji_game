@@ -1,5 +1,10 @@
 import { deterministicUnit } from "./random.js";
-import type { AssetLedgerEntry, AssetStack, EquipmentInstance, PlayerAssetState } from "../types/asset.types.js";
+import type {
+  AssetLedgerEntry,
+  AssetStack,
+  EquipmentInstance,
+  PlayerAssetState,
+} from "../types/asset.types.js";
 import type { RefineConfig } from "../types/config.types.js";
 
 export interface RefineAttemptInput {
@@ -49,7 +54,10 @@ export function attemptRefine(input: RefineAttemptInput): RefineAttemptResult {
     return refineError("ERR_REFINE_MAX_LEVEL", "error.refine_max_level");
   }
 
-  if (input.targetLevel !== target.refineLevel + 1 || input.config.refineLevel !== input.targetLevel) {
+  if (
+    input.targetLevel !== target.refineLevel + 1 ||
+    input.config.refineLevel !== input.targetLevel
+  ) {
     return refineError("ERR_REFINE_TARGET_LEVEL", "error.refine_target_level");
   }
 
@@ -64,7 +72,9 @@ export function attemptRefine(input: RefineAttemptInput): RefineAttemptResult {
   const balances = consumeCurrencyCost(input.state.balances, input.config.costCurrency);
   const previousLevel = target.refineLevel;
   const previousBlessValue = target.blessValue;
-  const forcedByBless = typeof input.config.blessRequired === "number" && previousBlessValue >= input.config.blessRequired;
+  const forcedByBless =
+    typeof input.config.blessRequired === "number" &&
+    previousBlessValue >= input.config.blessRequired;
   const success = forcedByBless || deterministicUnit(input.seed) < input.config.successRate;
 
   if (success) {
@@ -83,18 +93,20 @@ export function attemptRefine(input: RefineAttemptInput): RefineAttemptResult {
     itemId: cost.itemId,
     amount: -cost.amount,
     bindRule: "bound" as const,
-    createdAt: input.createdAt
+    createdAt: input.createdAt,
   }));
-  const currencyLedgerEntries = Object.entries(input.config.costCurrency).map(([itemId, amount], index) => ({
-    ledgerId: `${input.operationId}:currency:${index}`,
-    roleId: input.state.roleId,
-    source: "refine" as const,
-    operationId: input.operationId,
-    itemId,
-    amount: -amount,
-    bindRule: "bound" as const,
-    createdAt: input.createdAt
-  }));
+  const currencyLedgerEntries = Object.entries(input.config.costCurrency).map(
+    ([itemId, amount], index) => ({
+      ledgerId: `${input.operationId}:currency:${index}`,
+      roleId: input.state.roleId,
+      source: "refine" as const,
+      operationId: input.operationId,
+      itemId,
+      amount: -amount,
+      bindRule: "bound" as const,
+      createdAt: input.createdAt,
+    }),
+  );
   const ledgerEntries = [...itemLedgerEntries, ...currencyLedgerEntries];
 
   const nextState: PlayerAssetState = {
@@ -103,7 +115,7 @@ export function attemptRefine(input: RefineAttemptInput): RefineAttemptResult {
     inventory,
     equipment,
     ledger: [...input.state.ledger, ...ledgerEntries],
-    appliedOperations: [...input.state.appliedOperations, input.operationId]
+    appliedOperations: [...input.state.appliedOperations, input.operationId],
   };
 
   return {
@@ -120,22 +132,22 @@ export function attemptRefine(input: RefineAttemptInput): RefineAttemptResult {
       ...input.config.costItems.map((cost) => ({
         itemId: cost.itemId,
         amount: cost.amount,
-        bindRule: "bound" as const
+        bindRule: "bound" as const,
       })),
       ...Object.entries(input.config.costCurrency).map(([itemId, amount]) => ({
         itemId,
         amount,
-        bindRule: "bound" as const
-      }))
+        bindRule: "bound" as const,
+      })),
     ],
-    ledgerEntries
+    ledgerEntries,
   };
 }
 
 function idempotentRefineResult(
   state: PlayerAssetState,
   operationId: string,
-  equipId: string
+  equipId: string,
 ): RefineAttemptResult {
   const equip = state.equipment.find((item) => item.equipId === equipId);
   if (!equip) {
@@ -157,25 +169,27 @@ function idempotentRefineResult(
     consumed: ledgerEntries.map((entry) => ({
       itemId: entry.itemId,
       amount: Math.abs(entry.amount),
-      bindRule: entry.bindRule
+      bindRule: entry.bindRule,
     })),
-    ledgerEntries
+    ledgerEntries,
   };
 }
 
 function hasInventoryCost(
   inventory: readonly AssetStack[],
-  costItems: readonly RefineConfig["costItems"][number][]
+  costItems: readonly RefineConfig["costItems"][number][],
 ): boolean {
   return costItems.every((cost) => {
-    const existing = inventory.find((stack) => stack.itemId === cost.itemId && stack.bindRule === "bound");
+    const existing = inventory.find(
+      (stack) => stack.itemId === cost.itemId && stack.bindRule === "bound",
+    );
     return (existing?.amount ?? 0) >= cost.amount;
   });
 }
 
 function hasCurrencyCost(
   balances: Readonly<Record<string, number>>,
-  costCurrency: Readonly<Record<string, number>>
+  costCurrency: Readonly<Record<string, number>>,
 ): boolean {
   return Object.entries(costCurrency).every(([itemId, amount]) => {
     if (!Number.isInteger(amount) || amount < 0) return false;
@@ -185,12 +199,14 @@ function hasCurrencyCost(
 
 function consumeInventoryCost(
   inventory: readonly AssetStack[],
-  costItems: readonly RefineConfig["costItems"][number][]
+  costItems: readonly RefineConfig["costItems"][number][],
 ): AssetStack[] {
   const next = inventory.map((stack) => ({ ...stack }));
 
   for (const cost of costItems) {
-    const existing = next.find((stack) => stack.itemId === cost.itemId && stack.bindRule === "bound");
+    const existing = next.find(
+      (stack) => stack.itemId === cost.itemId && stack.bindRule === "bound",
+    );
     if (!existing) {
       continue;
     }
@@ -203,7 +219,7 @@ function consumeInventoryCost(
 
 function consumeCurrencyCost(
   balances: Readonly<Record<string, number>>,
-  costCurrency: Readonly<Record<string, number>>
+  costCurrency: Readonly<Record<string, number>>,
 ): Record<string, number> {
   const next = { ...balances };
 
@@ -247,7 +263,7 @@ function cloneEquipment(equipment: EquipmentInstance): EquipmentInstance {
   return {
     ...equipment,
     affixes: equipment.affixes.map((affix) => ({ ...affix })),
-    buildTags: [...equipment.buildTags]
+    buildTags: [...equipment.buildTags],
   };
 }
 

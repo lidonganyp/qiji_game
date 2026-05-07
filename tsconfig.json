@@ -5,10 +5,31 @@
     "moduleResolution": "NodeNext",
     "strict": true,
     "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
-    "types": ["node", "vitest"]
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "types": ["node"],
+    "lib": ["ES2022", "DOM"]
   },
-  "include": ["client/src/**/*.ts", "server/**/*.ts", "shared/**/*.ts", "tools/**/*.ts", "tests/**/*.ts", "types/**/*.d.ts"]
+  "include": [
+    "shared/**/*.ts",
+    "tools/**/*.ts",
+    "tests/**/*.ts",
+    "client/src/**/*.ts",
+    "types/**/*.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "client/library",
+    "client/temp",
+    "client/build",
+    "client/extensions",
+    "airtest"
+  ]
 }

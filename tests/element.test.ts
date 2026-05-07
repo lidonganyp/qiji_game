@@ -4,7 +4,7 @@ import {
   getElementDef,
   calcElementDamage,
   addElementExp,
-  getExpForNextLevel
+  getExpForNextLevel,
 } from "../shared/domain/element.js";
 import { getElementWeaknessMultiplier } from "../shared/domain/combat.js";
 import type { ElementType } from "../shared/types/element.types.js";
@@ -18,7 +18,16 @@ describe("shared/domain element", () => {
 
     it("all elements start at level 1", () => {
       const state = createElementState();
-      const elements: ElementType[] = ["fire", "ice", "thunder", "wind", "dark", "light", "poison", "blood"];
+      const elements: ElementType[] = [
+        "fire",
+        "ice",
+        "thunder",
+        "wind",
+        "dark",
+        "light",
+        "poison",
+        "blood",
+      ];
       for (const el of elements) {
         expect(state.elementLevel[el]).toBe(1);
       }
@@ -26,7 +35,16 @@ describe("shared/domain element", () => {
 
     it("all elements start at 0 exp", () => {
       const state = createElementState();
-      const elements: ElementType[] = ["fire", "ice", "thunder", "wind", "dark", "light", "poison", "blood"];
+      const elements: ElementType[] = [
+        "fire",
+        "ice",
+        "thunder",
+        "wind",
+        "dark",
+        "light",
+        "poison",
+        "blood",
+      ];
       for (const el of elements) {
         expect(state.elementExp[el]).toBe(0);
       }
@@ -74,7 +92,7 @@ describe("shared/domain element", () => {
         attackerElement: "fire",
         defenderElement: "ice",
         baseDamage: 100,
-        elementLevel: 1
+        elementLevel: 1,
       });
       expect(result.isStrong).toBe(true);
       expect(result.multiplier).toBe(1.5);
@@ -85,7 +103,7 @@ describe("shared/domain element", () => {
         attackerElement: "fire",
         defenderElement: "thunder",
         baseDamage: 100,
-        elementLevel: 1
+        elementLevel: 1,
       });
       expect(result.isWeak).toBe(true);
       expect(result.multiplier).toBe(0.5);
@@ -96,7 +114,7 @@ describe("shared/domain element", () => {
         attackerElement: "fire",
         defenderElement: "fire",
         baseDamage: 100,
-        elementLevel: 1
+        elementLevel: 1,
       });
       expect(result.isStrong).toBe(false);
       expect(result.isWeak).toBe(false);
@@ -108,13 +126,13 @@ describe("shared/domain element", () => {
         attackerElement: "fire",
         defenderElement: "fire",
         baseDamage: 100,
-        elementLevel: 1
+        elementLevel: 1,
       });
       const lv10 = calcElementDamage({
         attackerElement: "fire",
         defenderElement: "fire",
         baseDamage: 100,
-        elementLevel: 10
+        elementLevel: 10,
       });
       expect(lv10.multiplier).toBeGreaterThan(lv1.multiplier);
     });

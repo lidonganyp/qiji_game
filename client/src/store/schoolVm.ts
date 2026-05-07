@@ -1,8 +1,11 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  SchoolInfoRequest, SchoolInfoResponse,
-  SchoolActivateRequest, SchoolActivateResponse,
-  EquipmentSchoolState, SchoolDefinition
+  SchoolInfoRequest,
+  SchoolInfoResponse,
+  SchoolActivateRequest,
+  SchoolActivateResponse,
+  EquipmentSchoolState,
+  SchoolDefinition,
 } from "../../../shared/types/school.types.js";
 
 export interface SchoolAdapter {
@@ -22,7 +25,7 @@ export class SchoolVm {
 
   constructor(
     private readonly adapter: SchoolAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
   snapshot(): SchoolVmState {
@@ -38,7 +41,7 @@ export class SchoolVm {
     this.state = {
       state: result.data.state,
       definitions: result.data.definitions,
-      lastActivate: null
+      lastActivate: null,
     };
     return this.snapshot();
   }
@@ -52,7 +55,7 @@ export class SchoolVm {
     this.state = {
       ...this.state,
       state: { equippedSchools: result.data.newSchools, activeBonuses: result.data.activeBonuses },
-      lastActivate: result.data
+      lastActivate: result.data,
     };
     return this.snapshot();
   }

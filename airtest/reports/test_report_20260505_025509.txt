@@ -1,0 +1,90 @@
+test_01_device_connected (test_01_launch.TestGameLaunch.test_01_device_connected) ... ok
+test_02_preview_server_responsive (test_01_launch.TestGameLaunch.test_02_preview_server_responsive) ... ok
+test_03_game_window_screenshot (test_01_launch.TestGameLaunch.test_03_game_window_screenshot) ... ok
+test_04_wait_for_game_load (test_01_launch.TestGameLaunch.test_04_wait_for_game_load) ... ERROR
+test_05_no_console_errors (test_01_launch.TestGameLaunch.test_05_no_console_errors) ... skipped 'Poco not available for console check'
+test_01_main_screen_visible (test_02_main_screen.TestMainScreen.test_01_main_screen_visible) ... ok
+test_02_top_bar_info (test_02_main_screen.TestMainScreen.test_02_top_bar_info) ... ok
+test_03_forge_card_visible (test_02_main_screen.TestMainScreen.test_03_forge_card_visible) ... ok
+test_04_enter_forge_button (test_02_main_screen.TestMainScreen.test_04_enter_forge_button) ... ok
+test_05_quick_action_buttons (test_02_main_screen.TestMainScreen.test_05_quick_action_buttons) ... ok
+test_06_bottom_nav_all_items (test_02_main_screen.TestMainScreen.test_06_bottom_nav_all_items) ... ok
+test_07_battle_report_area (test_02_main_screen.TestMainScreen.test_07_battle_report_area) ... ok
+test_08_stats_row (test_02_main_screen.TestMainScreen.test_08_stats_row) ... ok
+test_01_enter_forge_from_main (test_03_forge_flow.TestForgeFlow.test_01_enter_forge_from_main) ... ok
+test_02_forge_top_bar (test_03_forge_flow.TestForgeFlow.test_02_forge_top_bar) ... ok
+test_03_forge_stage_info (test_03_forge_flow.TestForgeFlow.test_03_forge_stage_info) ... ok
+test_04_forge_choices_container (test_03_forge_flow.TestForgeFlow.test_04_forge_choices_container) ... ok
+test_05_select_recommendation (test_03_forge_flow.TestForgeFlow.test_05_select_recommendation) ... ok
+test_06_confirm_selection (test_03_forge_flow.TestForgeFlow.test_06_confirm_selection) ... ok
+test_07_result_screen (test_03_forge_flow.TestForgeFlow.test_07_result_screen) ... ok
+test_08_result_reward_info (test_03_forge_flow.TestForgeFlow.test_08_result_reward_info) ... ok
+test_09_return_to_main_from_result (test_03_forge_flow.TestForgeFlow.test_09_return_to_main_from_result) ... ok
+test_01_equipment_page (test_04_feature_pages.TestFeaturePages.test_01_equipment_page) ... ok
+test_02_equipment_item_actions (test_04_feature_pages.TestFeaturePages.test_02_equipment_item_actions) ... ok
+test_03_equipment_primary_action (test_04_feature_pages.TestFeaturePages.test_03_equipment_primary_action) ... ok
+test_04_inventory_page (test_04_feature_pages.TestFeaturePages.test_04_inventory_page) ... ok
+test_05_inventory_actions (test_04_feature_pages.TestFeaturePages.test_05_inventory_actions) ... ok
+test_06_skill_page (test_04_feature_pages.TestFeaturePages.test_06_skill_page) ... ok
+test_07_skill_actions (test_04_feature_pages.TestFeaturePages.test_07_skill_actions) ... ok
+test_08_map_page (test_04_feature_pages.TestFeaturePages.test_08_map_page) ... ok
+test_09_dungeon_page (test_04_feature_pages.TestFeaturePages.test_09_dungeon_page) ... ok
+test_10_dungeon_actions (test_04_feature_pages.TestFeaturePages.test_10_dungeon_actions) ... ok
+test_11_guild_page (test_04_feature_pages.TestFeaturePages.test_11_guild_page) ... ok
+test_12_guild_actions (test_04_feature_pages.TestFeaturePages.test_12_guild_actions) ... ok
+test_13_shop_page (test_04_feature_pages.TestFeaturePages.test_13_shop_page) ... ok
+test_14_shop_payment (test_04_feature_pages.TestFeaturePages.test_14_shop_payment) ... ok
+test_15_smith_page (test_04_feature_pages.TestFeaturePages.test_15_smith_page) ... ok
+test_16_smith_actions (test_04_feature_pages.TestFeaturePages.test_16_smith_actions) ... ok
+test_17_tide_page (test_04_feature_pages.TestFeaturePages.test_17_tide_page) ... ok
+test_18_tide_actions (test_04_feature_pages.TestFeaturePages.test_18_tide_actions) ... ok
+test_01_main_screen_screenshot (test_05_image_recognition.TestImageRecognition.test_01_main_screen_screenshot) ... ok
+test_02_forge_card_visual (test_05_image_recognition.TestImageRecognition.test_02_forge_card_visual) ... ok
+test_03_nav_bar_visual (test_05_image_recognition.TestImageRecognition.test_03_nav_bar_visual) ... ok
+test_04_enter_forge_visual (test_05_image_recognition.TestImageRecognition.test_04_enter_forge_visual) ... ok
+test_05_feature_page_visual (test_05_image_recognition.TestImageRecognition.test_05_feature_page_visual) ... ok
+test_06_shop_page_visual (test_05_image_recognition.TestImageRecognition.test_06_shop_page_visual) ... ok
+test_07_smith_page_visual (test_05_image_recognition.TestImageRecognition.test_07_smith_page_visual) ... ok
+test_08_tide_page_visual (test_05_image_recognition.TestImageRecognition.test_08_tide_page_visual) ... ok
+
+======================================================================
+ERROR: test_04_wait_for_game_load (test_01_launch.TestGameLaunch.test_04_wait_for_game_load)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Program Files\python\Lib\site-packages\airtest\core\win\win.py", line 177, in snapshot
+    aircv.imwrite(filename, screen, quality, max_size=max_size)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Program Files\python\Lib\site-packages\airtest\aircv\aircv.py", line 33, in imwrite
+    pil_img = cv2_2_pil(img)
+  File "D:\Program Files\python\Lib\site-packages\airtest\aircv\utils.py", line 91, in cv2_2_pil
+    cv2_im = cv2.cvtColor(cv2_image, cv2.COLOR_BGR2RGB)
+cv2.error: OpenCV(4.6.0) D:\a\opencv-python\opencv-python\opencv\modules\imgproc\src\color.cpp:182: error: (-215:Assertion failed) !_src.empty() in function 'cv::cvtColor'
+
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "d:\CODE\qiji\airtest\test_01_launch.py", line 74, in test_04_wait_for_game_load
+    snapshot(os.path.join(REPORT_DIR, "03_post_load.png"))
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Program Files\python\Lib\site-packages\airtest\utils\logwraper.py", line 139, in wrapper
+    res = f(*args, **kwargs)
+  File "D:\Program Files\python\Lib\site-packages\airtest\core\api.py", line 295, in snapshot
+    screen = G.DEVICE.snapshot(filename, quality=quality, max_size=max_size)
+  File "D:\Program Files\python\Lib\site-packages\airtest\core\win\win.py", line 181, in snapshot
+    return self.snapshot_old(filename, quality, max_size)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Program Files\python\Lib\site-packages\airtest\core\win\win.py", line 149, in snapshot_old
+    aircv.imwrite(filename, screen, quality, max_size=max_size)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Program Files\python\Lib\site-packages\airtest\aircv\aircv.py", line 33, in imwrite
+    pil_img = cv2_2_pil(img)
+  File "D:\Program Files\python\Lib\site-packages\airtest\aircv\utils.py", line 91, in cv2_2_pil
+    cv2_im = cv2.cvtColor(cv2_image, cv2.COLOR_BGR2RGB)
+cv2.error: OpenCV(4.6.0) D:\a\opencv-python\opencv-python\opencv\modules\imgproc\src\color.cpp:182: error: (-215:Assertion failed) !_src.empty() in function 'cv::cvtColor'
+
+
+----------------------------------------------------------------------
+Ran 48 tests in 210.068s
+
+FAILED (errors=1, skipped=1)

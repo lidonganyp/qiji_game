@@ -1,8 +1,12 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  ElementInfoRequest, ElementInfoResponse,
-  ElementSwitchRequest, ElementSwitchResponse,
-  ElementState, ElementDefinition, ElementType
+  ElementInfoRequest,
+  ElementInfoResponse,
+  ElementSwitchRequest,
+  ElementSwitchResponse,
+  ElementState,
+  ElementDefinition,
+  ElementType,
 } from "../../../shared/types/element.types.js";
 
 export interface ElementAdapter {
@@ -22,7 +26,7 @@ export class ElementVm {
 
   constructor(
     private readonly adapter: ElementAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
   snapshot(): ElementVmState {
@@ -38,7 +42,7 @@ export class ElementVm {
     this.state = {
       state: result.data.state,
       definitions: result.data.definitions,
-      lastSwitch: null
+      lastSwitch: null,
     };
     return this.snapshot();
   }

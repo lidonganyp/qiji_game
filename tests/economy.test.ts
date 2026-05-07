@@ -2,11 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_ECONOMY_STOCK,
   buildEconomySimulationInput,
-  simulateEconomy
+  simulateEconomy,
 } from "../shared/domain/economy.js";
 import { getProduct } from "../shared/domain/payment.js";
 import { claimDailyRefineStones, createVipState } from "../shared/domain/vip.js";
-import { ACHIEVEMENT_DEFINITIONS, BATTLE_PASS_LEVELS, CHECK_IN_REWARDS } from "../shared/domain/achieve.js";
+import {
+  ACHIEVEMENT_DEFINITIONS,
+  BATTLE_PASS_LEVELS,
+  CHECK_IN_REWARDS,
+} from "../shared/domain/achieve.js";
 import { ACTIVITY_REWARDS, DAILY_TASK_DEFINITIONS } from "../shared/domain/daily.js";
 import { createEquipmentInstance, createPlayerAssetState } from "../shared/domain/assets.js";
 import { decomposeEquipmentItems } from "../shared/domain/equipment.js";
@@ -39,25 +43,31 @@ describe("economy simulation", () => {
   it("fails fast when material stock growth enters the red zone", () => {
     const input = buildEconomySimulationInput(records, {
       days: 1,
-      initialStock: { ...DEFAULT_ECONOMY_STOCK, refineStone: 1_000 }
+      initialStock: { ...DEFAULT_ECONOMY_STOCK, refineStone: 1_000 },
     });
     input.rates.forgeRefineStonePerRun = 50;
 
     const report = simulateEconomy(input);
 
     expect(report.status).toBe("fail");
-    expect(report.daily[0].warnings).toContainEqual(expect.objectContaining({
-      metric: "refine_stone",
-      level: "red"
-    }));
+    expect(report.daily[0].warnings).toContainEqual(
+      expect.objectContaining({
+        metric: "refine_stone",
+        level: "red",
+      }),
+    );
     expect(report.recommendations.some((item) => item.includes("refine stone"))).toBe(true);
   });
 
   it("uses the same refine stone item id as the configured refine costs", () => {
     const refineItemIds = records
       .filter((record) => record.table === "refine_config")
-      .flatMap((record) => Array.isArray(record.costItems) ? record.costItems : [])
-      .map((item) => typeof item === "object" && item !== null ? (item as { itemId?: unknown }).itemId : undefined);
+      .flatMap((record) => (Array.isArray(record.costItems) ? record.costItems : []))
+      .map((item) =>
+        typeof item === "object" && item !== null
+          ? (item as { itemId?: unknown }).itemId
+          : undefined,
+      );
 
     expect(new Set(refineItemIds)).toEqual(new Set(["item_refine_stone"]));
   });
@@ -66,12 +76,14 @@ describe("economy simulation", () => {
     const rewardSources = [
       ...DAILY_TASK_DEFINITIONS.flatMap((definition) => definition.rewardItems),
       ...ACTIVITY_REWARDS.flatMap((reward) => reward.rewards),
-      ...ACHIEVEMENT_DEFINITIONS.flatMap((definition) => definition.tiers.flatMap((tier) => tier.rewards)),
+      ...ACHIEVEMENT_DEFINITIONS.flatMap((definition) =>
+        definition.tiers.flatMap((tier) => tier.rewards),
+      ),
       ...CHECK_IN_REWARDS.flatMap((reward) => reward.rewards),
       ...BATTLE_PASS_LEVELS.flatMap((level) => [...level.freeRewards, ...level.premiumRewards]),
       ...claimDailyRefineStones({ ...createVipState(), vipLevel: 4 }).rewards,
       ...(getProduct("product_1")?.rewards ?? []),
-      ...decomposeOrangeEquipmentRewards()
+      ...decomposeOrangeEquipmentRewards(),
     ];
 
     const oldRefineStoneIds = rewardSources
@@ -92,10 +104,15 @@ function decomposeOrangeEquipmentRewards() {
       slot: "main_weapon",
       quality: "orange",
       levelReq: 1,
-      bindRule: "bound"
-    })
+      bindRule: "bound",
+    }),
   ];
 
-  const result = decomposeEquipmentItems(state, ["equip_economy_orange"], "economy:decompose", 1777800000000);
+  const result = decomposeEquipmentItems(
+    state,
+    ["equip_economy_orange"],
+    "economy:decompose",
+    1777800000000,
+  );
   return result?.rewards ?? [];
 }

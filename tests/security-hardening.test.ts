@@ -8,11 +8,11 @@ vi.mock("wx-server-sdk", () => ({
     database: () => ({
       command: {
         gte: (value: unknown) => value,
-        in: (value: unknown) => value
+        in: (value: unknown) => value,
       },
-      collection: () => ({})
-    })
-  }
+      collection: () => ({}),
+    }),
+  },
 }));
 import { GameManager } from "../client/src/game/GameManager.js";
 import { FakeBossCloudFunction } from "../server/cloudfunctions/boss/index.js";
@@ -34,7 +34,7 @@ const meta: ApiRequestMeta = {
   roleId: "role_security_001",
   configVersion: "2026.05.03.001",
   timestamp: 1777800000000,
-  nonce: "security"
+  nonce: "security",
 };
 
 describe("security hardening regressions", () => {
@@ -44,7 +44,7 @@ describe("security hardening regressions", () => {
       classDef: classDef(),
       skillConfigs: [],
       rebirthDefs: [],
-      initialLevel: 1
+      initialLevel: 1,
     });
 
     expect(manager.snapshot().combatUnit.elementAtk).toEqual({ fire: 1 });
@@ -56,7 +56,7 @@ describe("security hardening regressions", () => {
       classDef: classDef(),
       skillConfigs: [],
       rebirthDefs: [],
-      initialLevel: 1
+      initialLevel: 1,
     });
 
     manager.addRecharge(10000);
@@ -73,7 +73,7 @@ describe("security hardening regressions", () => {
       classDef: classDef(),
       skillConfigs: [],
       rebirthDefs: [],
-      initialLevel: 1
+      initialLevel: 1,
     });
 
     const result = manager.createTradeListing(
@@ -84,7 +84,7 @@ describe("security hardening regressions", () => {
       1,
       100,
       "lingshi",
-      meta.timestamp
+      meta.timestamp,
     );
 
     expect(result).toEqual({ success: false, reason: "seller_role_mismatch" });
@@ -101,8 +101,8 @@ describe("security hardening regressions", () => {
         bossHpPercent: 100,
         playerHpPercent: 100,
         playerQiPercent: 100,
-        isDungeon: false
-      }
+        isDungeon: false,
+      },
     });
 
     expect(result).toMatchObject({ ok: false, errorCode: "ERR_SKILL_NOT_UNLOCKED" });
@@ -125,7 +125,7 @@ describe("security hardening regressions", () => {
       classDef: classDef(),
       skillConfigs: [],
       rebirthDefs: [],
-      initialLevel: 1
+      initialLevel: 1,
     });
 
     const lowPrice = manager.createTradeListing(
@@ -137,7 +137,7 @@ describe("security hardening regressions", () => {
       40,
       "lingshi",
       meta.timestamp,
-      { referencePrice: 100 }
+      { referencePrice: 100 },
     );
     expect(lowPrice).toEqual({ success: false, reason: "price_below_minimum" });
 
@@ -150,7 +150,7 @@ describe("security hardening regressions", () => {
       100,
       "lingshi",
       meta.timestamp,
-      { activeListingsToday: 3 }
+      { activeListingsToday: 3 },
     );
     expect(limited).toEqual({ success: false, reason: "daily_list_limit_reached" });
   });
@@ -190,7 +190,11 @@ describe("security hardening regressions", () => {
     const social = new FakeSocialCloudFunction();
     social.setProfile(meta.roleId, { level: 99 });
     const first = social.sendChat({ meta, channel: "world", content: "hello" });
-    const second = social.sendChat({ meta: { ...meta, requestId: "security-test-002", timestamp: meta.timestamp + 1000 }, channel: "world", content: "again" });
+    const second = social.sendChat({
+      meta: { ...meta, requestId: "security-test-002", timestamp: meta.timestamp + 1000 },
+      channel: "world",
+      content: "again",
+    });
 
     expect(first.ok).toBe(true);
     expect(second.ok).toBe(false);
@@ -202,7 +206,11 @@ describe("security hardening regressions", () => {
 
     const blocked = social.sendChat({ meta, channel: "world", content: "hello" });
     social.setProfile(meta.roleId, { level: 20 });
-    const allowed = social.sendChat({ meta: { ...meta, requestId: "security-chat-level-002" }, channel: "world", content: "hello" });
+    const allowed = social.sendChat({
+      meta: { ...meta, requestId: "security-chat-level-002" },
+      channel: "world",
+      content: "hello",
+    });
 
     expect(blocked.ok).toBe(false);
     expect(blocked.errorCode).toBe("level_required:20");
@@ -218,9 +226,23 @@ describe("security hardening regressions", () => {
     const entered = dungeon.enter({ meta, dungeonType: "blood_shadow", layer: "I" });
     expect(entered.ok).toBe(true);
 
-    dungeon.action({ meta: { ...meta, requestId: "security-test-action", timestamp: meta.timestamp + 10000 }, runId: entered.data!.runId, action: "combo" });
-    const completed = dungeon.complete({ meta: { ...meta, requestId: "security-test-complete", timestamp: meta.timestamp + 20000 }, runId: entered.data!.runId });
-    const duplicate = dungeon.complete({ meta: { ...meta, requestId: "security-test-complete-duplicate", timestamp: meta.timestamp + 30000 }, runId: entered.data!.runId });
+    dungeon.action({
+      meta: { ...meta, requestId: "security-test-action", timestamp: meta.timestamp + 10000 },
+      runId: entered.data!.runId,
+      action: "combo",
+    });
+    const completed = dungeon.complete({
+      meta: { ...meta, requestId: "security-test-complete", timestamp: meta.timestamp + 20000 },
+      runId: entered.data!.runId,
+    });
+    const duplicate = dungeon.complete({
+      meta: {
+        ...meta,
+        requestId: "security-test-complete-duplicate",
+        timestamp: meta.timestamp + 30000,
+      },
+      runId: entered.data!.runId,
+    });
 
     expect(completed.ok).toBe(true);
     expect(completed.data?.runId).toBe(entered.data!.runId);
@@ -246,14 +268,16 @@ describe("security hardening regressions", () => {
     const state = createPlayerAssetState(meta.roleId);
     state.balances.item_lingshi = 100;
     state.inventory = [{ itemId: "item_refine_stone", amount: 2, bindRule: "bound" }];
-    state.equipment = [createEquipmentInstance({
-      equipId: "equip_refine_currency_001",
-      tierId: "equip_tier_001",
-      slot: "main_weapon",
-      quality: "orange",
-      levelReq: 1,
-      bindRule: "bound"
-    })];
+    state.equipment = [
+      createEquipmentInstance({
+        equipId: "equip_refine_currency_001",
+        tierId: "equip_tier_001",
+        slot: "main_weapon",
+        quality: "orange",
+        levelReq: 1,
+        bindRule: "bound",
+      }),
+    ];
 
     const result = attemptRefine({
       state,
@@ -262,12 +286,17 @@ describe("security hardening regressions", () => {
       config: refineConfig(),
       operationId: "refine:currency-cost",
       seed: "refine:currency-cost",
-      createdAt: meta.timestamp
+      createdAt: meta.timestamp,
     });
 
     expect(result.ok).toBe(true);
     expect(result.ok && result.state.balances.item_lingshi).toBe(90);
-    expect(result.ok && result.ledgerEntries.some((entry) => entry.itemId === "item_lingshi" && entry.amount === -10)).toBe(true);
+    expect(
+      result.ok &&
+        result.ledgerEntries.some(
+          (entry) => entry.itemId === "item_lingshi" && entry.amount === -10,
+        ),
+    ).toBe(true);
   });
 });
 
@@ -277,10 +306,26 @@ function classDef(): ClassDefinition {
     name: "Sword",
     mainAttr: "strength",
     attackType: "physical",
-    baseAttrs: { strength: 25, intelligence: 8, agility: 10, stamina: 18, spirit: 12, hp: 360, qi: 120 },
-    growthAttrs: { strength: 2, intelligence: 0.3, agility: 0.5, stamina: 1.8, spirit: 1, hp: 36, qi: 10 },
+    baseAttrs: {
+      strength: 25,
+      intelligence: 8,
+      agility: 10,
+      stamina: 18,
+      spirit: 12,
+      hp: 360,
+      qi: 120,
+    },
+    growthAttrs: {
+      strength: 2,
+      intelligence: 0.3,
+      agility: 0.5,
+      stamina: 1.8,
+      spirit: 1,
+      hp: 36,
+      qi: 10,
+    },
     skillIds: [],
-    descriptionKey: "class.sword.desc"
+    descriptionKey: "class.sword.desc",
   };
 }
 
@@ -298,8 +343,8 @@ function bossConfig(): WorldBoss {
     dropSystem: {
       participationRewards: ["boss_token_01"],
       rankRewards: [{ topN: 1, bonusDropRate: 1, bonusItems: ["orange_equip_fragment"] }],
-      lastHitRewards: []
-    }
+      lastHitRewards: [],
+    },
   };
 }
 
@@ -310,7 +355,7 @@ function refineConfig(): RefineConfig {
     successRate: 1,
     costItems: [{ itemId: "item_refine_stone", amount: 1 }],
     costCurrency: { item_lingshi: 10 },
-    failRule: "keep"
+    failRule: "keep",
   };
 }
 
@@ -329,7 +374,7 @@ function lockedSkillConfig(): SkillConfig {
     perLevelGrowth: {},
     cooldownSec: 0,
     triggerCondition: { type: "combo_threshold", value: 10 },
-    descriptionKey: "skill.locked"
+    descriptionKey: "skill.locked",
   };
 }
 
@@ -345,6 +390,6 @@ function rebirthConfig(): RebirthConfig {
     comboLimit: 20,
     unlockMaps: ["M02"],
     successRate: 1,
-    expMultiplier: 1.2
+    expMultiplier: 1.2,
   };
 }

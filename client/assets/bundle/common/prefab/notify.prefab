@@ -444,12 +444,12 @@
     "playOnLoad": true,
     "_clips": [
       {
-        "__uuid__": "4cecde51-d46d-4b20-b02e-e58f063ec56f",
+        "__uuid__": "9321607a-88ce-4d1b-b23f-810d1066711b",
         "__expectedType__": "cc.AnimationClip"
       }
     ],
     "_defaultClip": {
-      "__uuid__": "4cecde51-d46d-4b20-b02e-e58f063ec56f",
+      "__uuid__": "9321607a-88ce-4d1b-b23f-810d1066711b",
       "__expectedType__": "cc.AnimationClip"
     },
     "_id": ""

@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { LocalForgeAdapter } from "../client/src/dev-api/localForgeAdapter.js";
 import { FakeForgeCloudFunction } from "../server/cloudfunctions/forge/index.js";
 import type { ApiRequestMeta } from "../shared/types/api.types.js";
-import type { ConfigRecord, DropGroupConfig, ForgeChoiceConfig } from "../shared/types/config.types.js";
+import type {
+  ConfigRecord,
+  DropGroupConfig,
+  ForgeChoiceConfig,
+} from "../shared/types/config.types.js";
 import { deterministicUnit } from "../shared/domain/random.js";
 import { loadConfigRecords } from "../tools/config-pub/load-records.js";
 
@@ -11,13 +15,13 @@ const meta: ApiRequestMeta = {
   roleId: "role_test_001",
   configVersion: "2026.05.03.001",
   timestamp: 1777800000000,
-  nonce: "test"
+  nonce: "test",
 };
 
 describe("M0 local forge adapter flow", () => {
   it("runs enter -> choose -> complete through the fake cloudfunction", () => {
     const adapter = new LocalForgeAdapter(
-      new FakeForgeCloudFunction(loadConfigRecords("config-data/json"))
+      new FakeForgeCloudFunction(loadConfigRecords("config-data/json")),
     );
 
     const enter = adapter.enter({ meta, stageId: "forge_stage_001" });
@@ -28,14 +32,14 @@ describe("M0 local forge adapter flow", () => {
     const choose = adapter.choose({
       meta,
       runId: enter.data!.runId,
-      choiceId: "forge_choice_drop_001"
+      choiceId: "forge_choice_drop_001",
     });
     expect(choose).toMatchObject({
       ok: true,
       data: {
         choiceId: "forge_choice_drop_001",
-        source: "manual"
-      }
+        source: "manual",
+      },
     });
 
     const complete = adapter.complete({ meta, runId: enter.data!.runId });
@@ -47,12 +51,15 @@ describe("M0 local forge adapter flow", () => {
     expect(complete.data?.eventNames).toEqual([
       "forge_run_enter",
       "forge_choice",
-      "forge_run_complete"
+      "forge_run_complete",
     ]);
   });
 
   it("recommends the highest-weight choice instead of the first array entry", () => {
-    const records = moveForgeChoiceToFront(loadConfigRecords("config-data/json"), "forge_choice_drop_001");
+    const records = moveForgeChoiceToFront(
+      loadConfigRecords("config-data/json"),
+      "forge_choice_drop_001",
+    );
     const adapter = new LocalForgeAdapter(new FakeForgeCloudFunction(records));
 
     const enter = adapter.enter({ meta, stageId: "forge_stage_001" });
@@ -62,7 +69,7 @@ describe("M0 local forge adapter flow", () => {
     expect(enter.data?.recommendedChoiceId).toBe("forge_choice_thunder_001");
     expect(
       enter.data?.choices.find((choice) => choice.choiceId === "forge_choice_thunder_001")
-        ?.recommended
+        ?.recommended,
     ).toBe(true);
   });
 
@@ -76,7 +83,7 @@ describe("M0 local forge adapter flow", () => {
     const choose = adapter.choose({
       meta,
       runId: enter.data!.runId,
-      choiceId: "forge_choice_drop_001"
+      choiceId: "forge_choice_drop_001",
     });
     expect(choose.ok).toBe(true);
 
@@ -89,8 +96,8 @@ describe("M0 local forge adapter flow", () => {
       {
         itemId: "item_lingshi",
         amount: expectedAmount,
-        bindRule: "bound"
-      }
+        bindRule: "bound",
+      },
     ]);
     expect(expectedAmount).toBeGreaterThan(20);
     expect(complete.data?.assetSnapshot.balances.item_lingshi).toBe(expectedAmount);
@@ -111,18 +118,27 @@ describe("M0 local forge adapter flow", () => {
     expect(firstComplete.data?.assetApplied).toBe(true);
     expect(secondComplete.data?.assetApplied).toBe(false);
     expect(secondComplete.data?.assetSnapshot.balances.item_lingshi).toBe(
-      firstComplete.data?.rewards[0]?.amount
+      firstComplete.data?.rewards[0]?.amount,
     );
     expect(secondComplete.data?.assetSnapshot.ledger).toHaveLength(1);
   });
 
   it("does not allow changing choice after completion", () => {
-    const adapter = new LocalForgeAdapter(new FakeForgeCloudFunction(loadConfigRecords("config-data/json")));
-    const enter = adapter.enter({ meta: { ...meta, requestId: "test-run-completed-choice" }, stageId: "forge_stage_001" });
+    const adapter = new LocalForgeAdapter(
+      new FakeForgeCloudFunction(loadConfigRecords("config-data/json")),
+    );
+    const enter = adapter.enter({
+      meta: { ...meta, requestId: "test-run-completed-choice" },
+      stageId: "forge_stage_001",
+    });
     expect(enter.ok).toBe(true);
 
     const firstComplete = adapter.complete({ meta, runId: enter.data!.runId });
-    const lateChoose = adapter.choose({ meta, runId: enter.data!.runId, choiceId: "forge_choice_drop_001" });
+    const lateChoose = adapter.choose({
+      meta,
+      runId: enter.data!.runId,
+      choiceId: "forge_choice_drop_001",
+    });
     const secondComplete = adapter.complete({ meta, runId: enter.data!.runId });
 
     expect(firstComplete.ok).toBe(true);
@@ -136,7 +152,7 @@ describe("M0 local forge adapter flow", () => {
 function moveForgeChoiceToFront(records: ConfigRecord[], choiceId: string): ConfigRecord[] {
   const target = records.find(
     (record): record is ForgeChoiceConfig =>
-      record.table === "forge_choice_config" && record.choiceId === choiceId
+      record.table === "forge_choice_config" && record.choiceId === choiceId,
   );
 
   if (!target) {
@@ -160,9 +176,9 @@ function forceSingleLingshiDrop(records: ConfigRecord[]): ConfigRecord[] {
           weight: 1,
           minAmount: 20,
           maxAmount: 40,
-          bindRule: "bound"
-        }
-      ]
+          bindRule: "bound",
+        },
+      ],
     } satisfies DropGroupConfig;
   });
 }

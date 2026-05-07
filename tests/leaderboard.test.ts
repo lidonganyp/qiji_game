@@ -4,7 +4,7 @@ import {
   updateLeaderboard,
   queryLeaderboard,
   getTopN,
-  getLeaderboardRewards
+  getLeaderboardRewards,
 } from "../shared/domain/leaderboard.js";
 import { FakeLeaderboardCloudFunction } from "../server/cloudfunctions/leaderboard/index.js";
 
@@ -27,7 +27,7 @@ describe("Leaderboard Domain", () => {
     });
 
     it("should rank entries by value descending", () => {
-      let state = createLeaderboardState("power");
+      const state = createLeaderboardState("power");
       let result = updateLeaderboard(state, "role1", "玩家1", 1000);
       result = updateLeaderboard(result.state, "role2", "玩家2", 2000);
       result = updateLeaderboard(result.state, "role3", "玩家3", 500);
@@ -38,7 +38,7 @@ describe("Leaderboard Domain", () => {
     });
 
     it("should update existing entry", () => {
-      let state = createLeaderboardState("power");
+      const state = createLeaderboardState("power");
       let result = updateLeaderboard(state, "role1", "玩家1", 1000);
       result = updateLeaderboard(result.state, "role1", "玩家1", 3000);
       expect(result.state.entries.length).toBe(1);
@@ -96,36 +96,48 @@ describe("Leaderboard Domain", () => {
       roleId: "role_leaderboard_001",
       configVersion: "2026.05.03.001",
       timestamp: 1777800000000,
-      nonce: "leaderboard"
+      nonce: "leaderboard",
     };
 
     it("rejects updates for a different role", () => {
       const leaderboard = new FakeLeaderboardCloudFunction();
 
-      expect(leaderboard.update({
-        meta,
-        type: "power",
-        roleId: "another_role",
-        roleName: "other",
-        value: 100
-      })).toMatchObject({ ok: false, errorCode: "ERR_ROLE_MISMATCH" });
+      expect(
+        leaderboard.update({
+          meta,
+          type: "power",
+          roleId: "another_role",
+          roleName: "other",
+          value: 100,
+        }),
+      ).toMatchObject({ ok: false, errorCode: "ERR_ROLE_MISMATCH" });
     });
 
     it("rejects invalid leaderboard values", () => {
       const leaderboard = new FakeLeaderboardCloudFunction();
 
-      expect(leaderboard.update({
-        meta,
-        type: "power",
-        roleId: meta.roleId,
-        roleName: "player",
-        value: -1
-      })).toMatchObject({ ok: false, errorCode: "ERR_INVALID_LEADERBOARD_VALUE" });
+      expect(
+        leaderboard.update({
+          meta,
+          type: "power",
+          roleId: meta.roleId,
+          roleName: "player",
+          value: -1,
+        }),
+      ).toMatchObject({ ok: false, errorCode: "ERR_INVALID_LEADERBOARD_VALUE" });
     });
 
     it("caps query page size", () => {
       const leaderboard = new FakeLeaderboardCloudFunction();
-      expect(leaderboard.update({ meta, type: "power", roleId: meta.roleId, roleName: "player", value: 100 }).ok).toBe(true);
+      expect(
+        leaderboard.update({
+          meta,
+          type: "power",
+          roleId: meta.roleId,
+          roleName: "player",
+          value: 100,
+        }).ok,
+      ).toBe(true);
 
       const result = leaderboard.query({ meta, type: "power", page: 0, pageSize: 1000 });
 

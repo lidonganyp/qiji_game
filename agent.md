@@ -42,12 +42,17 @@
 
 - 不要在 `client/assets/script` 里直接依赖 `db://oops-framework` 或 Creator 扩展私有路径。项目侧桥接文件更稳定。
 - 当前桥接文件是 `client/assets/script/oops/OopsBridge.ts`，相关业务脚本应从这里拿 oops 框架能力。
+- `OopsBridge.ts` 可以作为唯一入口转发到 `db://oops-framework/...`。这样业务脚本不散落依赖插件路径，同时 Cocos 编辑器/构建器能按已挂载的 `oops-framework` 资产库解析类。若改成跨出 `assets` 的相对路径，微信构建可能脚本 bundle 里有类，但场景 JSON 里把组件压成 `[null]`，运行时报 `root` 第 0 个组件 corrupted。
 - `.meta` 文件对 Cocos 资源很重要。新增 Cocos 资产或脚本时，要同时关注对应 `.meta`。
+- `client/extensions/oops-plugin-framework` 是 Creator 编辑器插件，主进程加载失败并提示 `Cannot find module 'axios'` 时，先检查该插件目录下是否存在 `node_modules`。它自己的 `package.json` 已声明 `axios`、`fs-extra`、`systeminformation`、`vue` 等运行依赖；缺失时在插件目录执行 `npm ci --omit=dev` 安装运行依赖。不要把这类错误当成业务脚本或 Browser Preview SystemJS 问题处理。
 - Browser Preview 报错要先分层：
   - `Unresolved id`、`Module did not instantiate` 多半是 SystemJS/import map/缓存层。
   - `PhysicsSystem`、WebGPU、材质等错误通常已经进入引擎运行层。
   - 业务脚本类型错误再看 `client/assets/script`。
 - `Can not find environment map, disable IBL lighting` 是场景 skybox/IBL 配置警告。若场景没有环境贴图，应把 `cc.SkyboxInfo._envLightingType` 设为 `0`（`HEMISPHERE_DIFFUSE`），不要让空 envmap 触发 IBL。
+- Browser Preview 实际加载的是 `http://localhost:7456/scene/<scene-uuid>.json`，该文件可能来自 `client/library/<uuid-prefix>/<uuid>.json` 的导入缓存。即使 `client/assets/main.scene` 已改成 `0`，如果预览返回的 scene JSON 仍是 `3`，浏览器里仍会报 IBL 警告；此时需要让 Creator 重新导入场景，或同步/清理这份可重建缓存后重启预览。
+- 微信小游戏报 `Sorry, the component of 'root' which with an index of 0 is corrupted` 时，先查 `client/assets/main.scene` 的 `root._components[0]`，再查 `client/build/wechatgame-debug/assets/main/import/<uuid-prefix>/<scene-uuid>.json` 是否含 `[null]`。如果构建产物场景是 `[null]`，说明构建期脚本类没被资产序列化正确识别；确认 `assets/main/index.js` 里有 class id 还不够，必须让场景 JSON 也保留该 class id。旧的 `client/temp/logs/wechatgame-build.log` 可能因 `project.log` 被占用没有刷新，要以本次 CLI 输出和构建产物内容为准。
+- 微信开发者工具报 `SystemError (appServiceSDKScriptError)` 且 `webapi_getwxaasyncsecinfo:fail` / `err_code:-80002` 时，先区分工具内部 SDK/AppID 问题和游戏代码问题。若全仓库没有调用 `getWxaAsyncSecInfo`，且堆栈来自 `WAGame.js`，通常优先检查微信开发者工具登录态、网络、基础库、缓存，以及 `client/build/wechatgame-debug/project.config.json` 里的 `appid` 是否为当前账号有权限的小游戏 AppID。模板 AppID 不应作为正式调试依据。
 
 ## 验证记录模板
 

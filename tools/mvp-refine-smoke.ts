@@ -11,7 +11,7 @@ const meta: ApiRequestMeta = {
   configVersion: "2026.05.03.001",
   // Fixed MVP smoke timestamp keeps refine output reproducible.
   timestamp: 1777800000000,
-  nonce: "mvp-refine"
+  nonce: "mvp-refine",
 };
 
 assetStore.addEquipment({
@@ -23,15 +23,15 @@ assetStore.addEquipment({
     quality: "orange",
     levelReq: 1,
     bindRule: "bound",
-    battleScore: 88
-  }
+    battleScore: 88,
+  },
 });
 assetStore.grantRewards({
   roleId: meta.roleId,
   rewards: [{ itemId: "item_refine_stone", amount: 10, bindRule: "bound" }],
   source: "gm",
   operationId: "gm:mvp-refine-stones",
-  createdAt: 1777800000000
+  createdAt: 1777800000000,
 });
 
 const first = refine.attempt({ meta, equipId: "equip_smoke_refine_001", targetLevel: 1 });
@@ -43,7 +43,7 @@ assertOk(duplicate.ok, "refine duplicate failed");
 const second = refine.attempt({
   meta: { ...meta, requestId: "mvp-refine-smoke-002" },
   equipId: "equip_smoke_refine_001",
-  targetLevel: 2
+  targetLevel: 2,
 });
 assertOk(second.ok, "refine +2 failed");
 
@@ -55,20 +55,22 @@ console.log(
         applied: first.data!.applied,
         previousLevel: first.data!.previousLevel,
         resolvedLevel: first.data!.resolvedLevel,
-        consumed: first.data!.consumed
+        consumed: first.data!.consumed,
       },
       duplicateApplied: duplicate.data!.applied,
       second: {
         success: second.data!.success,
         resolvedLevel: second.data!.resolvedLevel,
-        consumed: second.data!.consumed
+        consumed: second.data!.consumed,
       },
       inventory: second.data!.assetSnapshot.inventory,
-      refineLedgerCount: second.data!.assetSnapshot.ledger.filter((entry) => entry.source === "refine").length
+      refineLedgerCount: second.data!.assetSnapshot.ledger.filter(
+        (entry) => entry.source === "refine",
+      ).length,
     },
     null,
-    2
-  )
+    2,
+  ),
 );
 
 function assertOk(condition: boolean, message: string): asserts condition {

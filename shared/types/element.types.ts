@@ -1,6 +1,14 @@
 import type { ApiRequestMeta } from "./api.types.js";
 
-export type ElementType = "fire" | "ice" | "thunder" | "wind" | "dark" | "light" | "poison" | "blood";
+export type ElementType =
+  | "fire"
+  | "ice"
+  | "thunder"
+  | "wind"
+  | "dark"
+  | "light"
+  | "poison"
+  | "blood";
 
 export interface ElementDefinition {
   elementType: ElementType;

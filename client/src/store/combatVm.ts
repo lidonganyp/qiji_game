@@ -26,11 +26,11 @@ export class CombatVm {
       seed,
       maxTurns: 100,
       playerAttackInterval: 1000,
-      monsterAttackInterval: 1500
+      monsterAttackInterval: 1500,
     });
     this.state = {
       lastResult: result,
-      history: [...this.state.history, result]
+      history: [...this.state.history, result],
     };
     return this.snapshot();
   }

@@ -1,3 +1,4 @@
+import type { ApiRequestMeta } from "./api.types.js";
 import type { AssetLedgerEntry, PlayerAssetState } from "./asset.types.js";
 
 export type TradeStatus = "active" | "sold" | "expired" | "cancelled" | "frozen";
@@ -16,7 +17,7 @@ export interface TradeListing {
 }
 
 export interface TradeListRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   filter?: {
     quality?: string;
     slot?: string;
@@ -35,7 +36,7 @@ export interface TradeListResponse {
 }
 
 export interface TradeListItemRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   itemId: string;
   price: number;
   currency: "xianyu_unbound" | "lingshi";
@@ -50,7 +51,7 @@ export interface TradeListItemResponse {
 }
 
 export interface TradeBuyRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   listingId: string;
 }
 
@@ -65,7 +66,7 @@ export interface TradeBuyResponse {
 }
 
 export interface TradeCancelRequest {
-  meta: import("./api.types.js").ApiRequestMeta;
+  meta: ApiRequestMeta;
   listingId: string;
 }
 

@@ -9,19 +9,17 @@ describe("StaticForgeRuntimeAdapter", () => {
 
     expect(vm.enter("forge_stage_001")).toMatchObject({
       status: "entered",
-      recommendedChoiceId: "forge_choice_thunder_001"
+      recommendedChoiceId: "forge_choice_thunder_001",
     });
 
     expect(vm.choose()).toMatchObject({
       status: "chosen",
-      selectedChoiceId: "forge_choice_thunder_001"
+      selectedChoiceId: "forge_choice_thunder_001",
     });
 
     const completed = vm.complete();
     expect(completed.status).toBe("completed");
-    expect(completed.rewards).toEqual([
-      { itemId: "item_lingshi", amount: 32, bindRule: "bound" }
-    ]);
+    expect(completed.rewards).toEqual([{ itemId: "item_lingshi", amount: 32, bindRule: "bound" }]);
     expect(completed.eventNames).toContain("forge_run_complete");
   });
 });
@@ -32,6 +30,6 @@ function metaFactory(): ApiRequestMeta {
     roleId: "role_static_runtime_001",
     configVersion: "2026.05.03.001",
     timestamp: 1777800000000,
-    nonce: "static-runtime"
+    nonce: "static-runtime",
   };
 }

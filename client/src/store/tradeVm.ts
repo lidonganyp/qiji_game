@@ -1,10 +1,14 @@
 import type { ApiRequestMeta, ApiResult } from "../../../shared/types/api.types.js";
 import type {
-  TradeListRequest, TradeListResponse,
-  TradeListItemRequest, TradeListItemResponse,
-  TradeBuyRequest, TradeBuyResponse,
-  TradeCancelRequest, TradeCancelResponse,
-  TradeListing
+  TradeListRequest,
+  TradeListResponse,
+  TradeListItemRequest,
+  TradeListItemResponse,
+  TradeBuyRequest,
+  TradeBuyResponse,
+  TradeCancelRequest,
+  TradeCancelResponse,
+  TradeListing,
 } from "../../../shared/types/trade.types.js";
 
 export interface TradeAdapter {
@@ -27,10 +31,12 @@ export class TradeVm {
 
   constructor(
     private readonly adapter: TradeAdapter,
-    private readonly metaFactory: () => ApiRequestMeta
+    private readonly metaFactory: () => ApiRequestMeta,
   ) {}
 
-  snapshot(): TradeVmState { return { ...this.vmState, listings: [...this.vmState.listings] }; }
+  snapshot(): TradeVmState {
+    return { ...this.vmState, listings: [...this.vmState.listings] };
+  }
 
   load(page?: number, filter?: TradeListRequest["filter"]): TradeVmState {
     const result = this.adapter.list({ meta: this.metaFactory(), page, pageSize: 20, filter });
@@ -38,7 +44,12 @@ export class TradeVm {
       this.vmState = { ...this.vmState, errorCode: result.errorCode };
       return this.snapshot();
     }
-    this.vmState = { ...this.vmState, listings: result.data.listings, total: result.data.total, page: result.data.page };
+    this.vmState = {
+      ...this.vmState,
+      listings: result.data.listings,
+      total: result.data.total,
+      page: result.data.page,
+    };
     return this.snapshot();
   }
 
@@ -59,8 +70,13 @@ export class TradeVm {
     }
     this.vmState = {
       ...this.vmState,
-      lastBuyResult: { success: result.data.success, itemId: result.data.itemId, price: result.data.price, tax: result.data.tax },
-      listings: this.vmState.listings.filter((l) => l.listingId !== listingId)
+      lastBuyResult: {
+        success: result.data.success,
+        itemId: result.data.itemId,
+        price: result.data.price,
+        tax: result.data.tax,
+      },
+      listings: this.vmState.listings.filter((l) => l.listingId !== listingId),
     };
     return this.snapshot();
   }
@@ -71,7 +87,10 @@ export class TradeVm {
       this.vmState = { ...this.vmState, errorCode: result.errorCode };
       return this.snapshot();
     }
-    this.vmState = { ...this.vmState, listings: this.vmState.listings.filter((l) => l.listingId !== listingId) };
+    this.vmState = {
+      ...this.vmState,
+      listings: this.vmState.listings.filter((l) => l.listingId !== listingId),
+    };
     return this.snapshot();
   }
 }

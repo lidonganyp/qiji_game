@@ -10,7 +10,7 @@ import {
   createTradeListing,
   buyFromListing,
   cancelListing,
-  expireListings
+  expireListings,
 } from "../shared/domain/trade.js";
 import { FakeTradeCloudFunction } from "../server/cloudfunctions/trade/index.js";
 import { InMemoryAssetStore } from "../server/runtime/inMemoryAssetStore.js";
@@ -92,14 +92,25 @@ describe("Trade Domain", () => {
     it("should reject invalid listing values", () => {
       const now = Date.now();
       expect(createTradeListing("L1", "seller1", "item1", "神剑", 1, 0, "lingshi", now)).toBeNull();
-      expect(createTradeListing("L2", "seller1", "item1", "神剑", 0, 1000, "lingshi", now)).toBeNull();
+      expect(
+        createTradeListing("L2", "seller1", "item1", "神剑", 0, 1000, "lingshi", now),
+      ).toBeNull();
     });
   });
 
   describe("buyFromListing", () => {
     it("should allow buying active listing", () => {
       const now = Date.now();
-      const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now)!;
+      const listing = createTradeListing(
+        "L1",
+        "seller1",
+        "item1",
+        "神剑",
+        1,
+        1000,
+        "lingshi",
+        now,
+      )!;
       const result = buyFromListing(listing, "buyer1");
       expect(result.success).toBe(true);
       expect(result.tax).toBe(50);
@@ -107,14 +118,26 @@ describe("Trade Domain", () => {
 
     it("should not allow buying own listing", () => {
       const now = Date.now();
-      const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now)!;
+      const listing = createTradeListing(
+        "L1",
+        "seller1",
+        "item1",
+        "神剑",
+        1,
+        1000,
+        "lingshi",
+        now,
+      )!;
       const result = buyFromListing(listing, "seller1");
       expect(result.success).toBe(false);
     });
 
     it("should not allow buying sold listing", () => {
       const now = Date.now();
-      const listing = { ...createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now)!, status: "sold" as const };
+      const listing = {
+        ...createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now)!,
+        status: "sold" as const,
+      };
       const result = buyFromListing(listing, "buyer1");
       expect(result.success).toBe(false);
     });
@@ -123,13 +146,31 @@ describe("Trade Domain", () => {
   describe("cancelListing", () => {
     it("should allow owner to cancel", () => {
       const now = Date.now();
-      const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now)!;
+      const listing = createTradeListing(
+        "L1",
+        "seller1",
+        "item1",
+        "神剑",
+        1,
+        1000,
+        "lingshi",
+        now,
+      )!;
       expect(cancelListing(listing, "seller1").success).toBe(true);
     });
 
     it("should not allow non-owner to cancel", () => {
       const now = Date.now();
-      const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now)!;
+      const listing = createTradeListing(
+        "L1",
+        "seller1",
+        "item1",
+        "神剑",
+        1,
+        1000,
+        "lingshi",
+        now,
+      )!;
       expect(cancelListing(listing, "other").success).toBe(false);
     });
   });
@@ -137,7 +178,16 @@ describe("Trade Domain", () => {
   describe("expireListings", () => {
     it("should expire old listings", () => {
       const now = Date.now();
-      const listing = createTradeListing("L1", "seller1", "item1", "神剑", 1, 1000, "lingshi", now - 25 * 60 * 60 * 1000)!;
+      const listing = createTradeListing(
+        "L1",
+        "seller1",
+        "item1",
+        "神剑",
+        1,
+        1000,
+        "lingshi",
+        now - 25 * 60 * 60 * 1000,
+      )!;
       const result = expireListings([listing], now);
       expect(result[0].status).toBe("expired");
     });
@@ -149,7 +199,7 @@ describe("Trade Domain", () => {
       roleId: "role_trade_cloud_001",
       configVersion: "2026.05.03.001",
       timestamp: 1777800000000,
-      nonce: "trade"
+      nonce: "trade",
     };
 
     it("caps list page size and normalizes invalid pages", () => {
@@ -158,7 +208,7 @@ describe("Trade Domain", () => {
       seller.inventory = Array.from({ length: 120 }, (_, index) => ({
         itemId: `item_${index}`,
         amount: 1,
-        bindRule: "unbound" as const
+        bindRule: "unbound" as const,
       }));
       assetStore.setSnapshotForTesting(seller);
       const trade = new FakeTradeCloudFunction(assetStore);
@@ -168,7 +218,7 @@ describe("Trade Domain", () => {
           meta: { ...meta, requestId: `trade-list-${index}` },
           itemId: `item_${index}`,
           price: 100 + index,
-          currency: "lingshi"
+          currency: "lingshi",
         });
         expect(listed.ok).toBe(true);
       }
@@ -184,18 +234,22 @@ describe("Trade Domain", () => {
     it("rejects invalid listing prices at the cloud boundary", () => {
       const trade = new FakeTradeCloudFunction();
 
-      expect(trade.listItem({ meta, itemId: "item_bad", price: 0, currency: "lingshi" })).toMatchObject({
+      expect(
+        trade.listItem({ meta, itemId: "item_bad", price: 0, currency: "lingshi" }),
+      ).toMatchObject({
         ok: false,
-        errorCode: "invalid_price"
+        errorCode: "invalid_price",
       });
     });
 
     it("rejects listing items the seller does not own", () => {
       const trade = new FakeTradeCloudFunction();
 
-      expect(trade.listItem({ meta, itemId: "missing_item", price: 100, currency: "lingshi" })).toMatchObject({
+      expect(
+        trade.listItem({ meta, itemId: "missing_item", price: 100, currency: "lingshi" }),
+      ).toMatchObject({
         ok: false,
-        errorCode: "ERR_TRADE_ITEM_NOT_OWNED"
+        errorCode: "ERR_TRADE_ITEM_NOT_OWNED",
       });
     });
 
@@ -206,11 +260,16 @@ describe("Trade Domain", () => {
       assetStore.setSnapshotForTesting(seller);
       const trade = new FakeTradeCloudFunction(assetStore);
 
-      const result = trade.listItem({ meta, itemId: "item_refine_stone", price: 100, currency: "lingshi" });
+      const result = trade.listItem({
+        meta,
+        itemId: "item_refine_stone",
+        price: 100,
+        currency: "lingshi",
+      });
 
       expect(result).toMatchObject({ ok: false, errorCode: "ERR_TRADE_BOUND_ITEM" });
       expect(assetStore.getSnapshot(meta.roleId).inventory).toEqual([
-        { itemId: "item_refine_stone", amount: 1, bindRule: "bound" }
+        { itemId: "item_refine_stone", amount: 1, bindRule: "bound" },
       ]);
     });
 
@@ -224,18 +283,23 @@ describe("Trade Domain", () => {
       assetStore.setSnapshotForTesting(buyer);
       const trade = new FakeTradeCloudFunction(assetStore);
 
-      const listed = trade.listItem({ meta, itemId: "item_refine_stone", price: 100, currency: "lingshi" });
+      const listed = trade.listItem({
+        meta,
+        itemId: "item_refine_stone",
+        price: 100,
+        currency: "lingshi",
+      });
       expect(listed.ok).toBe(true);
       expect(listed.data?.assetSnapshot.inventory).toEqual([]);
 
       const bought = trade.buy({
         meta: { ...meta, requestId: "trade-buy-asset", roleId: "role_trade_buyer_001" },
-        listingId: listed.data!.listing.listingId
+        listingId: listed.data!.listing.listingId,
       });
 
       expect(bought.ok).toBe(true);
       expect(bought.data?.buyerAssetSnapshot.inventory).toEqual([
-        { itemId: "item_refine_stone", amount: 1, bindRule: "unbound" }
+        { itemId: "item_refine_stone", amount: 1, bindRule: "unbound" },
       ]);
       expect(bought.data?.buyerAssetSnapshot.balances.item_lingshi).toBe(0);
       expect(bought.data?.sellerAssetSnapshot.balances.item_lingshi).toBe(95);
@@ -249,14 +313,24 @@ describe("Trade Domain", () => {
       assetStore.setSnapshotForTesting(seller);
       const trade = new FakeTradeCloudFunction(assetStore);
 
-      const first = trade.listItem({ meta, itemId: "item_refine_stone", price: 100, currency: "lingshi" });
-      const second = trade.listItem({ meta, itemId: "item_refine_stone", price: 100, currency: "lingshi" });
+      const first = trade.listItem({
+        meta,
+        itemId: "item_refine_stone",
+        price: 100,
+        currency: "lingshi",
+      });
+      const second = trade.listItem({
+        meta,
+        itemId: "item_refine_stone",
+        price: 100,
+        currency: "lingshi",
+      });
 
       expect(first.ok).toBe(true);
       expect(second.ok).toBe(true);
       expect(second.data?.listing.listingId).toBe(first.data?.listing.listingId);
       expect(assetStore.getSnapshot(meta.roleId).inventory).toEqual([
-        { itemId: "item_refine_stone", amount: 1, bindRule: "unbound" }
+        { itemId: "item_refine_stone", amount: 1, bindRule: "unbound" },
       ]);
       expect(assetStore.getSnapshot(meta.roleId).ledger).toHaveLength(1);
     });
@@ -270,7 +344,12 @@ describe("Trade Domain", () => {
       buyer.balances.item_lingshi = 200;
       assetStore.setSnapshotForTesting(buyer);
       const trade = new FakeTradeCloudFunction(assetStore);
-      const listed = trade.listItem({ meta, itemId: "item_refine_stone", price: 100, currency: "lingshi" });
+      const listed = trade.listItem({
+        meta,
+        itemId: "item_refine_stone",
+        price: 100,
+        currency: "lingshi",
+      });
 
       const buyMeta = { ...meta, requestId: "trade-buy-idempotent", roleId: buyer.roleId };
       const first = trade.buy({ meta: buyMeta, listingId: listed.data!.listing.listingId });
@@ -288,7 +367,12 @@ describe("Trade Domain", () => {
       seller.inventory = [{ itemId: "item_refine_stone", amount: 1, bindRule: "unbound" }];
       assetStore.setSnapshotForTesting(seller);
       const trade = new FakeTradeCloudFunction(assetStore);
-      const listed = trade.listItem({ meta, itemId: "item_refine_stone", price: 100, currency: "lingshi" });
+      const listed = trade.listItem({
+        meta,
+        itemId: "item_refine_stone",
+        price: 100,
+        currency: "lingshi",
+      });
 
       const cancelMeta = { ...meta, requestId: "trade-cancel-idempotent" };
       const first = trade.cancel({ meta: cancelMeta, listingId: listed.data!.listing.listingId });
@@ -297,7 +381,7 @@ describe("Trade Domain", () => {
       expect(first.ok).toBe(true);
       expect(second).toEqual(first);
       expect(assetStore.getSnapshot(meta.roleId).inventory).toEqual([
-        { itemId: "item_refine_stone", amount: 1, bindRule: "unbound" }
+        { itemId: "item_refine_stone", amount: 1, bindRule: "unbound" },
       ]);
     });
 
@@ -318,21 +402,26 @@ describe("Trade Domain", () => {
         affixes: [],
         buildTags: [],
         battleScore: 0,
-        equipped: false
+        equipped: false,
       }));
       assetStore.setSnapshotForTesting(seller);
       const trade = new FakeTradeCloudFunction(assetStore);
-      const listed = trade.listItem({ meta, itemId: "item_refine_stone", price: 100, currency: "lingshi" });
+      const listed = trade.listItem({
+        meta,
+        itemId: "item_refine_stone",
+        price: 100,
+        currency: "lingshi",
+      });
       expect(listed.ok).toBe(true);
 
       const cancelled = trade.cancel({
         meta: { ...meta, requestId: "trade-cancel-full-backpack" },
-        listingId: listed.data!.listing.listingId
+        listingId: listed.data!.listing.listingId,
       });
 
       expect(cancelled.ok).toBe(true);
       expect(assetStore.getSnapshot(meta.roleId).inventory).toEqual([
-        { itemId: "item_refine_stone", amount: 1, bindRule: "unbound" }
+        { itemId: "item_refine_stone", amount: 1, bindRule: "unbound" },
       ]);
     });
 
@@ -342,20 +431,25 @@ describe("Trade Domain", () => {
       seller.inventory = [{ itemId: "item_refine_stone", amount: 1, bindRule: "unbound" }];
       assetStore.setSnapshotForTesting(seller);
       const trade = new FakeTradeCloudFunction(assetStore);
-      const listed = trade.listItem({ meta, itemId: "item_refine_stone", price: 100, currency: "lingshi" });
+      const listed = trade.listItem({
+        meta,
+        itemId: "item_refine_stone",
+        price: 100,
+        currency: "lingshi",
+      });
       expect(listed.ok).toBe(true);
 
       const listing = listed.data!.listing;
       const result = trade.list({
         meta: { ...meta, timestamp: listing.expiresAt + 1 },
         page: 1,
-        pageSize: 20
+        pageSize: 20,
       });
 
       expect(result.ok).toBe(true);
       expect(result.data?.total).toBe(0);
       expect(assetStore.getSnapshot(meta.roleId).inventory).toEqual([
-        { itemId: "item_refine_stone", amount: 1, bindRule: "unbound" }
+        { itemId: "item_refine_stone", amount: 1, bindRule: "unbound" },
       ]);
     });
   });
