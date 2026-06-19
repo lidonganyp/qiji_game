@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="leech build icon">
-  <rect width="128" height="128" rx="20" fill="#151014"/>
-  <circle cx="64" cy="64" r="48" fill="#24151b" stroke="#8d3340" stroke-width="5"/>
-  <path d="M64 22c21 27 33 43 33 64 0 18-14 31-33 31S31 104 31 86c0-21 12-37 33-64z" fill="#b31f36" stroke="#ff8790" stroke-width="5"/>
-  <path d="M48 78c12 11 25 11 36 0M50 58c10-9 20-9 29 0" fill="none" stroke="#ffd2d2" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
-</svg>

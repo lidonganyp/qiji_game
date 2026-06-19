@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="demon rift map silhouette">
-  <defs><radialGradient id="r" cx="50%" cy="52%" r="50%"><stop stop-color="#61201d"/><stop offset="0.45" stop-color="#221527"/><stop offset="1" stop-color="#0b0b12"/></radialGradient></defs>
-  <rect width="640" height="360" fill="url(#r)"/>
-  <path d="M0 276c80-40 141-53 213-19 76 35 145 22 220-27 81-52 144-33 207 9v121H0z" fill="#15101a"/>
-  <path d="M320 56c58 58 62 154 0 232-62-78-58-174 0-232z" fill="#281730" stroke="#d55737" stroke-width="7"/>
-  <path d="M320 93c31 41 32 103 0 153-32-50-31-112 0-153z" fill="#f36b26" opacity="0.82"/>
-  <path d="M98 288l46-95 35 95M462 288l54-116 44 116" fill="#241925" stroke="#7b3840" stroke-width="5"/>
-  <path d="M215 230c45 28 89 28 132 0" fill="none" stroke="#ff8a3a" stroke-width="8" stroke-linecap="round" opacity="0.75"/>
-</svg>

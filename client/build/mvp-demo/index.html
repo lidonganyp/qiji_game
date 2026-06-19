@@ -1,0 +1,3244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>玄铁战纪</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0908}
+body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;color:#e8e4dc;display:flex;justify-content:center;align-items:center}
+#app{width:100%;max-width:420px;height:100vh;max-height:100%;position:relative;overflow:hidden;background:linear-gradient(180deg,#11100d 0%,#0d0b09 100%);display:flex;flex-direction:column}
+
+.top-bar{background:linear-gradient(180deg,#1e1c18,#16140f);padding:14px 20px;text-align:center;border-bottom:1px solid #2a2822;flex-shrink:0;position:relative}
+.top-bar h1{font-size:20px;color:#ffc832;font-weight:700;letter-spacing:3px;text-shadow:0 0 20px rgba(255,200,50,0.3)}
+.top-bar .back-btn{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:20px;color:#a0a0a0;cursor:pointer;padding:4px 8px}
+
+.content{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.content::-webkit-scrollbar{display:none}
+
+.card{background:linear-gradient(135deg,#1a1814 0%,#1e1c18 100%);border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #2a2822;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,200,50,0.15),transparent)}
+.card-glow{box-shadow:0 0 20px rgba(255,200,50,0.08)}
+
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0}
+.stat-label{color:#8a8680;font-size:13px}
+.stat-value{font-size:14px;font-weight:600}
+.v-gold{color:#ffc832}.v-qi{color:#50c8ff}.v-red{color:#ff5050}.v-green{color:#50dc64}
+.v-purple{color:#b464ff}.v-orange{color:#ffa028}.v-gray{color:#8a8680}.v-white{color:#e8e4dc}
+
+.divider{height:1px;background:linear-gradient(90deg,transparent,#2a2822,transparent);margin:8px 0}
+
+.btn{display:block;width:100%;padding:13px;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;text-align:center;transition:all 0.15s;-webkit-tap-highlight-color:transparent;user-select:none;letter-spacing:1px;position:relative;overflow:hidden;touch-action:manipulation}
+.btn:active{transform:scale(0.97);opacity:0.85}
+.btn-primary{background:linear-gradient(135deg,#ffc832,#e6a800);color:#11100d;margin-bottom:8px;box-shadow:0 4px 15px rgba(255,200,50,0.25)}
+.btn-secondary{background:linear-gradient(135deg,#2a2822,#1e1c18);color:#c8c4bc;margin-bottom:8px;border:1px solid #3a3832}
+.btn-danger{background:linear-gradient(135deg,#8b2020,#5a1515);color:#fff;margin-bottom:8px}
+.btn-success{background:linear-gradient(135deg,#1a6b2a,#145020);color:#fff;margin-bottom:8px}
+.btn-sm{display:inline-block;width:auto;padding:8px 16px;font-size:12px;margin:0 3px;border-radius:6px}
+
+.qi-bar{width:100%;height:5px;background:#1a1814;border-radius:3px;margin-top:4px;overflow:hidden}
+.qi-bar-fill{height:100%;background:linear-gradient(90deg,#2080c0,#50c8ff);border-radius:3px;transition:width 0.5s}
+
+.hp-bar{width:100%;height:8px;background:#1a1814;border-radius:4px;margin-top:6px;overflow:hidden}
+.hp-bar-fill{height:100%;border-radius:4px;transition:width 0.4s ease}
+.hp-bar-fill.enemy{background:linear-gradient(90deg,#c03030,#ff5050)}
+.hp-bar-fill.player{background:linear-gradient(90deg,#20a040,#50dc64)}
+
+.bottom-nav{display:flex;background:linear-gradient(180deg,#1a1814,#11100d);border-top:1px solid #2a2822;flex-shrink:0;padding:4px 0 8px}
+.nav-item{flex:1;text-align:center;padding:8px 0;font-size:11px;color:#6a6660;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all 0.2s;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}
+.nav-item.active{color:#ffc832}
+.nav-item .nav-icon{font-size:18px;margin-bottom:1px;display:block}
+
+/* Monster Art - Clean MU Style */
+.monster-stage{position:relative;text-align:center;padding:24px 0;min-height:180px;background:radial-gradient(ellipse at center,rgba(255,50,50,0.08) 0%,transparent 70%)}
+.monster-art{font-size:72px;line-height:1;filter:drop-shadow(0 0 15px rgba(255,80,80,0.3))}
+.monster-name{font-size:20px;color:#ff6060;font-weight:700;margin-top:12px}
+.monster-hp-text{font-size:13px;color:#c08080;margin-top:4px}
+
+/* Player Avatar - MU Style */
+.player-avatar{width:56px;height:56px;border-radius:4px;background:linear-gradient(135deg,#1a2a3a,#0f1a28);border:2px solid #3a3832;display:flex;align-items:center;justify-content:center;font-size:28px}
+
+/* Equipment Slot - MU Body Layout */
+/* Equipment Slot - MU Quality Hierarchy */
+.equip-slot{width:52px;height:52px;border-radius:4px;background:#12110e;border:2px solid #2a2822;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative;cursor:pointer;transition:all 0.2s}
+.equip-slot:hover{border-color:#5a5850;background:#1a1814}
+.equip-slot.empty{border-style:dashed;opacity:0.5}
+.equip-slot.empty:hover{opacity:0.7}
+.equip-slot .slot-label{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font-size:9px;color:#5a5850;white-space:nowrap}
+.equip-slot .slot-icon{font-size:18px;opacity:0.25}
+.equip-slot .equip-emoji{font-size:22px}
+
+/* Equipped Quality States */
+.equip-slot.equipped{border-style:solid}
+.equip-slot.q-white{border-color:#4a4840;background:#1a1814}
+.equip-slot.q-green{border-color:#2a7a2a;background:linear-gradient(135deg,#0e1a0e,#142014);box-shadow:inset 0 0 12px rgba(50,180,70,0.12),0 0 6px rgba(50,180,70,0.15)}
+.equip-slot.q-blue{border-color:#2a4a8a;background:linear-gradient(135deg,#0e101a,#141828);box-shadow:inset 0 0 12px rgba(50,100,200,0.15),0 0 6px rgba(50,100,200,0.18)}
+.equip-slot.q-purple{border-color:#6a2a8a;background:linear-gradient(135deg,#1a0e20,#201430);box-shadow:inset 0 0 14px rgba(140,60,200,0.18),0 0 8px rgba(140,60,200,0.2)}
+.equip-slot.q-orange{border-color:#8a6a2a;background:linear-gradient(135deg,#201a0e,#28200e);box-shadow:inset 0 0 16px rgba(200,140,40,0.2),0 0 10px rgba(200,140,40,0.25)}
+
+/* Quality Glow Pulse */
+.equip-slot.q-green{animation:slot-glow-green 3s ease-in-out infinite}
+.equip-slot.q-blue{animation:slot-glow-blue 3s ease-in-out infinite}
+.equip-slot.q-purple{animation:slot-glow-purple 2.5s ease-in-out infinite}
+.equip-slot.q-orange{animation:slot-glow-orange 2s ease-in-out infinite}
+@keyframes slot-glow-green{0%,100%{box-shadow:inset 0 0 12px rgba(50,180,70,0.12),0 0 6px rgba(50,180,70,0.15)}50%{box-shadow:inset 0 0 16px rgba(50,180,70,0.2),0 0 10px rgba(50,180,70,0.25)}}
+@keyframes slot-glow-blue{0%,100%{box-shadow:inset 0 0 12px rgba(50,100,200,0.15),0 0 6px rgba(50,100,200,0.18)}50%{box-shadow:inset 0 0 18px rgba(50,100,200,0.25),0 0 12px rgba(50,100,200,0.3)}}
+@keyframes slot-glow-purple{0%,100%{box-shadow:inset 0 0 14px rgba(140,60,200,0.18),0 0 8px rgba(140,60,200,0.2)}50%{box-shadow:inset 0 0 22px rgba(140,60,200,0.3),0 0 14px rgba(140,60,200,0.35)}}
+@keyframes slot-glow-orange{0%,100%{box-shadow:inset 0 0 16px rgba(200,140,40,0.2),0 0 10px rgba(200,140,40,0.25)}50%{box-shadow:inset 0 0 28px rgba(200,140,40,0.35),0 0 18px rgba(200,140,40,0.4)}}
+
+/* Orange Legendary Shimmer */
+.equip-slot.q-orange::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;border-radius:3px;background:linear-gradient(110deg,transparent 25%,rgba(255,200,50,0.08) 45%,rgba(255,200,50,0.15) 50%,rgba(255,200,50,0.08) 55%,transparent 75%);animation:slot-shimmer 3s ease-in-out infinite;pointer-events:none}
+@keyframes slot-shimmer{0%{transform:translateX(-150%)}100%{transform:translateX(250%)}}
+
+/* Equipment List Item - MU Style */
+.equip-item{display:flex;align-items:center;padding:10px 12px;background:#1a1814;border-radius:6px;margin-bottom:4px;border:1px solid #2a2822;cursor:pointer;transition:all 0.15s}
+.equip-item:hover{background:#1e1c18;border-color:#3a3832}
+.equip-item:active{background:#222018}
+.equip-item.equip-upgrade{border-color:#2a6a2a;background:linear-gradient(135deg,#0e1a0e,#1a2818)}
+
+/* List Item Quality Borders */
+.equip-item.q-white{border-left:3px solid #4a4840}
+.equip-item.q-green{border-left:3px solid #2a7a2a;background:linear-gradient(90deg,rgba(40,120,40,0.06),#1a1814)}
+.equip-item.q-blue{border-left:3px solid #2a4a8a;background:linear-gradient(90deg,rgba(40,80,160,0.08),#1a1814)}
+.equip-item.q-purple{border-left:3px solid #6a2a8a;background:linear-gradient(90deg,rgba(100,40,140,0.1),#1a1814)}
+.equip-item.q-orange{border-left:3px solid #8a6a2a;background:linear-gradient(90deg,rgba(160,120,30,0.1),#1a1814)}
+
+.equip-info{flex:1;min-width:0}
+.equip-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.equip-detail{font-size:11px;color:#5a5850;margin-top:1px}
+.equip-power{color:#ffc832;font-size:12px;font-weight:700;margin-left:8px;flex-shrink:0}
+.equip-detail{font-size:11px;color:#5a5850;margin-top:1px}
+.equip-power{color:#ffc832;font-size:12px;font-weight:700;margin-left:8px;flex-shrink:0}
+
+/* Battle - Clean Style */
+.battle-scene{display:flex;align-items:center;justify-content:center;gap:24px;padding:20px 0}
+.battle-vs{font-size:20px;color:#5a5850;font-weight:700}
+.battle-log{max-height:180px;overflow-y:auto;padding:4px 0}
+.battle-log::-webkit-scrollbar{display:none}
+.log-line{font-size:12px;padding:3px 0;line-height:1.4;border-left:2px solid transparent;padding-left:8px;margin:1px 0}
+.log-line.crit{color:#ffc832;border-left-color:#ffc832}
+.log-line.win{color:#50dc64;border-left-color:#50dc64}
+.log-line.lose{color:#ff5050;border-left-color:#ff5050}
+.log-line.normal{color:#8a8680;border-left-color:#2a2822}
+
+/* Loot - Clean Style */
+.loot-reveal{text-align:center;padding:20px 0}
+.loot-icon{font-size:56px;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.4))}
+.loot-name{font-size:22px;font-weight:700;margin-top:12px}
+.loot-quality{font-size:14px;margin-top:4px}
+.loot-slot{font-size:13px;color:#5a5850;margin-top:4px}
+.loot-power{font-size:20px;color:#ffc832;font-weight:700;margin-top:8px}
+.log-line.lose{color:#ff5050;border-left-color:#ff5050;background:rgba(255,80,80,0.05)}
+.log-line.normal{color:#8a8680;border-left-color:#2a2822}
+
+/* Loot */
+.loot-reveal{text-align:center;padding:20px;position:relative}
+.loot-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:160px;height:160px;border-radius:50%;animation:loot-glow-anim 1.5s ease-in-out infinite}
+@keyframes loot-glow-anim{0%,100%{opacity:0.3;transform:translate(-50%,-50%) scale(1)}50%{opacity:0.6;transform:translate(-50%,-50%) scale(1.1)}}
+.loot-icon{font-size:56px;position:relative;z-index:1;animation:loot-bounce 0.6s ease}
+@keyframes loot-bounce{0%{transform:scale(0) rotate(-10deg);opacity:0}50%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+.loot-name{font-size:22px;font-weight:700;margin-top:12px;position:relative;z-index:1}
+.loot-quality{font-size:14px;margin-top:4px;position:relative;z-index:1}
+.loot-slot{font-size:13px;color:#6a6660;margin-top:4px;position:relative;z-index:1}
+.loot-power{font-size:18px;color:#ffc832;font-weight:700;margin-top:8px;position:relative;z-index:1}
+
+/* Forge Progress */
+.forge-progress{display:flex;align-items:center;gap:4px;margin:8px 0}
+.forge-pip{width:8px;height:8px;border-radius:50%;background:#1a1814;border:1px solid #2a2822}
+.forge-pip.active{background:#ffc832;border-color:#ffc832;box-shadow:0 0 6px rgba(255,200,50,0.4)}
+.forge-pip.boss{background:#ff5050;border-color:#ff5050;box-shadow:0 0 6px rgba(255,80,80,0.4)}
+.forge-pip.current{transform:scale(1.4);box-shadow:0 0 10px rgba(255,200,50,0.6)}
+.forge-pip{cursor:pointer;transition:all 0.15s}
+
+/* Skills */
+.skill-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.skill-card{background:linear-gradient(135deg,#1a1814,#16140f);border:1px solid #2a2822;border-radius:10px;padding:10px;text-align:center;cursor:pointer;transition:all 0.15s}
+.skill-card:active{transform:scale(0.95)}
+.skill-card.locked{opacity:0.4;pointer-events:none}
+.skill-icon{font-size:28px;margin-bottom:4px}
+.skill-name{font-size:11px;color:#c8c4bc}
+.skill-level{font-size:10px;color:#6a6660;margin-top:2px}
+.skill-cost{font-size:10px;color:#50c8ff;margin-top:2px}
+
+/* Toast */
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.85);color:#fff;padding:12px 24px;border-radius:10px;font-size:14px;z-index:999;animation:toast-in 0.3s ease;backdrop-filter:blur(4px);border:1px solid rgba(255,200,50,0.2)}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,-50%) scale(0.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+
+/* Damage Float */
+.dmg-float{position:fixed;font-size:24px;font-weight:900;pointer-events:none;z-index:998;animation:dmg-float-anim 1s ease-out forwards}
+@keyframes dmg-float-anim{0%{opacity:1;transform:translateY(0) scale(1)}50%{opacity:1;transform:translateY(-40px) scale(1.2)}100%{opacity:0;transform:translateY(-80px) scale(0.8)}}
+.dmg-float.crit{color:#ffc832;font-size:32px;text-shadow:0 0 10px rgba(255,200,50,0.5)}
+.dmg-float.normal{color:#ff5050}
+.dmg-float.heal{color:#50dc64}
+
+/* Auth / Login Screen */
+.login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;padding:24px;background:linear-gradient(180deg,#11100d 0%,#0d0b09 100%)}
+.login-logo{font-size:48px;margin-bottom:8px;text-shadow:0 0 30px rgba(255,200,50,0.3)}
+.login-title{font-size:28px;color:#ffc832;font-weight:900;letter-spacing:4px;margin-bottom:4px;text-shadow:0 0 20px rgba(255,200,50,0.3)}
+.login-subtitle{font-size:13px;color:#5a5850;margin-bottom:24px}
+.login-form{width:100%;max-width:320px}
+.login-input{width:100%;padding:14px 16px;background:#1a1814;border:2px solid #2a2822;border-radius:10px;color:#e8e4dc;font-size:15px;outline:none;transition:border-color 0.2s;margin-bottom:12px}
+.login-input:focus{border-color:#ffc832}
+.login-input::placeholder{color:#4a4640}
+.login-error{color:#ff5050;font-size:12px;text-align:center;margin-bottom:8px;min-height:18px}
+.login-link{color:#8a8680;font-size:13px;text-align:center;margin-top:16px;cursor:pointer}
+.login-link:hover{color:#ffc832}
+
+/* Leaderboard */
+.lb-tabs{display:flex;gap:4px;margin-bottom:12px}
+.lb-tab{flex:1;text-align:center;padding:8px 4px;font-size:12px;color:#6a6660;background:#1a1814;border:1px solid #2a2822;border-radius:6px;cursor:pointer;transition:all 0.15s}
+.lb-tab.active{color:#ffc832;border-color:#ffc832;background:#1e1c18}
+.lb-row{display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid #1a1814}
+.lb-rank{width:32px;font-size:16px;font-weight:700;text-align:center;flex-shrink:0}
+.lb-rank.top1{color:#ffc832}
+.lb-rank.top2{color:#c0c0c0}
+.lb-rank.top3{color:#cd7f32}
+.lb-name{flex:1;margin-left:10px;font-size:14px;font-weight:600;color:#e8e4dc}
+.lb-value{font-size:14px;font-weight:700;color:#ffc832;flex-shrink:0}
+.lb-me{background:rgba(255,200,50,0.08);border:1px solid #ffc83240;border-radius:8px}
+
+/* User Info */
+.user-badge{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#1a1814;border:1px solid #2a2822;border-radius:8px;cursor:pointer}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#2a3a4a,#1a2a3a);display:flex;align-items:center;justify-content:center;font-size:14px;border:1px solid #ffc832}
+.user-name{font-size:12px;color:#e8e4dc;font-weight:600}
+
+/* Screen Transitions */
+.screen-enter{animation:screen-enter 0.25s ease}
+@keyframes screen-enter{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.screen-exit{animation:screen-exit 0.15s ease forwards}
+@keyframes screen-exit{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-20px)}}
+
+/* Empty State */
+.empty-hint{text-align:center;color:#4a4640;padding:30px 0;font-size:14px}
+.empty-icon{font-size:40px;margin-bottom:8px;opacity:0.5}
+
+/* Notification Badge */
+.badge{position:absolute;top:-4px;right:-4px;background:#ff5050;color:#fff;font-size:10px;padding:1px 5px;border-radius:10px;font-weight:700}
+
+/* Tab System */
+.tabs{display:flex;border-bottom:1px solid #2a2822;margin-bottom:10px}
+.tab{flex:1;text-align:center;padding:8px 0;font-size:12px;color:#6a6660;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s}
+.tab.active{color:#ffc832;border-bottom-color:#ffc832}
+
+/* Affix Tags */
+.affix-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.affix-tag{font-size:10px;padding:2px 6px;border-radius:4px;background:#1a1814;border:1px solid #2a2822;color:#8a8680}
+.affix-tag.crit{border-color:#ffc832;color:#ffc832;background:rgba(255,200,50,0.1)}
+.affix-tag.leech{border-color:#50dc64;color:#50dc64;background:rgba(80,220,100,0.1)}
+.affix-tag.fire{border-color:#ff5050;color:#ff5050;background:rgba(255,80,80,0.1)}
+.affix-tag.thorns{border-color:#b464ff;color:#b464ff;background:rgba(180,100,255,0.1)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const Q_C={white:"#8a8680",green:"#50dc64",blue:"#50a0ff",purple:"#b464ff",orange:"#ffa028"};
+const Q_L={white:"凡品",green:"良品",blue:"优品",purple:"极品",orange:"仙品"};
+const S_L={weapon:"武器",armor:"铠甲",helmet:"头盔",gloves:"护手",boots:"战靴",leggings:"护腿",ring:"戒指",necklace:"项链"};
+const S_IC={weapon:"⚔️",armor:"🛡️",helmet:"⛑️",gloves:"🧤",boots:"👢",leggings:"👖",ring:"💍",necklace:"📿"};
+const M_DATA=[
+  // 勇者之森 (1-10层) - 新手区
+  {name:"骸骨战士",emoji:"💀",baseHp:50,basePower:10,desc:"新手村外的低级亡灵",element:"dark",map:"勇者之森",level:1},
+  {name:"暗影骑士",emoji:"🗡️",baseHp:120,basePower:20,desc:"被黑暗侵蚀的骑士",element:"dark",map:"勇者之森",level:5},
+  {name:"树精",emoji:"🌳",baseHp:250,basePower:35,desc:"森林中的古老树灵",element:"earth",map:"勇者之森",level:8},
+  {name:"石像鬼",emoji:"🗿",baseHp:500,basePower:55,desc:"守卫遗迹的石像",element:"earth",map:"勇者之森",level:12},
+  // 冰封峡谷 (11-25层)
+  {name:"冰晶雪妖",emoji:"❄️",baseHp:800,basePower:75,desc:"冰封峡谷的冰雪精灵",element:"ice",map:"冰封峡谷",level:15},
+  {name:"寒霜巨人",emoji:"👹",baseHp:1500,basePower:120,desc:"远古遗族，身躯如山",element:"ice",map:"冰封峡谷",level:20},
+  {name:"冰龙幼崽",emoji:"🐉",baseHp:3000,basePower:200,desc:"幼年的冰霜巨龙",element:"ice",map:"冰封峡谷",level:25},
+  // 仙踪密林 (26-40层)
+  {name:"精灵射手",emoji:"🧝",baseHp:4500,basePower:280,desc:"精灵族的神射手",element:"wind",map:"仙踪密林",level:30},
+  {name:"独角仙",emoji:"🦏",baseHp:7000,basePower:400,desc:"巨大的独角仙兽",element:"earth",map:"仙踪密林",level:35},
+  {name:"树灵长老",emoji:"🌲",baseHp:10000,basePower:550,desc:"森林的守护者",element:"earth",map:"仙踪密林",level:40},
+  // 地下魔渊 (41-60层)
+  {name:"独眼石魔",emoji:"👁️",baseHp:15000,basePower:750,desc:"地下魔渊的守卫",element:"fire",map:"地下魔渊",level:45},
+  {name:"暗影刺客",emoji:"🥷",baseHp:25000,basePower:1100,desc:"潜伏在暗影中的杀手",element:"dark",map:"地下魔渊",level:52},
+  {name:"熔岩巨兽",emoji:"🌋",baseHp:40000,basePower:1600,desc:"岩浆中诞生的巨兽",element:"fire",map:"地下魔渊",level:60},
+  // 深海遗迹 (61-80层)
+  {name:"深渊鱼人",emoji:"🐟",baseHp:60000,basePower:2200,desc:"深海遗迹的守卫",element:"water",map:"深海遗迹",level:65},
+  {name:"深海九头蛇",emoji:"🐍",baseHp:90000,basePower:3000,desc:"深海中的恐怖生物",element:"water",map:"深海遗迹",level:72},
+  {name:"海皇近卫",emoji:"🔱",baseHp:130000,basePower:4000,desc:"海皇的精锐护卫",element:"water",map:"深海遗迹",level:80},
+  // 死寂沙海 (81-100层)
+  {name:"沙虫",emoji:"🪱",baseHp:200000,basePower:5500,desc:"沙漠中的恐怖生物",element:"earth",map:"死寂沙海",level:85},
+  {name:"沙盗王",emoji:"👑",baseHp:300000,basePower:7500,desc:"沙漠中的霸主",element:"dark",map:"死寂沙海",level:92},
+  {name:"远古沙兽",emoji:"🦖",baseHp:500000,basePower:10000,desc:"沉睡千年的远古巨兽",element:"earth",map:"死寂沙海",level:100},
+  // 苍穹之境 (100+层)
+  {name:"圣光天使",emoji:"👼",baseHp:800000,basePower:15000,desc:"天界的守卫者",element:"light",map:"苍穹之境",level:110},
+  {name:"堕落天使",emoji:"😈",baseHp:1200000,basePower:22000,desc:"堕入黑暗的天使",element:"dark",map:"苍穹之境",level:120},
+  {name:"天界守卫",emoji:"⚔️",baseHp:2000000,basePower:35000,desc:"天界的最强守卫",element:"light",map:"苍穹之境",level:130},
+];
+const E_POOL=[
+  // 新手装备 (1-5层) - 快速获取
+  {name:"试炼短刃",slot:"weapon",quality:"white",basePower:8,icon:"⚔️",affixes:[],tier:1,setName:null},
+  {name:"布衣",slot:"armor",quality:"white",basePower:5,icon:"🛡️",affixes:[],tier:1,setName:null},
+  {name:"皮帽",slot:"helmet",quality:"white",basePower:3,icon:"⛑️",affixes:[],tier:1,setName:null},
+  {name:"布手套",slot:"gloves",quality:"white",basePower:3,icon:"🧤",affixes:[],tier:1,setName:null},
+  {name:"草鞋",slot:"boots",quality:"white",basePower:3,icon:"👢",affixes:[],tier:1,setName:null},
+  {name:"布裤",slot:"leggings",quality:"white",basePower:4,icon:"👖",affixes:[],tier:1,setName:null},
+  {name:"铜戒指",slot:"ring",quality:"white",basePower:2,icon:"💍",affixes:[],tier:1,setName:null},
+  {name:"麻绳项链",slot:"necklace",quality:"white",basePower:2,icon:"📿",affixes:[],tier:1,setName:null},
+  // 绿装 (5-15层)
+  {name:"铁剑",slot:"weapon",quality:"green",basePower:18,icon:"⚔️",affixes:["攻击+3"],tier:2,setName:null},
+  {name:"皮甲",slot:"armor",quality:"green",basePower:12,icon:"🛡️",affixes:["防御+3"],tier:2,setName:null},
+  {name:"铁盔",slot:"helmet",quality:"green",basePower:8,icon:"⛑️",affixes:["生命+20"],tier:2,setName:null},
+  {name:"铁护手",slot:"gloves",quality:"green",basePower:6,icon:"🧤",affixes:["攻击+2"],tier:2,setName:null},
+  {name:"铁靴",slot:"boots",quality:"green",basePower:6,icon:"👢",affixes:["速度+2"],tier:2,setName:null},
+  {name:"铁护腿",slot:"leggings",quality:"green",basePower:8,icon:"👖",affixes:["防御+2"],tier:2,setName:null},
+  {name:"银戒指",slot:"ring",quality:"green",basePower:5,icon:"💍",affixes:["暴击+2%"],tier:2,setName:null},
+  {name:"银项链",slot:"necklace",quality:"green",basePower:5,icon:"📿",affixes:["真气+10"],tier:2,setName:null},
+  // 勇者青铜套装 (15-30层)
+  {name:"青铜战刃",slot:"weapon",quality:"blue",basePower:35,icon:"⚔️",affixes:["暴击+3%","攻击+5"],tier:3,setName:"勇者青铜"},
+  {name:"青铜铠甲",slot:"armor",quality:"blue",basePower:25,icon:"🛡️",affixes:["防御+8","生命+30"],tier:3,setName:"勇者青铜"},
+  {name:"青铜头盔",slot:"helmet",quality:"blue",basePower:15,icon:"⛑️",affixes:["生命+40","防御+3"],tier:3,setName:"勇者青铜"},
+  {name:"青铜护手",slot:"gloves",quality:"blue",basePower:12,icon:"🧤",affixes:["攻击+6","暴击+2%"],tier:3,setName:"勇者青铜"},
+  {name:"青铜战靴",slot:"boots",quality:"blue",basePower:12,icon:"👢",affixes:["速度+4","闪避+2%"],tier:3,setName:"勇者青铜"},
+  {name:"青铜护腿",slot:"leggings",quality:"blue",basePower:15,icon:"👖",affixes:["防御+6","生命+25"],tier:3,setName:"勇者青铜"},
+  // 精钢套装 (30-50层)
+  {name:"精钢重剑",slot:"weapon",quality:"purple",basePower:65,icon:"⚔️",affixes:["暴击+5%","攻击+15"],tier:4,setName:"精钢"},
+  {name:"精钢铠甲",slot:"armor",quality:"purple",basePower:50,icon:"🛡️",affixes:["防御+20","生命+80"],tier:4,setName:"精钢"},
+  {name:"精钢头盔",slot:"helmet",quality:"purple",basePower:30,icon:"⛑️",affixes:["生命+60","防御+10"],tier:4,setName:"精钢"},
+  {name:"精钢护手",slot:"gloves",quality:"purple",basePower:25,icon:"🧤",affixes:["攻击+12","暴击+4%"],tier:4,setName:"精钢"},
+  {name:"精钢战靴",slot:"boots",quality:"purple",basePower:25,icon:"👢",affixes:["速度+8","闪避+4%"],tier:4,setName:"精钢"},
+  {name:"精钢护腿",slot:"leggings",quality:"purple",basePower:30,icon:"👖",affixes:["防御+15","生命+50"],tier:4,setName:"精钢"},
+  // 龙王之怒套装 (50-80层)
+  {name:"龙魂巨剑",slot:"weapon",quality:"orange",basePower:120,icon:"⚔️",affixes:["暴击+8%","攻击+30","吸血+3%"],tier:5,setName:"龙王之怒"},
+  {name:"龙鳞铠甲",slot:"armor",quality:"orange",basePower:95,icon:"🛡️",affixes:["防御+40","生命+150","荆棘+3%"],tier:5,setName:"龙王之怒"},
+  {name:"龙角头盔",slot:"helmet",quality:"orange",basePower:55,icon:"⛑️",affixes:["生命+120","防御+20","暴击+3%"],tier:5,setName:"龙王之怒"},
+  {name:"龙爪护手",slot:"gloves",quality:"orange",basePower:45,icon:"🧤",affixes:["攻击+25","暴击+5%","速度+5"],tier:5,setName:"龙王之怒"},
+  {name:"龙翼战靴",slot:"boots",quality:"orange",basePower:45,icon:"👢",affixes:["速度+12","闪避+5%","攻击+15"],tier:5,setName:"龙王之怒"},
+  {name:"龙牙护腿",slot:"leggings",quality:"orange",basePower:55,icon:"👖",affixes:["防御+30","生命+100","荆棘+2%"],tier:5,setName:"龙王之怒"},
+  // 不灭至尊套装 (80+层)
+  {name:"不灭王剑",slot:"weapon",quality:"orange",basePower:250,icon:"⚔️",affixes:["暴击+12%","攻击+60","吸血+6%"],tier:6,setName:"不灭至尊"},
+  {name:"不灭神甲",slot:"armor",quality:"orange",basePower:200,icon:"🛡️",affixes:["防御+80","生命+400","荆棘+6%"],tier:6,setName:"不灭至尊"},
+  {name:"不灭战盔",slot:"helmet",quality:"orange",basePower:120,icon:"⛑️",affixes:["生命+300","防御+40","暴击+6%"],tier:6,setName:"不灭至尊"},
+  {name:"不灭护手",slot:"gloves",quality:"orange",basePower:100,icon:"🧤",affixes:["攻击+45","暴击+8%","速度+10"],tier:6,setName:"不灭至尊"},
+  {name:"不灭战靴",slot:"boots",quality:"orange",basePower:100,icon:"👢",affixes:["速度+15","闪避+8%","攻击+30"],tier:6,setName:"不灭至尊"},
+  {name:"不灭护腿",slot:"leggings",quality:"orange",basePower:120,icon:"👖",affixes:["防御+60","生命+250","荆棘+4%"],tier:6,setName:"不灭至尊"},
+];
+
+const EQUIP_SETS={
+  "勇者青铜":{name:"勇者青铜",desc:"新手勇者的入门套装",bonus:{2:{power:5,desc:"攻击+5%"},4:{power:15,desc:"防御+8%"},6:{power:30,desc:"生命+10%，战斗经验+20%"}}},
+  "精钢":{name:"精钢",desc:"精良的钢制装备",bonus:{2:{power:15,desc:"攻击+8%"},4:{power:30,desc:"暴击+3%"},6:{power:60,desc:"生命+15%，金币+15%"}}},
+  "龙王之怒":{name:"龙王之怒",desc:"龙族的力量",bonus:{2:{power:30,desc:"攻击+10%"},4:{power:60,desc:"暴击伤害+20%"},6:{power:120,desc:"吸血+5%，减伤+5%"}}},
+  "不灭至尊":{name:"不灭至尊",desc:"传说中的不灭套装",bonus:{2:{power:60,desc:"全属性+8%"},4:{power:120,desc:"全属性+5%"},6:{power:200,desc:"伤害+15%，减伤+10%"}}},
+};
+const AFFIX_CL={暴击:"crit",吸血:"leech",火焰:"fire",烈焰:"fire",荆棘:"thorns",雷:"thorns",暗影:"thorns",神圣:"crit",冰:"crit",防御:"leech",生命:"leech",速度:"crit",闪避:"crit",全抗:"leech"};
+
+const SKILLS=[
+  {id:"slash",name:"裂地斩",icon:"💥",desc:"造成150%伤害",qiCost:5,dmgMult:1.5,unlockLayer:1},
+  {id:"heal",name:"回春术",icon:"💚",desc:"恢复30%生命",qiCost:8,healPct:0.3,unlockLayer:3},
+  {id:"critbuff",name:"会心一击",icon:"🎯",desc:"下次攻击必暴击",qiCost:10,critBuff:true,unlockLayer:5},
+  {id:"fireball",name:"烈焰弹",icon:"🔥",desc:"造成200%火焰伤害",qiCost:15,dmgMult:2.0,unlockLayer:8},
+  {id:"shield",name:"金刚护体",icon:"🛡️",desc:"减少50%受到伤害",qiCost:12,shieldPct:0.5,unlockLayer:10},
+  {id:"thunder",name:"天雷引",icon:"⚡",desc:"造成300%雷电伤害",qiCost:20,dmgMult:3.0,unlockLayer:15},
+];
+
+const SHOP_ITEMS=[
+  {id:"qi_potion",name:"真气丹",icon:"💧",desc:"恢复30真气",price:100,type:"consumable",effect:()=>{S.qi=Math.min(S.maxQi,S.qi+30);}},
+  {id:"hp_potion",name:"回春丹",icon:"❤️",desc:"恢复30生命",price:80,type:"consumable",effect:()=>{S.hp=Math.min(S.maxHp,S.hp+30);}},
+  {id:"hp_potion_full",name:"九转还魂丹",icon:"💖",desc:"完全恢复生命",price:500,type:"consumable",effect:()=>{S.hp=S.maxHp;showToast("💖 生命值已完全恢复");}},
+  {id:"exp_scroll",name:"经验卷轴",icon:"📜",desc:"获得200经验",price:150,type:"consumable",effect:()=>{S.exp+=200;checkLevelUp();}},
+  {id:"gold_bag",name:"灵石袋",icon:"💰",desc:"获得500灵石",price:600,type:"consumable",effect:()=>{S.gold+=500;}},
+  {id:"lucky_charm",name:"幸运符",icon:"🍀",desc:"下次战斗必掉装备",price:150,type:"consumable",effect:()=>{S.luckyNext=true;showToast("🍀 幸运符生效！下次战斗必掉装备");}},
+  {id:"refine_stone",name:"淬炼石",icon:"🔮",desc:"用于装备淬炼",price:50,type:"consumable",effect:()=>{S.refineStones=(S.refineStones||0)+1;}},
+  {id:"element_stone",name:"元素转换石",icon:"🌀",desc:"用于切换元素属性",price:200,type:"consumable",effect:()=>{S.elementStones=(S.elementStones||0)+1;}},
+  {id:"pet_food",name:"灵兽丹",icon:"🍖",desc:"用于宠物升级",price:150,type:"consumable",effect:()=>{S.petFood=(S.petFood||0)+1;}},
+  {id:"wing_feather",name:"灵韵之羽",icon:"🪶",desc:"用于翅膀进阶",price:250,type:"consumable",effect:()=>{S.wingFeathers=(S.wingFeathers||0)+1;}},
+];
+
+const CONSTRUCTION_CHOICES=[
+  {id:"atk_speed",name:"疾风之力",icon:"💨",desc:"攻击速度+20%",type:"attack",effect:()=>{S.atkBonus=(S.atkBonus||0)+0.2;}},
+  {id:"crit_rate",name:"会心一击",icon:"🎯",desc:"暴击率+15%",type:"attack",effect:()=>{S.critBonus=(S.critBonus||0)+0.15;}},
+  {id:"crit_dmg",name:"暴击伤害",icon:"💥",desc:"暴击伤害+30%",type:"attack",effect:()=>{S.critDmgBonus=(S.critDmgBonus||0)+0.3;}},
+  {id:"fire_dmg",name:"烈焰之力",icon:"🔥",desc:"火焰伤害+25%",type:"attack",effect:()=>{S.fireBonus=(S.fireBonus||0)+0.25;}},
+  {id:"life_steal",name:"生命汲取",icon:"🩸",desc:"吸血+10%",type:"defense",effect:()=>{S.lifeSteal=(S.lifeSteal||0)+0.1;}},
+  {id:"shield",name:"玄铁护盾",icon:"🛡️",desc:"减伤+15%",type:"defense",effect:()=>{S.dmgReduce=(S.dmgReduce||0)+0.15;}},
+  {id:"hp_regen",name:"回春之术",icon:"💚",desc:"每秒恢复2%生命",type:"defense",effect:()=>{S.hpRegen=(S.hpRegen||0)+0.02;}},
+  {id:"thorns",name:"荆棘反甲",icon:"🌹",desc:"反弹10%伤害",type:"defense",effect:()=>{S.thornsDmg=(S.thornsDmg||0)+0.1;}},
+  {id:"loot_rate",name:"寻宝直觉",icon:"🍀",desc:"掉落率+20%",type:"loot",effect:()=>{S.lootBonus=(S.lootBonus||0)+0.2;}},
+  {id:"quality_up",name:"品质提升",icon:"✨",desc:"装备品质+1阶",type:"loot",effect:()=>{S.qualityBonus=(S.qualityBonus||0)+1;}},
+  {id:"gold_find",name:"财富眷顾",icon:"💰",desc:"金币+30%",type:"loot",effect:()=>{S.goldBonus=(S.goldBonus||0)+0.3;}},
+  {id:"refine_save",name:"祝福火花",icon:"🔮",desc:"淬炼失败返还材料",type:"refine",effect:()=>{S.refineSave=(S.refineSave||0)+1;}},
+];
+
+const BUILD_TAGS={
+  crit:{name:"暴击流",icon:"⚡",desc:"会心率和暴击伤害大幅提升",color:"#ffc832"},
+  leech:{name:"吸血流",icon:"🩸",desc:"生命汲取持续恢复",color:"#50dc64"},
+  fire:{name:"火雨流",icon:"🔥",desc:"火焰伤害范围灼烧",color:"#ff5050"},
+  thorns:{name:"反伤流",icon:"🌹",desc:"荆棘反甲反弹伤害",color:"#b464ff"},
+};
+
+const DAILY_QUESTS=[
+  {id:"daily_forge",name:"熔炉挑战",desc:"完成3次熔炉战斗",target:3,reward:{gold:500,exp:50}},
+  {id:"daily_kill",name:"怪物猎人",desc:"击杀10只怪物",target:10,reward:{gold:300,exp:30}},
+  {id:"daily_equip",name:"装备收集",desc:"获得2件装备",target:2,reward:{gold:400,exp:40}},
+  {id:"daily_refine",name:"淬炼大师",desc:"成功淬炼1次",target:1,reward:{gold:600,exp:60}},
+  {id:"daily_combo",name:"连击达人",desc:"达到20连击",target:20,reward:{gold:800,exp:80}},
+];
+
+const CLASSES=[
+  // 初始职业
+  {id:"sword",name:"剑修",icon:"⚔️",desc:"近战力量，高物攻高防御",mainAttr:"strength",attackType:"physical",
+    attrs:{strength:25,intelligence:8,agility:10,stamina:18,spirit:12,hp:360,qi:120},
+    growth:{strength:2.0,intelligence:0.3,agility:0.5,stamina:1.8,spirit:1.0,hp:36,qi:10},
+    nextClass:"knight",nextUnlockLevel:30,nextClassName:"圣骑士"},
+  {id:"mage",name:"魔修",icon:"🔮",desc:"远程魔法，高魔攻高真气",mainAttr:"intelligence",attackType:"magical",
+    attrs:{strength:10,intelligence:26,agility:12,stamina:12,spirit:15,hp:240,qi:150},
+    growth:{strength:0.5,intelligence:2.2,agility:0.8,stamina:1.2,spirit:1.5,hp:24,qi:15},
+    nextClass:"archmage",nextUnlockLevel:30,nextClassName:"大法师"},
+  {id:"archer",name:"弓修",icon:"🏹",desc:"远程敏捷，高暴击高速度",mainAttr:"agility",attackType:"hybrid",
+    attrs:{strength:12,intelligence:10,agility:25,stamina:15,spirit:14,hp:300,qi:140},
+    growth:{strength:0.8,intelligence:0.5,agility:2.0,stamina:1.5,spirit:1.2,hp:30,qi:12},
+    nextClass:"ranger",nextUnlockLevel:30,nextClassName:"游侠"},
+  {id:"hybrid",name:"魔剑仙",icon:"⚔️🔮",desc:"物法双修，全能型",mainAttr:"all",attackType:"hybrid",
+    attrs:{strength:20,intelligence:20,agility:20,stamina:20,spirit:20,hp:300,qi:150},
+    growth:{strength:1.5,intelligence:1.5,agility:1.5,stamina:1.5,spirit:1.5,hp:30,qi:15},
+    nextClass:"blademage",nextUnlockLevel:30,nextClassName:"魔导剑圣"},
+  // 一阶进阶职业
+  {id:"knight",name:"圣骑士",icon:"🛡️⚔️",desc:"防御强化，护盾精通",mainAttr:"strength",attackType:"physical",
+    attrs:{strength:35,intelligence:12,agility:12,stamina:28,spirit:18,hp:500,qi:160},
+    growth:{strength:3.0,intelligence:0.5,agility:0.8,stamina:2.5,spirit:1.5,hp:50,qi:15},
+    nextClass:"paladin",nextUnlockLevel:80,nextClassName:"神骑士",isEvolution:true},
+  {id:"archmage",name:"大法师",icon:"🔮✨",desc:"元素精通，范围伤害",mainAttr:"intelligence",attackType:"magical",
+    attrs:{strength:14,intelligence:40,agility:16,stamina:18,spirit:25,hp:350,qi:250},
+    growth:{strength:0.8,intelligence:3.5,agility:1.0,stamina:1.5,spirit:2.5,hp:30,qi:25},
+    nextClass:"sorcerer",nextUnlockLevel:80,nextClassName:"法神",isEvolution:true},
+  {id:"ranger",name:"游侠",icon:"🏹🌿",desc:"自然之力，召唤灵兽",mainAttr:"agility",attackType:"hybrid",
+    attrs:{strength:18,intelligence:15,agility:38,stamina:22,spirit:20,hp:400,qi:200},
+    growth:{strength:1.2,intelligence:0.8,agility:3.0,stamina:2.0,spirit:1.8,hp:40,qi:18},
+    nextClass:"druid",nextUnlockLevel:80,nextClassName:"德鲁伊",isEvolution:true},
+  {id:"blademage",name:"魔导剑圣",icon:"⚔️🔮⚡",desc:"魔武双修，混沌之力",mainAttr:"all",attackType:"hybrid",
+    attrs:{strength:30,intelligence:30,agility:30,stamina:30,spirit:30,hp:450,qi:220},
+    growth:{strength:2.5,intelligence:2.5,agility:2.5,stamina:2.5,spirit:2.5,hp:45,qi:20},
+    nextClass:"chaoslord",nextUnlockLevel:80,nextClassName:"混沌领主",isEvolution:true},
+  // 二阶进阶职业
+  {id:"paladin",name:"神骑士",icon:"🛡️✨",desc:"神圣之力，无敌护盾",mainAttr:"strength",attackType:"physical",
+    attrs:{strength:50,intelligence:18,agility:18,stamina:40,spirit:25,hp:800,qi:250},
+    growth:{strength:4.5,intelligence:0.8,agility:1.2,stamina:3.8,spirit:2.0,hp:80,qi:22},isEvolution:true},
+  {id:"sorcerer",name:"法神",icon:"🔮🌟",desc:"毁灭魔法，一击必杀",mainAttr:"intelligence",attackType:"magical",
+    attrs:{strength:20,intelligence:60,agility:22,stamina:28,spirit:40,hp:500,qi:400},
+    growth:{strength:1.2,intelligence:5.0,agility:1.5,stamina:2.2,spirit:3.5,hp:45,qi:35},isEvolution:true},
+  {id:"druid",name:"德鲁伊",icon:"🌿🦌",desc:"万兽之王，自然化身",mainAttr:"agility",attackType:"hybrid",
+    attrs:{strength:28,intelligence:22,agility:55,stamina:35,spirit:30,hp:650,qi:320},
+    growth:{strength:1.8,intelligence:1.2,agility:4.5,stamina:3.0,spirit:2.5,hp:65,qi:25},isEvolution:true},
+  {id:"chaoslord",name:"混沌领主",icon:"⚔️🔮🌑",desc:"混沌之力，万法归一",mainAttr:"all",attackType:"hybrid",
+    attrs:{strength:45,intelligence:45,agility:45,stamina:45,spirit:45,hp:700,qi:350},
+    growth:{strength:3.8,intelligence:3.8,agility:3.8,stamina:3.8,spirit:3.8,hp:70,qi:30},isEvolution:true},
+];
+
+const ELEMENTS={
+  fire:{name:"烈焰",icon:"🔥",color:"#ff5050",desc:"附加灼烧（持续伤害3秒）",strong:"ice",weak:"wind"},
+  ice:{name:"冰霜",icon:"❄️",color:"#50a0ff",desc:"附加减速（攻速-10%，持续3秒）",strong:"wind",weak:"thunder"},
+  thunder:{name:"雷霆",icon:"⚡",color:"#ffc832",desc:"附加麻痹（10%概率跳过攻击）",strong:"fire",weak:"ice"},
+  wind:{name:"疾风",icon:"🌀",color:"#50dc64",desc:"附加破甲（防御-10%，持续3秒）",strong:"thunder",weak:"fire"},
+  dark:{name:"暗影",icon:"🌑",color:"#b464ff",desc:"附加虚弱（伤害-10%，持续3秒）",strong:"holy",weak:"earth"},
+  holy:{name:"圣光",icon:"✨",color:"#ffffff",desc:"附加净化（驱散1个负面效果）",strong:"dark",weak:"water"},
+  earth:{name:"大地",icon:"🪨",color:"#a08060",desc:"附加护盾（吸收伤害）",strong:"water",weak:"wind"},
+  water:{name:"深海",icon:"🌊",color:"#2080c0",desc:"附加潮汐（持续恢复）",strong:"fire",weak:"thunder"},
+};
+
+const PETS=[
+  {id:"black_spirit",name:"黑晶魔灵",quality:"blue",icon:"👻",desc:"砍树攻击力+5%",bonus:{attack:0.05},source:"首充/新手任务",unlockLevel:1,unlockCondition:"完成新手任务",owned:false},
+  {id:"holy_spirit",name:"圣翼之灵",quality:"blue",icon:"😇",desc:"所受伤害-5%",bonus:{defense:0.05},source:"7日登录",unlockLevel:7,unlockCondition:"连续登录7天",owned:false},
+  {id:"thunder_beast",name:"雷角兽",quality:"purple",icon:"🦄",desc:"砍伐效率+5%，真气恢复+10%",bonus:{efficiency:0.05,qiRegen:0.1},source:"战令30级",unlockLevel:30,unlockCondition:"战令等级达到30级",owned:false},
+  {id:"frost_dragon",name:"极寒龙魂",quality:"purple",icon:"🐉",desc:"攻击概率减速敌人",bonus:{slowChance:0.1},source:"血影秘境掉落",unlockLevel:50,unlockCondition:"血影秘境掉落碎片合成",owned:false},
+  {id:"shadow_soul",name:"暗影之魂",quality:"orange",icon:"👤",desc:"连击上限+5，爆装品质下限+1",bonus:{comboLimit:5,qualityMin:1},source:"黄金秘藏/VIP5",unlockLevel:80,unlockCondition:"VIP5或黄金秘藏获得",owned:false},
+  {id:"flame_warrior",name:"烈焰战灵",quality:"orange",icon:"🔥",desc:"物攻+12%，会心率+5%",bonus:{attack:0.12,critRate:0.05},source:"行会商店兑换",unlockLevel:60,unlockCondition:"行会商店兑换碎片合成",owned:false},
+  {id:"chaos_demon",name:"混沌魔灵",quality:"gold",icon:"😈",desc:"全属性+10%，稀有道具掉率+15%",bonus:{allStats:0.1,rareDrop:0.15},source:"累计充值2000/攻城战冠军",unlockLevel:100,unlockCondition:"累计充值2000或攻城战冠军",owned:false},
+];
+
+const WINGS=[
+  {id:"iron_wing",name:"玄铁之翼",quality:"blue",icon:"🦅",stage:1,bonus:{dmgReduce:0.03,dmgBonus:0.03,efficiency:0.03,hp:500},unlockLevel:1,unlockCondition:"一转任务赠送",owned:false},
+  {id:"dragon_scale",name:"龙鳞翼",quality:"purple",icon:"🐉",stage:2,bonus:{dmgReduce:0.06,dmgBonus:0.06,efficiency:0.05,critRate:0.03,hp:1200},unlockLevel:50,unlockCondition:"消耗50灵韵之羽进阶",owned:false},
+  {id:"dragon_soul",name:"龙魂圣翼",quality:"orange",icon:"🔥",stage:3,bonus:{dmgReduce:0.10,dmgBonus:0.10,efficiency:0.08,critRate:0.05,hp:2500},unlockLevel:100,unlockCondition:"消耗120灵韵之羽进阶",owned:false},
+  {id:"immortal_wing",name:"不灭战翼",quality:"orange+",icon:"⚡",stage:4,bonus:{dmgReduce:0.15,dmgBonus:0.15,efficiency:0.12,critRate:0.08,hp:5000},unlockLevel:150,unlockCondition:"消耗300灵韵之羽进阶",owned:false},
+];
+
+const MOUNTS=[
+  {id:"unicorn",name:"独角兽",quality:"blue",icon:"🦄",desc:"离线收益+5%",bonus:{offlineBonus:0.05},source:"一转赠送",unlockLevel:1,unlockCondition:"一转任务赠送",owned:false},
+  {id:"ghost_horse",name:"鬼马",quality:"purple",icon:"👻",desc:"每日额外+1副本，离线装备掉落+5%",bonus:{dungeonExtra:1,offlineEquip:0.05},source:"战令50级",unlockLevel:50,unlockCondition:"战令等级达到50级",owned:false},
+  {id:"fire_qilin",name:"玄火麒麟",quality:"orange",icon:"🔥",desc:"砍伐效率+8%，真气消耗-10%",bonus:{efficiency:0.08,qiCostReduce:0.1},source:"VIP6/行会商店",unlockLevel:80,unlockCondition:"VIP6或行会商店兑换",owned:false},
+  {id:"shadow_wolf",name:"幽冥战狼",quality:"orange",icon:"🐺",desc:"会心伤害+20%，连击缓冲时间+1秒",bonus:{critDmg:0.2,comboBuffer:1},source:"攻城战功勋兑换",unlockLevel:100,unlockCondition:"攻城战功勋兑换",owned:false},
+  {id:"thunder_qilin",name:"天雷麒麟",quality:"gold",icon:"⚡",desc:"砍伐效率+12%，全属性+5%",bonus:{efficiency:0.12,allStats:0.05},source:"四转+全服战力榜前10",unlockLevel:150,unlockCondition:"四转且全服战力榜前10",owned:false},
+];
+
+const WORLD_BOSSES=[
+  {id:"wb1",name:"冰霜巨龙·赛伦",level:120,emoji:"🐉",hp:500000,power:800,element:"ice",weakness:"fire",schedule:"每日12:30、18:30",drops:"80-130装备、冰宝石、技能残页"},
+  {id:"wb2",name:"古树魔王·艾尔根",level:180,emoji:"🌳",hp:1000000,power:1200,element:"earth",weakness:"wind",schedule:"每日13:30、19:30",drops:"130-200装备、宠物材料、追加晶石"},
+  {id:"wb3",name:"九头蛇皇·纳迦",level:260,emoji:"🐍",hp:2000000,power:1800,element:"water",weakness:"thunder",schedule:"每日14:30、20:30",drops:"200-300装备、元素宝石、高阶继承石"},
+  {id:"wb4",name:"沙海死神·卡隆",level:380,emoji:"💀",hp:5000000,power:3000,element:"dark",weakness:"holy",schedule:"每日21:30",drops:"300-430橙装、天淬晶石、橙词条拓印卷轴"},
+  {id:"wb5",name:"炽天使长·艾瑞斯",level:520,emoji:"👼",hp:10000000,power:5000,element:"holy",weakness:"dark",schedule:"周三/周日晚22:00",drops:"430-600橙装、完美继承石、终极技能书"},
+];
+
+const DUNGEONS=[
+  {id:"blood_shadow",name:"血影秘境",icon:"🩸",desc:"限时破门、护送圣物、击杀魔将",dailyLimit:3,rewardType:"装备碎片、天淬晶石"},
+  {id:"demon_abyss",name:"恶魔深渊",icon:"😈",desc:"高密度刷怪、连斩奖励",dailyLimit:2,rewardType:"大量修为、金币、蓝-橙装备"},
+  {id:"flame_battlefield",name:"赤炎战场",icon:"🔥",desc:"多人积分竞赛",dailyLimit:2,rewardType:"功勋、荣誉点、赤炎套装碎片"},
+  {id:"element_trial",name:"元素试炼",icon:"🌀",desc:"识别元素弱点，选择克制宝石",dailyLimit:2,rewardType:"元素攻击宝石、抗性宝石"},
+];
+
+const ACHIEVEMENTS=[
+  {id:"ach_level_100",name:"百级宗师",desc:"达到100级",reward:{jade:50},icon:"👑"},
+  {id:"ach_kill_10000",name:"万夫莫敌",desc:"累计击杀10000只怪",reward:{title:"万夫莫敌"},icon:"⚔️"},
+  {id:"ach_orange_equip",name:"仙品初现",desc:"首次获得橙装",reward:{refineStones:3},icon:"✨"},
+  {id:"ach_refine_15",name:"神锻大师",desc:"淬炼+15成功",reward:{title:"神锻大师"},icon:"🔮"},
+  {id:"ach_guild_join",name:"行会新星",desc:"加入行会",reward:{gold:200},icon:"🏛️"},
+  {id:"ach_forge_30",name:"熔炉征服者",desc:"通关第30层",reward:{jade:100},icon:"🌋"},
+  {id:"ach_combo_100",name:"连击之王",desc:"达到100连击",reward:{title:"连击之王"},icon:"💥"},
+  {id:"ach_rebirth_1",name:"筑基重生",desc:"完成第一次转生",reward:{jade:200},icon:"🔄"},
+];
+
+let S={name:"玄铁客",level:1,power:100,hp:100,maxHp:100,qi:100,maxQi:100,
+  gold:1000,jade:50,forgeLayer:1,forgeCombo:0,totalKills:0,
+  equipment:[],inventory:[],
+  skills:{slash:{unlocked:true,level:1},heal:{unlocked:false,level:0}},
+  rebirth:0,exp:0,expNext:100,
+  maxUnlockedLayer:1,critBonus:0,luckyNext:false,
+  atkBonus:0,critDmgBonus:0,fireBonus:0,lifeSteal:0,dmgReduce:0,hpRegen:0,thornsDmg:0,
+  lootBonus:0,qualityBonus:0,goldBonus:0,refineSave:0,refineStones:5,
+  constructionChoices:[],dailyQuests:{},dailyReset:0,buildTag:null,
+  classId:"sword",element:"fire",petId:null,wingId:null,mountId:null,
+  achievements:{},titles:[],activeTitle:null,
+  dungeonRuns:{},bossDamage:{},
+  elementStones:2,petFood:0,wingFeathers:0,
+  _critBuff:false,_shieldActive:false,_pendingDmg:0,_skillName:"",
+  _seenItems:new Set(),
+};
+let scr="home",bLog=[],loot=null,selEq=null,curMon=null,battleState=null;
+let qiTimer=null,animQueue=[];
+let autoMode=false,autoRounds=10,autoCount=0,autoTimer=null,autoLoot=[];
+let pendingConstruction=false;
+let completedConstructions=new Set();
+
+// Auth state
+let authToken=localStorage.getItem('xuantie_token')||null;
+let authUser=JSON.parse(localStorage.getItem('xuantie_user')||'null');
+const API_BASE=location.origin+'/api';
+
+// API functions
+async function apiCall(path,opts={}){
+  try{
+    const headers={'Content-Type':'application/json'};
+    if(authToken)headers['Authorization']='Bearer '+authToken;
+    const res=await fetch(API_BASE+path,{...opts,headers});
+    return await res.json();
+  }catch(e){
+    console.error('API error:',e);
+    return{error:'网络连接失败，请检查网络'};
+  }
+}
+
+async function apiRegister(username,password,displayName){
+  const data=await apiCall('/register',{method:'POST',body:JSON.stringify({username,password,displayName})});
+  if(data.error){showToast(data.error);return false;}
+  authToken=data.token;
+  authUser={userId:data.userId,username:data.username,displayName:data.displayName};
+  localStorage.setItem('xuantie_token',authToken);
+  localStorage.setItem('xuantie_user',JSON.stringify(authUser));
+  return true;
+}
+
+async function apiLogin(username,password){
+  const data=await apiCall('/login',{method:'POST',body:JSON.stringify({username,password})});
+  if(data.error){showToast(data.error);return false;}
+  authToken=data.token;
+  authUser={userId:data.userId,username:data.username,displayName:data.displayName};
+  localStorage.setItem('xuantie_token',authToken);
+  localStorage.setItem('xuantie_user',JSON.stringify(authUser));
+  return true;
+}
+
+function apiLogout(){
+  authToken=null;
+  authUser=null;
+  localStorage.removeItem('xuantie_token');
+  localStorage.removeItem('xuantie_user');
+  renderLogin();
+}
+
+async function apiSave(){
+  if(!authToken)return;
+  const saveData={...S,_seenItems:Array.from(S._seenItems||[]),completedConstructions:Array.from(completedConstructions)};
+  await apiCall('/save',{method:'POST',body:JSON.stringify({saveData})});
+}
+
+async function apiLoad(){
+  if(!authToken)return null;
+  const data=await apiCall('/load');
+  return data.saveData||null;
+}
+
+async function apiLeaderboard(type='power'){
+  const data=await apiCall('/leaderboard?type='+type);
+  return data.leaderboard||[];
+}
+
+async function apiRank(){
+  if(!authToken)return null;
+  const data=await apiCall('/rank');
+  return data;
+}
+
+function init(){
+  if(!authToken){
+    renderLogin();
+    return;
+  }
+  loadGame();
+  if(S.equipment.length===0){
+    const sword={id:"starter_sword",name:"新手铁剑",quality:"white",slot:"weapon",slotLabel:"武器",icon:"⚔️",power:10,equipped:true,affixes:[]};
+    S.equipment.push(sword);S.inventory.push(sword);
+  }
+  recalcPower();
+  calculateOfflineRewards();
+  render();
+  startGameLoop();
+}
+
+function startGameLoop(){
+  if(qiTimer)clearInterval(qiTimer);
+  qiTimer=setInterval(()=>{
+    if(S.qi<S.maxQi){S.qi=Math.min(S.maxQi,S.qi+2);}
+    if(S.hp<S.maxHp){
+      const hpRegen=Math.max(1,Math.floor(S.maxHp*(0.01+(S.hpRegen||0))+S.level*0.5));
+      S.hp=Math.min(S.maxHp,S.hp+hpRegen);
+    }
+    if(scr==="home"||scr==="forge")updateQiBar();
+  },1000);
+  setInterval(()=>saveGame(),10000);
+  S._lastActive=Date.now();
+}
+
+function calculateOfflineRewards(){
+  if(!S._lastActive)return;
+  const now=Date.now();
+  const elapsed=Math.floor((now-S._lastActive)/1000); // 秒
+  if(elapsed<60)return; // 少于1分钟不计算
+  
+  const maxOffline=8*3600; // 最多8小时
+  const seconds=Math.min(elapsed,maxOffline);
+  
+  // 每秒收益
+  const goldPerSec=Math.max(1,Math.floor(S.forgeLayer*2+S.level*0.5));
+  const expPerSec=Math.max(1,Math.floor(S.forgeLayer+S.level*0.3));
+  const qiRecover=Math.min(S.maxQi-S.qi,seconds*2);
+  
+  const goldEarned=goldPerSec*seconds;
+  const expEarned=expPerSec*seconds;
+  
+  S.gold+=goldEarned;
+  S.exp+=expEarned;
+  S.qi=Math.min(S.maxQi,S.qi+qiRecover);
+  S.hp=S.maxHp; // 离线回来满血
+  
+  checkLevelUp();
+  
+  // 显示离线收益弹窗
+  const minutes=Math.floor(seconds/60);
+  const hours=Math.floor(minutes/60);
+  const timeStr=hours>0?`${hours}小时${minutes%60}分钟`:`${minutes}分钟`;
+  
+  setTimeout(()=>{
+    showOfflineRewards(timeStr,goldEarned,expEarned,qiRecover);
+  },500);
+}
+
+function showOfflineRewards(timeStr,gold,exp,qi){
+  const app=document.getElementById("app");
+  app.innerHTML=`
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;padding:24px;background:linear-gradient(180deg,#11100d,#0d0b09)">
+      <div style="font-size:48px;margin-bottom:16px">🌙</div>
+      <div style="font-size:20px;color:#ffc832;font-weight:700;margin-bottom:8px">离线收益</div>
+      <div style="font-size:13px;color:#6a6660;margin-bottom:24px">离线 ${timeStr}</div>
+      <div class="card" style="width:100%;max-width:300px">
+        <div class="stat-row"><span class="stat-label">获得灵石</span><span class="stat-value v-gold">+${gold.toLocaleString()}</span></div>
+        <div class="stat-row"><span class="stat-label">获得经验</span><span class="stat-value v-green">+${exp.toLocaleString()}</span></div>
+        <div class="stat-row"><span class="stat-label">真气恢复</span><span class="stat-value v-qi">+${Math.floor(qi)}</span></div>
+        <div class="stat-row"><span class="stat-label">生命恢复</span><span class="stat-value v-green">已满</span></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:24px;max-width:300px" onclick="goTo('home')">领 取</button>
+    </div>`;
+}
+
+function saveGame(){
+  try{
+    const saveData={
+      ...S,
+      _seenItems:Array.from(S._seenItems||[]),
+      completedConstructions:Array.from(completedConstructions),
+      petOwned:PETS.filter(p=>p.owned).map(p=>p.id),
+      petBonuses:PETS.map(p=>({id:p.id,bonus:{...p.bonus}})),
+      wingOwned:WINGS.filter(w=>w.owned).map(w=>w.id),
+      mountOwned:MOUNTS.filter(m=>m.owned).map(m=>m.id),
+    };
+    localStorage.setItem("xuantie_save",JSON.stringify(saveData));
+    if(authToken)apiSave();
+  }catch(e){}
+}
+
+function loadGame(){
+  try{
+    const data=localStorage.getItem("xuantie_save");
+    if(data){
+      const parsed=JSON.parse(data);
+      Object.assign(S,parsed);
+      // 恢复宠物/翅膀/坐骑所有权（独立错误边界，必须先执行）
+      try{
+        (parsed.petOwned||[]).forEach(id=>{const p=PETS.find(x=>x.id===id);if(p)p.owned=true;});
+        (parsed.wingOwned||[]).forEach(id=>{const w=WINGS.find(x=>x.id===id);if(w)w.owned=true;});
+        (parsed.mountOwned||[]).forEach(id=>{const m=MOUNTS.find(x=>x.id===id);if(m)m.owned=true;});
+        // 恢复宠物升级属性
+        if(parsed.petBonuses){
+          parsed.petBonuses.forEach(saved=>{
+            const p=PETS.find(x=>x.id===saved.id);
+            if(p)p.bonus={...saved.bonus};
+          });
+        }
+      }catch(e2){}
+      // 恢复其他状态
+      try{
+        S._seenItems=new Set(parsed._seenItems||[]);
+        completedConstructions=new Set(parsed.completedConstructions||[]);
+      }catch(e3){S._seenItems=new Set();completedConstructions=new Set();}
+      // 重建装备和背包的对象引用
+      try{
+        const invMap=new Map(S.inventory.map(item=>[item.id,item]));
+        S.equipment=S.equipment.map(eq=>{
+          const inv=invMap.get(eq.id);
+          if(inv){inv.equipped=eq.equipped;inv.refineLevel=eq.refineLevel||0;return inv;}
+          return eq;
+        });
+        S.equipment.forEach(eq=>{
+          if(!invMap.has(eq.id))S.inventory.push(eq);
+        });
+      }catch(e4){}
+      // 恢复商城道具效果函数
+      S.inventory.forEach(item=>{
+        if(item.type==="consumable"&&!item.effect){
+          const shopItem=SHOP_ITEMS.find(s=>s.name===item.name);
+          if(shopItem)item.effect=shopItem.effect;
+        }
+      });
+    }
+  }catch(e){}
+}
+
+// ========== Auth Screens ==========
+let authMode='login';
+let authError='';
+
+function renderLogin(){
+  const app=document.getElementById("app");
+  app.innerHTML=`
+    <div class="login-screen">
+      <div class="login-logo">⚔️</div>
+      <div class="login-title">玄铁战纪</div>
+      <div class="login-subtitle">多人在线刷宝构筑游戏</div>
+      <div class="login-form">
+        ${authMode==='register'?`<input class="login-input" id="authDisplayName" type="text" placeholder="角色名（显示名称）" maxlength="8">`:''}
+        <input class="login-input" id="authUsername" type="text" placeholder="用户名" maxlength="16">
+        <input class="login-input" id="authPassword" type="password" placeholder="密码" maxlength="32">
+        <div class="login-error">${authError}</div>
+        <button class="btn btn-primary" onclick="handleAuth()">${authMode==='login'?'登  录':'注  册'}</button>
+        <div class="login-link" onclick="toggleAuthMode()">
+          ${authMode==='login'?'没有账号？点击注册':'已有账号？点击登录'}
+        </div>
+        <div class="divider" style="margin:16px 0"></div>
+        <button class="btn btn-secondary" onclick="playOffline()">🎮 单机模式（无需登录）</button>
+      </div>
+    </div>`;
+}
+
+function playOffline(){
+  authToken=null;
+  authUser=null;
+  localStorage.removeItem('xuantie_token');
+  localStorage.removeItem('xuantie_user');
+  loadGame();
+  if(S.equipment.length===0){
+    const sword={id:"starter_sword",name:"新手铁剑",quality:"white",slot:"weapon",slotLabel:"武器",icon:"⚔️",power:10,equipped:true,affixes:[]};
+    S.equipment.push(sword);S.inventory.push(sword);
+  }
+  recalcPower();
+  render();
+  startGameLoop();
+  showToast("单机模式已启动");
+}
+
+function toggleAuthMode(){
+  authMode=authMode==='login'?'register':'login';
+  authError='';
+  renderLogin();
+}
+
+async function handleAuth(){
+  const username=document.getElementById('authUsername')?.value?.trim();
+  const password=document.getElementById('authPassword')?.value;
+  if(!username||!password){authError='请输入用户名和密码';renderLogin();return;}
+
+  let success;
+  if(authMode==='register'){
+    const displayName=document.getElementById('authDisplayName')?.value?.trim()||username;
+    success=await apiRegister(username,password,displayName);
+  }else{
+    success=await apiLogin(username,password);
+  }
+
+  if(success){
+    authError='';
+    // Try to load server save
+    const serverSave=await apiLoad();
+    if(serverSave){
+      Object.assign(S,serverSave);
+      if(serverSave._seenItems)S._seenItems=new Set(serverSave._seenItems);
+    }
+init().catch(e=>{renderLogin();});
+  }else{
+    renderLogin();
+  }
+}
+
+// ========== Leaderboard Screen ==========
+let lbType='power';
+
+function renderLeaderboard(app){
+  app.innerHTML=`
+    ${topBar("排行榜",true)}
+    <div class="content screen-enter">
+      <div class="lb-tabs">
+        <div class="lb-tab ${lbType==='power'?'active':''}" onclick="switchLB('power')">战力</div>
+        <div class="lb-tab ${lbType==='level'?'active':''}" onclick="switchLB('level')">等级</div>
+        <div class="lb-tab ${lbType==='layer'?'active':''}" onclick="switchLB('layer')">层数</div>
+        <div class="lb-tab ${lbType==='kills'?'active':''}" onclick="switchLB('kills')">击杀</div>
+      </div>
+      <div class="card" id="lb-content">
+        <div style="text-align:center;color:#6a6660;padding:20px">加载中...</div>
+      </div>
+      ${authToken?`<div class="card" id="my-rank" style="border-color:#ffc832">
+        <div style="text-align:center;color:#6a6660;padding:10px">加载排名...</div>
+      </div>`:''}
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>
+    ${navBar("leaderboard")}`;
+  loadLeaderboard();
+}
+
+async function switchLB(type){
+  lbType=type;
+  document.querySelectorAll('.lb-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector(`.lb-tab[onclick="switchLB('${type}')"]`)?.classList.add('active');
+  await loadLeaderboard();
+}
+
+async function loadLeaderboard(){
+  const lb=await apiLeaderboard(lbType);
+  const valueKey={power:'power',level:'level',layer:'forge_layer',kills:'total_kills'}[lbType];
+  const valueLabel={power:'战力',level:'等级',layer:'层数',kills:'击杀'}[lbType];
+
+  const lbContent=document.getElementById('lb-content');
+  if(!lbContent)return;
+
+  if(lb.length===0){
+    lbContent.innerHTML='<div style="text-align:center;color:#6a6660;padding:20px">暂无数据</div>';
+    return;
+  }
+
+  lbContent.innerHTML=lb.map((row,i)=>{
+    const isMe=authUser&&row.username===authUser.username;
+    const rankClass=i===0?'top1':i===1?'top2':i===2?'top3':'';
+    const rankText=i<3?['🥇','🥈','🥉'][i]:i+1;
+    return`<div class="lb-row ${isMe?'lb-me':''}">
+      <div class="lb-rank ${rankClass}">${rankText}</div>
+      <div class="lb-name">${row.display_name||row.username}</div>
+      <div class="lb-value">${row[valueKey]?.toLocaleString()||0}</div>
+    </div>`;
+  }).join('');
+
+  // Load my rank
+  if(authToken){
+    const rankData=await apiRank();
+    const myRank=document.getElementById('my-rank');
+    if(myRank&&rankData.rank){
+      myRank.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center">
+        <div><span style="font-size:13px;color:#8a8680">我的排名</span> <span style="font-size:20px;color:#ffc832;font-weight:900">#${rankData.rank}</span></div>
+        <div><span style="font-size:13px;color:#8a8680">总人数</span> <span style="font-size:16px;color:#e8e4dc">${rankData.total}</span></div>
+      </div>`;
+    }
+  }
+}
+
+function render(){
+  const app=document.getElementById("app");
+  switch(scr){
+    case"home":renderHome(app);break;case"forge":renderForge(app);break;
+    case"battle":renderBattle(app);break;case"loot":renderLoot(app);break;
+    case"equipment":renderEquipment(app);break;case"equipDetail":renderEquipDetail(app);break;
+    case"inventory":renderInventory(app);break;case"skills":renderSkills(app);break;
+    case"rebirth":renderRebirth(app);break;case"shop":renderShop(app);break;
+    case"construction":renderConstruction(app);break;case"daily":renderDaily(app);break;
+    case"refine":renderRefine(app);break;case"build":renderBuild(app);break;
+    case"class":renderClass(app);break;case"pet":renderPet(app);break;
+    case"wing":renderWing(app);break;case"mount":renderMount(app);break;
+    case"boss":renderBoss(app);break;case"dungeon":renderDungeon(app);break;
+    case"achievement":renderAchievement(app);break;case"element":renderElement(app);break;
+    case"more":renderMore(app);break;case"autoSummary":renderAutoSummary(app);break;
+    case"leaderboard":renderLeaderboard(app);break;
+  }
+}
+
+function updateQiBar(){
+  const el=document.querySelector(".qi-bar-fill");
+  if(el)el.style.width=(S.qi/S.maxQi)*100+"%";
+  const t=document.querySelector(".qi-text");
+  if(t)t.textContent=Math.floor(S.qi)+"/"+S.maxQi;
+  const hpEl=document.querySelector(".hp-bar-fill.player");
+  if(hpEl)hpEl.style.width=(S.hp/S.maxHp)*100+"%";
+  const hpText=document.querySelector(".hp-text");
+  if(hpText)hpText.textContent=Math.floor(S.hp)+"/"+S.maxHp;
+}
+
+function topBar(title,showBack,backTarget){
+  const userBtn=authUser?`<div class="user-badge" onclick="showUserMenu()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%)">
+    <div class="user-avatar">👤</div>
+    <div class="user-name">${authUser.displayName||authUser.username}</div>
+  </div>`:'';
+  return`<div class="top-bar">${showBack?`<div class="back-btn" onclick="goTo('${backTarget||'home'}')">←</div>`:''}<h1>${title}</h1>${userBtn}</div>`;
+}
+
+function showUserMenu(){
+  const app=document.getElementById("app");
+  app.innerHTML=`
+    ${topBar("用户中心",true)}
+    <div class="content screen-enter">
+      <div class="card card-glow" style="text-align:center">
+        <div class="user-avatar" style="width:64px;height:64px;font-size:28px;margin:0 auto 10px">👤</div>
+        <div style="font-size:18px;font-weight:700;color:#ffc832">${authUser.displayName||authUser.username}</div>
+        <div style="font-size:12px;color:#6a6660;margin-top:4px">@${authUser.username}</div>
+      </div>
+      <div class="card">
+        <div class="stat-row"><span class="stat-label">等级</span><span class="stat-value">Lv.${S.level}</span></div>
+        <div class="stat-row"><span class="stat-label">战力</span><span class="stat-value v-gold">${S.power}</span></div>
+        <div class="stat-row"><span class="stat-label">熔炉层数</span><span class="stat-value">${S.forgeLayer}</span></div>
+        <div class="stat-row"><span class="stat-label">总击杀</span><span class="stat-value">${S.totalKills}</span></div>
+      </div>
+      <button class="btn btn-secondary" onclick="goTo('leaderboard')">🏆 查看排行榜</button>
+      <button class="btn btn-danger" onclick="handleLogout()">🚪 退出登录</button>
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>`;
+}
+
+function handleLogout(){
+  if(confirm('确定要退出登录吗？游戏进度已自动保存到云端。')){
+    apiLogout();
+  }
+}
+
+function navBar(active){
+  return`<div class="bottom-nav">
+    <div class="nav-item${active==="home"?" active":""}" onclick="goTo('home')"><span class="nav-icon">🏠</span>主页</div>
+    <div class="nav-item${active==="forge"?" active":""}" onclick="goTo('forge')"><span class="nav-icon">⚔️</span>熔炉</div>
+    <div class="nav-item${active==="equipment"?" active":""}" onclick="goTo('equipment')"><span class="nav-icon">🛡️</span>装备</div>
+    <div class="nav-item${active==="leaderboard"?" active":""}" onclick="goTo('leaderboard')"><span class="nav-icon">🏆</span>排行</div>
+    <div class="nav-item${active==="daily"?" active":""}" onclick="goTo('daily')"><span class="nav-icon">📋</span>任务</div>
+  </div>`;
+}
+
+function renderCharModel(){
+  const equipped=S.equipment.filter(e=>e.equipped);
+  const slots={helmet:null,necklace:null,weapon:null,armor:null,gloves:null,ring:null,leggings:null,boots:null};
+  equipped.forEach(e=>{if(slots.hasOwnProperty(e.slot)&&!slots[e.slot])slots[e.slot]=e;});
+  
+  function slotHtml(key,emoji){
+    const item=slots[key];
+    const isEmpty=!item;
+    const qClass=item?`q-${item.quality}`:'';
+    const stateClass=isEmpty?'empty':'equipped';
+    return`<div class="equip-slot ${qClass} ${stateClass}" onclick="${item?`viewEquip('${item.id}')`:`goToSlot('${key}')`}">
+      ${item?`<span class="equip-emoji">${item.icon||emoji}</span>`:`<span class="slot-icon">${emoji}</span>`}
+      <span class="slot-label">${S_L[key]||key}</span>
+    </div>`;
+  }
+  
+  return`<div style="display:flex;align-items:center;justify-content:center;padding:8px 0">
+    <div style="display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:repeat(4,60px);gap:10px;align-items:center;justify-items:center">
+      <div></div>
+      ${slotHtml('helmet','⛑️')}
+      <div></div>
+      ${slotHtml('weapon','⚔️')}
+      ${slotHtml('armor','🛡️')}
+      ${slotHtml('necklace','📿')}
+      ${slotHtml('gloves','🧤')}
+      <div style="grid-row:span 2"></div>
+      ${slotHtml('ring','💍')}
+      ${slotHtml('leggings','👖')}
+      <div></div>
+      ${slotHtml('boots','👢')}
+      <div></div>
+    </div>
+  </div>`;
+}
+
+function changeName(){
+  if(S.nameChanged){showToast("已经改过名了");return;}
+  const newName=prompt("输入新名字（只能修改一次）：",S.name);
+  if(!newName||newName.trim()==="")return;
+  if(newName.length>8){showToast("名字不能超过8个字符");return;}
+  S.name=newName.trim();
+  S.nameChanged=true;
+  saveGame();
+  showToast(`改名成功: ${S.name}`);
+  render();
+}
+
+function getAvailableBattleSkills(){
+  return SKILLS.filter(sk=>{
+    const owned=S.skills[sk.id];
+    return owned&&owned.unlocked;
+  });
+}
+
+function useBattleSkill(skillId){
+  const sk=SKILLS.find(s=>s.id===skillId);
+  if(!sk)return;
+  if(S.qi<sk.qiCost){showToast("真气不足");return;}
+  S.qi-=sk.qiCost;
+  
+  if(sk.dmgMult){
+    S._pendingDmg=sk.dmgMult;
+    S._skillName=sk.name;
+    showToast(`${sk.name} 储备! 下次战斗造成 ${Math.floor(S.power*sk.dmgMult)} 伤害`);
+  }
+  else if(sk.healPct){
+    const heal=Math.floor(S.maxHp*sk.healPct);
+    S.hp=Math.min(S.maxHp,S.hp+heal);
+    showToast(`${sk.name} 恢复 ${heal} 生命`);
+  }
+  else if(sk.critBuff){
+    S._critBuff=true;
+    S._skillName=sk.name;
+    showToast(`${sk.name} 激活! 下次攻击必暴击`);
+  }
+  else if(sk.shieldPct){
+    S._shieldActive=true;
+    S._skillName=sk.name;
+    showToast(`${sk.name} 激活! 下次受伤减半`);
+  }
+  render();
+}
+
+function goToSlot(slot){
+  S._filterSlot=slot;
+  goTo('inventory');
+}
+
+function clearSlotFilter(){
+  S._filterSlot=null;
+  render();
+}
+
+function renderHome(app){
+  const equipped=S.equipment.filter(e=>e.equipped);
+  const nextMon=M_DATA[Math.min(S.forgeLayer-1,M_DATA.length-1)];
+  app.innerHTML=`
+    ${topBar("玄铁战纪")}
+    <div class="content screen-enter">
+      <div class="card" style="padding:12px">
+        <div style="display:flex;gap:12px">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <div style="flex:1">
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span style="font-size:16px;font-weight:700;color:#e8e4dc">Lv.${S.level} ${S.name}</span>
+                  ${!S.nameChanged?'<span style="font-size:10px;color:#ffc832;cursor:pointer;border:1px solid #ffc832;padding:1px 6px;border-radius:4px" onclick="changeName()">改名</span>':''}
+                </div>
+                <div style="font-size:11px;color:#5a5850">转生 ${S.rebirth} · 击杀 ${S.totalKills}</div>
+              </div>
+            </div>
+            <div class="stat-row"><span class="stat-label">战力</span><span class="stat-value v-gold" style="font-size:18px;font-weight:900">${S.power}</span></div>
+            <div class="stat-row"><span class="stat-label">生命</span><span class="stat-value ${S.hp<S.maxHp*0.5?'v-red':'v-green'}">${Math.floor(S.hp)}/${S.maxHp}</span></div>
+            <div class="hp-bar"><div class="hp-bar-fill player" style="width:${(S.hp/S.maxHp)*100}%"></div></div>
+            ${S.hp<S.maxHp*0.5?`<div class="hp-warning" style="font-size:11px;color:#ff5050;margin-top:4px">⚠️ 生命值较低，可使用回春丹或等待自动回复</div>`:''}
+            <div class="stat-row"><span class="stat-label">真气</span><span class="stat-value v-qi">${Math.floor(S.qi)}/${S.maxQi}</span></div>
+            <div class="qi-bar"><div class="qi-bar-fill" style="width:${(S.qi/S.maxQi)*100}%"></div></div>
+            <div class="stat-row"><span class="stat-label">灵石</span><span class="stat-value">${S.gold}</span></div>
+            <div class="stat-row"><span class="stat-label">经验</span><span class="stat-value v-green">${S.exp}/${S.expNext}</span></div>
+          </div>
+          <div style="width:160px;flex-shrink:0">
+            ${renderCharModel()}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:13px;color:#ffc832;font-weight:600">🌋 玄铁熔炉</span>
+          <span style="font-size:12px;color:#5a5850">第 ${S.forgeLayer} 层</span>
+        </div>
+        <div style="font-size:11px;color:#5a5850">下一层: ${nextMon.emoji} ${nextMon.name}</div>
+        <button class="btn btn-primary" style="margin-top:8px" onclick="goTo('forge')">⚔️ 进 入 熔 炉</button>
+      </div>
+
+      ${getRecommendedActions()}
+
+      ${getConstructionSummary()}
+
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('equipment')">🛡️装备</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('inventory')">🎒背包</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('refine')">🔮淬炼</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('skills')">✨技能</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('daily')">📋任务</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('boss')">👹BOSS</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('dungeon')">🏰副本</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('shop')">🏪商城</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('class')">⚔️职业</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('element')">🌀元素</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('pet')">👻宠物</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('wing')">🦅翅膀</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('mount')">🦄坐骑</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('rebirth')">🔄转生</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('achievement')">🏆成就</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('build')">⚡流派</button>
+      </div>
+    </div>
+    ${navBar("home")}`;
+}
+
+function renderMore(app){
+  app.innerHTML=`
+    ${topBar("更多功能",true)}
+    <div class="content screen-enter">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 6px;font-size:12px" onclick="goTo('class')">⚔️ 职业</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 6px;font-size:12px" onclick="goTo('element')">🌀 元素</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 6px;font-size:12px" onclick="goTo('pet')">👻 宠物</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 6px;font-size:12px" onclick="goTo('wing')">🦅 翅膀</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 6px;font-size:12px" onclick="goTo('mount')">🦄 坐骑</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 6px;font-size:12px" onclick="goTo('achievement')">🏆 成就</button>
+      </div>
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>`;
+}
+
+function getConstructionSummary(){
+  const bonuses=[];
+  if((S.atkBonus||0)>0)bonuses.push({icon:"💨",text:`攻速+${Math.floor(S.atkBonus*100)}%`,color:"#50c8ff"});
+  if((S.critBonus||0)>0)bonuses.push({icon:"🎯",text:`暴击+${Math.floor(S.critBonus*100)}%`,color:"#ffc832"});
+  if((S.critDmgBonus||0)>0)bonuses.push({icon:"💥",text:`暴伤+${Math.floor(S.critDmgBonus*100)}%`,color:"#ff5050"});
+  if((S.lifeSteal||0)>0)bonuses.push({icon:"🩸",text:`吸血+${Math.floor(S.lifeSteal*100)}%`,color:"#50dc64"});
+  if((S.dmgReduce||0)>0)bonuses.push({icon:"🛡️",text:`减伤+${Math.floor(S.dmgReduce*100)}%`,color:"#50a0ff"});
+  if((S.thornsDmg||0)>0)bonuses.push({icon:"🌹",text:`反伤+${Math.floor(S.thornsDmg*100)}%`,color:"#b464ff"});
+  if((S.lootBonus||0)>0)bonuses.push({icon:"🍀",text:`掉率+${Math.floor(S.lootBonus*100)}%`,color:"#50dc64"});
+  if((S.goldBonus||0)>0)bonuses.push({icon:"💰",text:`金币+${Math.floor(S.goldBonus*100)}%`,color:"#ffc832"});
+  if(bonuses.length===0)return'';
+  return`<div class="card" style="border-color:#b464ff40">
+    <div style="font-size:12px;color:#b464ff;font-weight:600;margin-bottom:6px">✨ 构筑加成</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${bonuses.map(b=>
+      `<span style="font-size:11px;padding:3px 8px;background:#1a1814;border-radius:4px;border:1px solid #2a2822;color:${b.color}">${b.icon} ${b.text}</span>`
+    ).join("")}</div>
+  </div>`;
+}
+
+function getRecommendedActions(){
+  const recommendations=[];
+  
+  // 检查生命值
+  if(S.hp<S.maxHp*0.5){
+    recommendations.push({icon:"❤️",text:"生命值较低，使用回春丹恢复",action:"goTo('inventory')",color:"#ff5050"});
+  }else if(S.hp>=S.maxHp*0.9&&S.qi>=S.maxQi*0.8){
+    recommendations.push({icon:"⚡",text:"状态良好，可以挑战熔炉",action:"goTo('forge')",color:"#50c8ff"});
+  }
+  
+  // 检查是否有更好的装备可装备
+  const betterEquip=S.inventory.filter(i=>i.slot&&!i.equipped).filter(i=>{
+    const equipped=S.equipment.find(e=>e.slot===i.slot&&e.equipped);
+    return !equipped||i.power>equipped.power;
+  });
+  if(betterEquip.length>0){
+    recommendations.push({icon:"⚔️",text:`有更好装备可装备 (+${betterEquip[0].power-powerOf(betterEquip[0].slot)}战力)`,action:"goTo('inventory')",color:"#50dc64"});
+  }
+  
+  // 检查每日任务
+  const unclaimedDaily=DAILY_QUESTS.filter(q=>{
+    const progress=S.dailyQuests[q.id]||0;
+    const claimed=S.dailyQuests[q.id+"_claimed"];
+    return progress>=q.target&&!claimed;
+  });
+  if(unclaimedDaily.length>0){
+    recommendations.push({icon:"📋",text:`${unclaimedDaily.length}个每日任务可领取`,action:"goTo('daily')",color:"#ffc832"});
+  }
+  
+  // 检查等级是否可以挑战BOSS
+  const availableBoss=WORLD_BOSSES.find(b=>S.level>=b.level);
+  if(availableBoss){
+    recommendations.push({icon:"👹",text:`可挑战BOSS: ${availableBoss.name}`,action:"goTo('boss')",color:"#ff5050"});
+  }
+  
+  // 检查是否可以进阶职业
+  const cls=CLASSES.find(c=>c.id===S.classId);
+  if(cls&&cls.nextClass&&S.level>=cls.nextUnlockLevel){
+    recommendations.push({icon:"⬆️",text:`可进阶职业: ${cls.nextClass}`,action:"goTo('class')",color:"#b464ff"});
+  }
+  
+  if(recommendations.length===0)return'';
+  
+  return`<div class="card" style="border-color:#ffc83240">
+    <div style="font-size:13px;color:#ffc832;font-weight:600;margin-bottom:6px">💡 推荐操作</div>
+    ${recommendations.slice(0,3).map(r=>`
+      <div style="display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer" onclick="${r.action}">
+        <span style="font-size:16px">${r.icon}</span>
+        <span style="font-size:12px;color:${r.color}">${r.text}</span>
+        <span style="font-size:10px;color:#6a6660;margin-left:auto">›</span>
+      </div>
+    `).join("")}
+  </div>`;
+}
+
+function powerOf(slot){
+  const item=S.equipment.find(e=>e.slot===slot&&e.equipped);
+  return item?item.power:0;
+}
+
+function renderForge(app){
+  const idx=Math.min(S.forgeLayer-1,M_DATA.length-1);
+  const def=M_DATA[idx];
+  const hp=def.baseHp+(S.forgeLayer-1)*80;
+  const mp=def.basePower+(S.forgeLayer-1)*30;
+  curMon={name:def.name,emoji:def.emoji,hp,maxHp:hp,power:mp,desc:def.desc,element:def.element};
+
+  const maxPips=Math.min(S.maxUnlockedLayer,20);
+  const pips=Array.from({length:maxPips},(_,i)=>{
+    const layer=i+1;
+    const active=layer<=S.forgeLayer;
+    const boss=layer%5===0;
+    const current=layer===S.forgeLayer;
+    return`<div class="forge-pip${active?" active":""}${boss&&active?" boss":""}${current?" current":""}" onclick="changeLayer(${layer})" title="第${layer}层"></div>`;
+  }).join("");
+
+  const canPrev=S.forgeLayer>1;
+  const canNext=S.forgeLayer<S.maxUnlockedLayer;
+
+  app.innerHTML=`
+    ${topBar("玄铁熔炉",true)}
+    <div class="content screen-enter">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="font-size:13px;color:#8a8680">层数</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div onclick="${canPrev?"changeLayer("+(S.forgeLayer-1)+")":""}" style="font-size:20px;cursor:pointer;opacity:${canPrev?1:0.3};user-select:none">◀</div>
+            <div style="font-size:24px;font-weight:700;color:#ffc832;min-width:60px;text-align:center">第 ${S.forgeLayer} 层</div>
+            <div onclick="${canNext?"changeLayer("+(S.forgeLayer+1)+")":""}" style="font-size:20px;cursor:pointer;opacity:${canNext?1:0.3};user-select:none">▶</div>
+          </div>
+          <div style="font-size:11px;color:#6a6660">最高 ${S.maxUnlockedLayer}</div>
+        </div>
+        <div class="forge-progress" style="margin-top:8px">${pips}</div>
+      </div>
+
+      <div class="card" style="padding:16px">
+        <div class="monster-stage">
+          <div class="monster-particles">
+            ${Array.from({length:6},(_,i)=>`<div class="monster-particle" style="left:${15+i*15}%;animation-delay:${i*0.3}s;animation-duration:${1.5+Math.random()}s"></div>`).join("")}
+          </div>
+          <div class="monster-aura"></div>
+          <div class="monster-art">${curMon.emoji}</div>
+        </div>
+        <div class="monster-name">${curMon.name}</div>
+        <div style="font-size:11px;color:#6a6660;margin-top:2px">${curMon.desc}</div>
+        <div class="monster-hp-text">HP: ${hp} · 战力: ${mp}</div>
+        <div class="hp-bar"><div class="hp-bar-fill enemy" style="width:100%"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="stat-row"><span class="stat-label">生命</span><span class="stat-value hp-text ${S.hp<S.maxHp*0.5?'v-red':'v-green'}">${Math.floor(S.hp)}/${S.maxHp}</span></div>
+        <div class="hp-bar"><div class="hp-bar-fill player" style="width:${(S.hp/S.maxHp)*100}%"></div></div>
+        <div class="stat-row"><span class="stat-label">真气</span><span class="stat-value v-qi qi-text">${Math.floor(S.qi)}/${S.maxQi}</span></div>
+        <div class="qi-bar"><div class="qi-bar-fill" style="width:${(S.qi/S.maxQi)*100}%"></div></div>
+        <div style="font-size:11px;color:#6a6660;margin-top:4px">战斗消耗 5 真气${S.luckyNext?' · <span style="color:#50dc64">🍀 幸运符生效中</span>':''}</div>
+      </div>
+
+      ${!autoMode?`<div class="card">
+        <div style="font-size:12px;color:#ffc832;font-weight:600;margin-bottom:8px">战斗技能</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          ${getAvailableBattleSkills().map(sk=>`
+            <button class="btn btn-sm ${S.qi>=sk.qiCost?'btn-primary':'btn-secondary'}" onclick="useBattleSkill('${sk.id}')" style="padding:6px 10px;font-size:11px;flex:1;min-width:80px" ${S.qi<sk.qiCost?'disabled style="opacity:0.4;padding:6px 10px;font-size:11px;flex:1;min-width:80px"':''}>
+              ${sk.icon} ${sk.name}
+            </button>
+          `).join("")}
+        </div>
+        ${S._pendingDmg?`<div style="font-size:11px;color:#50dc64;margin-top:6px">✨ 技能已储备，下次战斗生效</div>`:''}
+        ${S._critBuff?`<div style="font-size:11px;color:#ffc832;margin-top:4px">🎯 暴击加成已激活</div>`:''}
+        ${S._shieldActive?`<div style="font-size:11px;color:#50a0ff;margin-top:4px">🛡️ 护盾已激活</div>`:''}
+      </div>`:''}
+
+      ${autoMode?`
+        <div class="card card-glow">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <div style="font-size:14px;color:#ffc832;font-weight:600">⚡ 自动战斗中</div>
+            <div style="font-size:13px;color:#8a8680"><span class="auto-counter">${autoCount}/${autoRounds}</span> 轮</div>
+          </div>
+          <div class="hp-bar" style="height:4px"><div class="auto-bar-fill hp-bar-fill player" style="width:${(autoCount/autoRounds)*100}%;background:linear-gradient(90deg,#ffc832,#e6a800)"></div></div>
+          <div style="margin-top:6px;font-size:11px;color:#8a8680">灵石: <span class="auto-gold-gained">${S.gold}</span></div>
+          <div class="auto-loot-list" style="margin-top:4px;font-size:11px;color:#6a6660">${autoLoot.length?`最近: ${autoLoot.slice(-5).map(l=>`<span style="color:${Q_C[l.quality]||"#fff"}">${l.name}</span>`).join(", ")}</div>`:''}</div>
+          <button class="btn btn-danger" style="margin-top:8px" onclick="stopAuto()">⏹ 停止自动</button>
+        </div>
+      `:`
+        <button class="btn btn-primary" onclick="startBattle()">⚔️ 开 始 战 斗</button>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <div style="flex:1;display:flex;align-items:center;gap:6px;background:#1a1814;border-radius:8px;padding:10px 12px;border:1px solid #2a2822">
+            <span style="font-size:12px;color:#8a8680">轮数</span>
+            <select id="autoRoundsSelect" style="background:#11100d;color:#ffc832;border:1px solid #2a2822;border-radius:6px;padding:4px 8px;font-size:13px;flex:1;min-height:32px">
+              <option value="5">5轮</option>
+              <option value="10" selected>10轮</option>
+              <option value="20">20轮</option>
+              <option value="50">50轮</option>
+            </select>
+          </div>
+          <button class="btn btn-success" style="flex:1;margin-bottom:0;padding:10px" onclick="startAuto()">⚡ 自动打怪</button>
+        </div>
+      `}
+
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>
+    ${navBar("forge")}`;
+}
+
+function changeLayer(layer){
+  if(layer<1||layer>S.maxUnlockedLayer)return;
+  S.forgeLayer=layer;
+  stopAuto();
+  render();
+}
+
+function startAuto(){
+  const sel=document.getElementById("autoRoundsSelect");
+  autoRounds=sel?parseInt(sel.value):10;
+  autoMode=true;
+  autoCount=0;
+  autoLoot=[];
+  autoTotalGold=0;
+  autoTotalExp=0;
+  render();
+  autoNext();
+}
+
+let autoTotalGold=0,autoTotalExp=0;
+
+function autoNext(){
+  if(!autoMode||autoCount>=autoRounds){stopAuto();return;}
+  if(S.qi<5){
+    showToast("真气不足，自动战斗暂停");
+    autoMode=false;
+    render();
+    return;
+  }
+  // 生命值过低时停止
+  if(S.hp<S.maxHp*0.3){
+    showToast("生命值过低，自动战斗暂停");
+    autoMode=false;
+    render();
+    return;
+  }
+  autoCount++;
+  const result=doSingleBattle();
+  if(result.loot)autoLoot.push(result.loot);
+  if(result.won){autoTotalGold+=result.goldReward;autoTotalExp+=result.expReward;}
+  // 战斗失败直接停止
+  if(!result.won){
+    showToast("战斗失败，自动战斗结束");
+    stopAuto();
+    return;
+  }
+  if(autoMode&&autoCount<autoRounds){
+    updateAutoUI();
+    autoTimer=setTimeout(autoNext,300);
+  }else{
+    stopAuto();
+  }
+}
+
+function updateAutoUI(){
+  const counterEl=document.querySelector(".auto-counter");
+  if(counterEl)counterEl.textContent=autoCount+"/"+autoRounds+" 轮";
+  const barEl=document.querySelector(".auto-bar-fill");
+  if(barEl)barEl.style.width=(autoCount/autoRounds)*100+"%";
+  const lootEl=document.querySelector(".auto-loot-list");
+  if(lootEl&&autoLoot.length>0){
+    lootEl.innerHTML=autoLoot.slice(-5).map(l=>`<span style="color:${Q_C[l.quality]||"#fff"}">${l.name}</span>`).join(", ");
+    if(autoLoot.length>5)lootEl.innerHTML=`...最近5件: `+lootEl.innerHTML;
+  }
+  const goldEl=document.querySelector(".auto-gold-gained");
+  if(goldEl)goldEl.textContent=S.gold;
+  updateQiBar();
+}
+
+function stopAuto(){
+  autoMode=false;
+  if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}
+  if(autoCount>0&&autoLoot.length>0){
+    autoLoot.forEach(l=>{
+      if(!S.inventory.find(i=>i.id===l.id)){
+        S.inventory.push(l);
+      }
+    });
+    scr="autoSummary";
+    render();
+  }else if(autoCount>0){
+    showToast(`自动战斗完成! 共${autoCount}轮`);
+    autoCount=0;
+    autoLoot=[];
+    render();
+  }
+}
+
+function resetAutoState(){
+  autoCount=0;
+  autoLoot=[];
+}
+
+function renderAutoSummary(app){
+  const qualityCount={white:0,green:0,blue:0,purple:0,orange:0};
+  autoLoot.forEach(l=>{qualityCount[l.quality]++;});
+  const bestLoot=autoLoot.reduce((best,l)=>!best||l.power>best.power?l:null,null);
+  
+  app.innerHTML=`
+    ${topBar("战斗汇总",true)}
+    <div class="content screen-enter">
+      <div class="card card-glow" style="text-align:center">
+        <div style="font-size:40px;margin:10px 0">⚔️</div>
+        <div style="font-size:18px;color:#ffc832;font-weight:700">自动战斗完成</div>
+        <div style="font-size:13px;color:#6a6660;margin-top:4px">共 ${autoCount} 轮战斗</div>
+      </div>
+      
+      <div class="card">
+        <div style="font-size:14px;color:#ffc832;font-weight:600;margin-bottom:8px">战斗统计</div>
+        <div class="stat-row"><span class="stat-label">击杀怪物</span><span class="stat-value v-green">${autoCount}</span></div>
+        <div class="stat-row"><span class="stat-label">获得灵石</span><span class="stat-value v-gold">${autoTotalGold}</span></div>
+        <div class="stat-row"><span class="stat-label">获得经验</span><span class="stat-value v-green">${autoTotalExp}</span></div>
+      </div>
+      
+      <div class="card">
+        <div style="font-size:14px;color:#ffc832;font-weight:600;margin-bottom:8px">掉落装备 (${autoLoot.length}件)</div>
+        ${autoLoot.length===0?'<div style="font-size:12px;color:#6a6660">本次未获得装备</div>':`
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            ${Object.entries(qualityCount).filter(([_,c])=>c>0).map(([q,c])=>`
+              <div style="display:flex;align-items:center;gap:4px;padding:4px 8px;background:#1a1814;border-radius:6px;border:1px solid ${Q_C[q]}40">
+                <span style="color:${Q_C[q]};font-size:12px">${Q_L[q]}</span>
+                <span style="color:#8a8680;font-size:12px">×${c}</span>
+              </div>
+            `).join("")}
+          </div>
+          ${bestLoot?`
+            <div style="padding:8px;background:#1a2a1a;border-radius:8px;border:1px solid #50dc64">
+              <div style="font-size:11px;color:#50dc64;margin-bottom:4px">最佳掉落</div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:20px">${bestLoot.icon||"⚔️"}</span>
+                <div>
+                  <div style="font-size:13px;font-weight:600;color:${Q_C[bestLoot.quality]||"#fff"}">${bestLoot.name}</div>
+                  <div style="font-size:11px;color:#8a8680">${bestLoot.slotLabel} · 战力 +${bestLoot.power}</div>
+                </div>
+              </div>
+            </div>
+          `:''}
+        `}
+      </div>
+      
+      <button class="btn btn-primary" onclick="goTo('inventory')">🎒 查看背包</button>
+      <button class="btn btn-secondary" onclick="goTo('forge')">⚔️ 继续战斗</button>
+    </div>`;
+  // 清理自动战斗状态
+  autoCount=0;
+  autoLoot=[];
+}
+
+function getRecyclePrice(item){
+  const base={white:10,green:30,blue:80,purple:200,orange:500};
+  return Math.floor((base[item.quality]||10)*(1+item.power/100));
+}
+
+function autoEquipOrRecycle(item){
+  const existing=S.equipment.find(e=>e.slot===item.slot&&e.equipped);
+  if(!existing||item.power>existing.power){
+    if(existing){
+      existing.equipped=false;
+      const gold=getRecyclePrice(existing);
+      S.gold+=gold;
+      // 移除旧装备
+      S.inventory=S.inventory.filter(e=>e.id!==existing.id);
+      S.equipment=S.equipment.filter(e=>e.id!==existing.id);
+      showToast(`替换装备，回收+${gold}金`);
+    }
+    equipItem(item);
+    return true;
+  }else{
+    const gold=getRecyclePrice(item);
+    S.gold+=gold;
+    // 移除较弱装备
+    S.inventory=S.inventory.filter(e=>e.id!==item.id);
+    S.equipment=S.equipment.filter(e=>e.id!==item.id);
+    showToast(`装备较弱，回收+${gold}金`);
+    return false;
+  }
+}
+
+function recycleItem(id){
+  const item=S.inventory.find(e=>e.id===id);
+  if(!item)return;
+  if(item.equipped){showToast("不能回收已装备的物品");return;}
+  const gold=getRecyclePrice(item);
+  S.gold+=gold;
+  S.inventory=S.inventory.filter(e=>e.id!==id);
+  S.equipment=S.equipment.filter(e=>e.id!==id);
+  showToast(`回收 +${gold} 金`);
+  render();
+}
+
+function doSingleBattle(){
+  if(S.qi<5)return{won:false,loot:null,goldReward:0,expReward:0};
+  S.qi-=5;
+  const atkMult=1+(S.atkBonus||0);
+  const critRate=0.15+(S.critBonus||0);
+  const critDmgMult=2+(S.critDmgBonus||0);
+  const dmgReduceMult=Math.max(0.2,1-(S.dmgReduce||0));
+  const lifeStealRate=Math.min(S.lifeSteal||0,0.5);
+  const thornsRate=Math.min(S.thornsDmg||0,0.5);
+  // 元素克制
+  const playerEl=ELEMENTS[S.element];
+  const monEl=ELEMENTS[curMon.element];
+  let elementMult=1;
+  if(playerEl&&monEl){
+    if(playerEl.strong===curMon.element)elementMult=1.25;
+    else if(playerEl.weak===curMon.element)elementMult=0.75;
+  }
+  
+  let pHp=S.hp||S.maxHp;
+  let mHp=curMon.maxHp;
+  let turns=0;
+  let critBuff=S._critBuff||false;
+  let shieldActive=S._shieldActive||false;
+  S._critBuff=false;
+  S._shieldActive=false;
+  
+  // 应用技能伤害
+  if(S._pendingDmg){
+    mHp-=Math.floor(S.power*S._pendingDmg*elementMult);
+    S._pendingDmg=0;
+  }
+  
+  while(pHp>0&&mHp>0&&turns<20){
+    turns++;
+    const dmg=Math.floor(S.power*(0.8+Math.random()*0.4)*atkMult*elementMult);
+    const crit=critBuff||Math.random()<critRate;
+    const finalDmg=crit?Math.floor(dmg*critDmgMult):dmg;
+    critBuff=false;
+    mHp-=finalDmg;
+    if(mHp<=0)break;
+    const mDmg=Math.floor(curMon.power*(0.6+Math.random()*0.4)*dmgReduceMult);
+    const actualDmg=shieldActive?Math.floor(mDmg*0.5):mDmg;
+    shieldActive=false;
+    pHp-=actualDmg;
+    // 吸血
+    if(lifeStealRate>0){pHp=Math.min(S.maxHp,pHp+Math.floor(finalDmg*lifeStealRate));}
+    // 荆棘
+    if(thornsRate>0){mHp-=Math.floor(actualDmg*thornsRate);}
+  }
+  S.hp=Math.max(1,pHp);
+  // 战斗后恢复
+  if(mHp<=0){S.hp=Math.min(S.maxHp,S.hp+Math.floor(S.maxHp*0.5));}
+  else{S.hp=Math.min(S.maxHp,S.hp+Math.floor(S.maxHp*0.3));}
+  
+  let result={won:false,loot:null,goldReward:0,expReward:0};
+  if(mHp<=0){
+    S.forgeCombo+=turns;S.totalKills++;
+    const goldReward=Math.floor((10+S.forgeLayer*5)*(1+(S.goldBonus||0)));
+    const expReward=20+S.forgeLayer*5;
+    S.gold+=goldReward;S.qi=Math.min(S.maxQi,S.qi+5);
+    S.exp+=expReward;checkLevelUp();
+    if(S.forgeLayer>=S.maxUnlockedLayer)S.maxUnlockedLayer=S.forgeLayer+1;
+    result.won=true;
+    result.goldReward=goldReward;
+    result.expReward=expReward;
+    // 更新每日任务
+    updateDailyQuest("daily_forge",1);
+    updateDailyQuest("daily_kill",1);
+    if(turns>0)updateDailyQuest("daily_combo",turns);
+    // 幸运符检查
+    const chance=S.luckyNext?1.0:(0.3+S.forgeLayer*0.05+(S.lootBonus||0));
+    S.luckyNext=false;
+    if(Math.random()<chance){const l=genLootReturn();result.loot=l;}
+    checkAchievements();
+  }
+  return result;
+}
+
+function genLootReturn(){
+  if(!S._pityCount)S._pityCount=0;
+  S._pityCount++;
+  
+  const roll=Math.random();let q;let isPity=false;
+  
+  if(S._pityCount>=200){q="orange";S._pityCount=0;}
+  else if(S._pityCount>=50){q="purple";isPity=true;}
+  else if(roll<0.01)q="orange";
+  else if(roll<0.06)q="purple";
+  else if(roll<0.21)q="blue";
+  else if(roll<0.51)q="green";
+  else q="white";
+  if(!isPity&&(q==="orange"||q==="purple"))S._pityCount=0;
+  
+  if(S.totalKills<10){
+    if(q==="white"&&Math.random()<0.3)q="green";
+    if(q==="green"&&Math.random()<0.2)q="blue";
+  }
+  
+  const tier=Math.min(Math.floor(S.forgeLayer/5)+1,6);
+  let pool=E_POOL.filter(e=>e.quality===q&&e.tier<=tier);
+  // 如果当前品质没有可用装备，降级查找
+  if(pool.length===0)pool=E_POOL.filter(e=>e.tier<=tier).sort((a,b)=>{
+    const qOrder={white:0,green:1,blue:2,purple:3,orange:4};
+    return (qOrder[b.quality]||0)-(qOrder[a.quality]||0);
+  }).slice(0,5);
+  if(pool.length===0)return null;
+  const tpl=pool[Math.floor(Math.random()*pool.length)];
+  updateDailyQuest("daily_equip",1);
+  return{id:"e_"+Date.now()+Math.random().toString(36).slice(2,6),name:tpl.name,quality:q,slot:tpl.slot,
+    slotLabel:S_L[tpl.slot]||tpl.slot,icon:tpl.icon||S_IC[tpl.slot]||"⚔️",
+    power:Math.floor(tpl.basePower*(0.9+Math.random()*0.2)),equipped:false,affixes:tpl.affixes||[],tier:tpl.tier,setName:tpl.setName||null};
+}
+
+function getSetBonus(){
+  const equipped=S.equipment.filter(e=>e.equipped&&e.setName);
+  const setCounts={};
+  equipped.forEach(e=>{
+    if(!setCounts[e.setName])setCounts[e.setName]=0;
+    setCounts[e.setName]++;
+  });
+  let totalBonus=0;
+  Object.entries(setCounts).forEach(([setName,count])=>{
+    const set=EQUIP_SETS[setName];
+    if(!set)return;
+    Object.entries(set.bonus).forEach(([required,bonus])=>{
+      if(count>=parseInt(required))totalBonus+=bonus.power;
+    });
+  });
+  return totalBonus;
+}
+
+function recalcPower(){
+  let total=S.level*10;
+  S.equipment.forEach(e=>{if(e.equipped)total+=e.power;});
+  total+=getSetBonus();
+  // 宠物加成（需检查所有权）
+  const pet=PETS.find(p=>p.id===S.petId);
+  if(pet&&pet.owned){
+    if(pet.bonus.attack)total=Math.floor(total*(1+pet.bonus.attack));
+    if(pet.bonus.allStats)total=Math.floor(total*(1+pet.bonus.allStats));
+    if(pet.bonus.critRate)total=Math.floor(total*(1+pet.bonus.critRate*5));
+  }
+  // 翅膀加成（需检查所有权）
+  const wing=WINGS.find(w=>w.id===S.wingId);
+  if(wing&&wing.owned){
+    if(wing.bonus.dmgBonus)total=Math.floor(total*(1+wing.bonus.dmgBonus));
+    if(wing.bonus.critRate)total=Math.floor(total*(1+wing.bonus.critRate*5));
+  }
+  // 坐骑加成（需检查所有权）
+  const mount=MOUNTS.find(m=>m.id===S.mountId);
+  if(mount&&mount.owned){
+    if(mount.bonus.efficiency)total=Math.floor(total*(1+mount.bonus.efficiency));
+    if(mount.bonus.allStats)total=Math.floor(total*(1+mount.bonus.allStats));
+    if(mount.bonus.critDmg)total=Math.floor(total*(1+mount.bonus.critDmg));
+  }
+  S.power=total;
+}
+
+function decomposeItem(id){
+  const item=S.inventory.find(e=>e.id===id);
+  if(!item)return;
+  if(item.equipped){showToast("不能分解已装备的物品");return;}
+  const materials=getDecomposeMaterials(item);
+  S.refineStones=(S.refineStones||0)+materials.refineStones;
+  S.inventory=S.inventory.filter(e=>e.id!==id);
+  S.equipment=S.equipment.filter(e=>e.id!==id);
+  showToast(`分解获得: 淬炼石×${materials.refineStones}`);
+  render();
+}
+
+function getDecomposeMaterials(item){
+  const base={white:1,green:3,blue:6,purple:12,orange:30};
+  return{refineStones:base[item.quality]||1};
+}
+
+let battleLock=false;
+function startBattle(){
+  if(battleLock)return;
+  battleLock=true;
+  if(S.qi<5){showToast("真气不足，请等待恢复");battleLock=false;return;}
+  S.qi-=5;
+  bLog=[];
+  let pHp=S.hp||S.maxHp;
+  let mHp=curMon.maxHp;
+  let turns=0;
+  let critBuff=S._critBuff||false;
+  let shieldActive=S._shieldActive||false;
+  S._critBuff=false;
+  S._shieldActive=false;
+
+  // Apply construction bonuses
+  const critRate=0.15+(S.critBonus||0);
+  const critDmgMult=2+(S.critDmgBonus||0);
+  const atkMult=1+(S.atkBonus||0);
+  const dmgReduceMult=Math.max(0.2,1-(S.dmgReduce||0));
+  const lifeStealRate=Math.min(S.lifeSteal||0,0.5);
+  const thornsRate=Math.min(S.thornsDmg||0,0.5);
+  // 元素克制
+  const playerEl=ELEMENTS[S.element];
+  const monEl=ELEMENTS[curMon.element];
+  let elementMult=1;
+  if(playerEl&&monEl){
+    if(playerEl.strong===curMon.element)elementMult=1.25;
+    else if(playerEl.weak===curMon.element)elementMult=0.75;
+  }
+
+  // Apply pending skill damage
+  if(S._pendingDmg){
+    const skillDmg=Math.floor(S.power*S._pendingDmg*elementMult);
+    mHp-=skillDmg;
+    bLog.push({text:`技能释放: 造成 ${skillDmg} 伤害${elementMult>1?" (元素克制!)":elementMult<1?" (被克制)":""}`,type:elementMult>1?"crit":"normal"});
+    S._pendingDmg=0;
+  }
+
+  while(pHp>0&&mHp>0&&turns<20){
+    turns++;
+    const baseDmg=Math.floor(S.power*(0.8+Math.random()*0.4)*atkMult*elementMult);
+    const isCrit=critBuff||Math.random()<critRate;
+    const finalDmg=isCrit?Math.floor(baseDmg*critDmgMult):baseDmg;
+    mHp-=finalDmg;
+    critBuff=false;
+    bLog.push({text:`回合${turns}: 造成 ${finalDmg} 伤害${isCrit?" (暴击!)":""}${elementMult>1?" (克制!)":elementMult<1?" (被克制)":""}`,type:isCrit?"crit":"normal",dmg:finalDmg,isCrit});
+    if(mHp<=0)break;
+    const mDmg=Math.floor(curMon.power*(0.6+Math.random()*0.4)*dmgReduceMult);
+    const actualDmg=shieldActive?Math.floor(mDmg*0.5):mDmg;
+    shieldActive=false;
+    pHp-=actualDmg;
+    // Life steal
+    if(lifeStealRate>0){
+      const heal=Math.floor(finalDmg*lifeStealRate);
+      pHp=Math.min(S.maxHp,pHp+heal);
+    }
+    // Thorns damage
+    if(thornsRate>0){
+      const thornsDmg=Math.floor(actualDmg*thornsRate);
+      mHp-=thornsDmg;
+    }
+    bLog.push({text:`回合${turns}: ${curMon.name} 造成 ${actualDmg} 伤害${thornsRate>0?" (反伤"+Math.floor(actualDmg*thornsRate)+")":""}`,type:"normal",dmg:actualDmg});
+  }
+
+  S.hp=Math.max(1,pHp);
+
+  // 战斗后恢复HP
+  if(mHp<=0){
+    // 胜利恢复50%HP
+    S.hp=Math.min(S.maxHp,S.hp+Math.floor(S.maxHp*0.5));
+  }else{
+    // 失败恢复30%HP
+    S.hp=Math.min(S.maxHp,S.hp+Math.floor(S.maxHp*0.3));
+  }
+
+  if(mHp<=0){
+    S.forgeCombo+=turns;
+    S.totalKills++;
+    const goldReward=Math.floor((10+S.forgeLayer*5)*(1+(S.goldBonus||0)));
+    S.gold+=goldReward;
+    S.qi=Math.min(S.maxQi,S.qi+5);
+    S.exp+=20+S.forgeLayer*5;
+    checkLevelUp();
+    if(S.forgeLayer>=S.maxUnlockedLayer){
+      S.maxUnlockedLayer=S.forgeLayer+1;
+    }
+    // Update daily quests
+    updateDailyQuest("daily_forge",1);
+    updateDailyQuest("daily_kill",1);
+    if(turns>0)updateDailyQuest("daily_combo",turns);
+    // Check achievements
+    checkAchievements();
+    // Construction choice every 5 layers, only once per layer
+    if(S.forgeLayer%5===0&&S.forgeLayer>0&&!completedConstructions.has(S.forgeLayer)){
+      pendingConstruction=true;
+      completedConstructions.add(S.forgeLayer);
+      battleLock=false;
+      scr="construction";render();return;
+    }
+    const lootBonus=S.luckyNext?1.0:(0.3+S.forgeLayer*0.05+(S.lootBonus||0));
+    S.luckyNext=false;
+    loot=null;
+    if(Math.random()<lootBonus){genLoot();if(loot){scr="loot";}else{bLog.push({text:`\n🎉 胜利! 获得 ${goldReward} 灵石`,type:"win"});scr="battle";}}
+    else{bLog.push({text:`\n🎉 胜利! 获得 ${goldReward} 灵石`,type:"win"});scr="battle";}
+  }else{
+    bLog.push({text:`\n💀 战斗失败...`,type:"lose"});scr="battle";
+  }
+  battleLock=false;
+  render();
+}
+
+function checkLevelUp(){
+  const cls=CLASSES.find(c=>c.id===S.classId);
+  while(S.exp>=S.expNext){
+    S.exp-=S.expNext;
+    S.level++;
+    S.expNext=Math.floor(50*Math.pow(1.15,S.level-1));
+    const hpGrowth=cls?cls.growth.hp:10+S.level*2;
+    const qiGrowth=cls?cls.growth.qi:3;
+    S.maxHp+=hpGrowth;S.hp=S.maxHp;
+    S.maxQi+=qiGrowth;S.qi=S.maxQi;
+    showToast(`🎉 升级! Lv.${S.level}`);
+  }
+  recalcPower();
+  checkAchievements();
+}
+
+function genLoot(){
+  // 保底计数器
+  if(!S._pityCount)S._pityCount=0;
+  S._pityCount++;
+  
+  const roll=Math.random();
+  let q;
+  let isPity=false;
+  
+  // 保底机制：50次必出紫装，200次必出橙装
+  if(S._pityCount>=200){q="orange";S._pityCount=0;}
+  else if(S._pityCount>=50){q="purple";isPity=true;}
+  else if(roll<0.01)q="orange";      // 1% 橙装
+  else if(roll<0.06)q="purple";      // 5% 紫装
+  else if(roll<0.21)q="blue";        // 15% 蓝装
+  else if(roll<0.51)q="green";       // 30% 绿装
+  else q="white";                     // 49% 白装
+  // 自然出橙/紫时重置保底计数（保底紫不重置，继续累计向200橙保底）
+  if(!isPity&&(q==="orange"||q==="purple"))S._pityCount=0;
+  
+  // 新手期加成：前10次战斗掉率提升
+  if(S.totalKills<10){
+    if(q==="white"&&Math.random()<0.3)q="green";
+    if(q==="green"&&Math.random()<0.2)q="blue";
+  }
+  
+  const tier=Math.min(Math.floor(S.forgeLayer/5)+1,6);
+  let pool=E_POOL.filter(e=>e.quality===q&&e.tier<=tier);
+  if(pool.length===0)pool=E_POOL.filter(e=>e.tier<=tier).sort((a,b)=>{
+    const qOrder={white:0,green:1,blue:2,purple:3,orange:4};
+    return (qOrder[b.quality]||0)-(qOrder[a.quality]||0);
+  }).slice(0,5);
+  if(pool.length===0){loot=null;bLog.push({text:`\n🎉 胜利!`,type:"win"});return;}
+  const tpl=pool[Math.floor(Math.random()*pool.length)];
+  loot={id:"e_"+Date.now()+Math.random().toString(36).slice(2,6),name:tpl.name,quality:q,slot:tpl.slot,
+    slotLabel:S_L[tpl.slot]||tpl.slot,icon:tpl.icon||S_IC[tpl.slot]||"⚔️",
+    power:Math.floor(tpl.basePower*(0.9+Math.random()*0.2)),equipped:false,
+    affixes:tpl.affixes||[],tier:tpl.tier,setName:tpl.setName||null};
+  bLog.push({text:`\n🎉 胜利! 获得: ${loot.name}`,type:"win"});
+  updateDailyQuest("daily_equip",1);
+}
+
+function renderBattle(app){
+  const lastLogs=bLog.slice(-12);
+  const won=bLog.some(l=>l.type==="win");
+  app.innerHTML=`
+    ${topBar("战斗结果",true)}
+    <div class="content screen-enter">
+      <div class="card" style="padding:16px">
+        <div class="battle-scene">
+          <div style="font-size:48px;animation:monster-idle 2s ease-in-out infinite">🧙</div>
+          <div>
+            <div class="battle-vs">⚔️</div>
+            <div style="font-size:11px;color:#8a8680">VS</div>
+          </div>
+          <div style="font-size:48px;animation:monster-idle 2s ease-in-out infinite;animation-delay:0.5s">${curMon?curMon.emoji:"👹"}</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;color:#ffc832;font-weight:600;margin-bottom:8px">战斗日志</div>
+        <div class="battle-log">${lastLogs.map((l,idx)=>`<div class="log-line ${l.type}" style="animation:fade-in 0.3s ease ${idx*0.05}s both">${l.text}</div>`).join("")}</div>
+      </div>
+      ${won?`<div class="card" style="border-color:#50dc64">
+        <div style="text-align:center;font-size:16px;color:#50dc64;font-weight:700;margin-bottom:8px">🎉 胜利!</div>
+        <div class="stat-row"><span class="stat-label">获得灵石</span><span class="stat-value v-gold">+${Math.floor((10+S.forgeLayer*5)*(1+(S.goldBonus||0)))}</span></div>
+        <div class="stat-row"><span class="stat-label">获得经验</span><span class="stat-value v-green">+${20+S.forgeLayer*5}</span></div>
+      </div>`:`<div class="card" style="border-color:#ff5050">
+        <div style="text-align:center;font-size:16px;color:#ff5050;font-weight:700">💀 战斗失败</div>
+      </div>`}
+      <button class="btn btn-primary" onclick="goTo('forge')">⚔️ 继续挑战</button>
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>`;
+}
+
+function renderLoot(app){
+  if(!loot){goTo("home");return;}
+  const qc=Q_C[loot.quality]||"#fff";
+  const ql=Q_L[loot.quality]||loot.quality;
+  const glowColor=loot.quality==="orange"?"rgba(255,160,40,0.4)":loot.quality==="purple"?"rgba(180,100,255,0.4)":"rgba(80,160,255,0.2)";
+  const glowSize=loot.quality==="orange"?200:loot.quality==="purple"?160:120;
+  const iconSize=loot.quality==="orange"?80:loot.quality==="purple"?72:64;
+  const existing=S.equipment.find(e=>e.slot===loot.slot&&e.equipped);
+  const isBetter=!existing||loot.power>existing.power;
+  const recycleGold=getRecyclePrice(loot);
+  const powerDiff=existing?loot.power-existing.power:0;
+  app.innerHTML=`
+    ${topBar("获得装备",true,"battle")}
+    <div class="content screen-enter">
+      <div class="card" style="padding:24px;text-align:center">
+        <div style="position:relative;display:inline-block">
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:${glowSize}px;height:${glowSize}px;border-radius:50%;background:radial-gradient(circle,${glowColor},transparent);animation:loot-glow-anim 1.5s ease-in-out infinite"></div>
+          <div style="font-size:${iconSize}px;position:relative;animation:loot-bounce 0.6s ease;filter:drop-shadow(0 0 20px ${glowColor})">${loot.icon}</div>
+        </div>
+        <div style="font-size:28px;font-weight:900;color:${qc};margin-top:16px;text-shadow:0 0 20px ${glowColor}">${loot.name}</div>
+        <div style="font-size:16px;color:${qc};margin-top:4px">${ql}</div>
+        <div style="font-size:13px;color:#6a6660;margin-top:4px">${loot.slotLabel}</div>
+        <div style="font-size:36px;font-weight:900;color:#ffc832;margin-top:12px;text-shadow:0 0 25px rgba(255,200,50,0.5)">${loot.power}</div>
+        <div style="font-size:11px;color:#6a6660">战力</div>
+        ${loot.affixes.length?`<div class="affix-tags" style="justify-content:center;margin-top:10px">${loot.affixes.map(a=>{const cl=Object.entries(AFFIX_CL).find(([k])=>a.includes(k));return`<span class="affix-tag ${cl?cl[1]:""}">${a}</span>`;}).join("")}</div>`:''}
+      </div>
+      ${existing?`<div class="card" style="border-color:${isBetter?'#50dc64':'#ff5050'}">
+        <div class="stat-row"><span class="stat-label">当前${loot.slotLabel}</span><span class="stat-value ${isBetter?'v-red':'v-green'}">${existing.name} (+${existing.power})</span></div>
+        <div class="stat-row"><span class="stat-label">变化</span><span class="stat-value ${powerDiff>0?'v-green':'v-red'}">${powerDiff>0?'+':''}${powerDiff} 战力</span></div>
+      </div>`:''}
+      <button class="btn ${isBetter?'btn-primary':'btn-secondary'}" onclick="equipLoot()">
+        ${isBetter?'⚔️ 装备 (推荐 +'+powerDiff+'战力)':'⚔️ 装备'}
+      </button>
+      <button class="btn btn-secondary" onclick="bagLoot()">🎒 放入背包</button>
+      <button class="btn btn-danger" onclick="recycleLoot()">♻️ 回收 (+${recycleGold}金)</button>
+    </div>`;
+}
+
+function equipLoot(){
+  if(!loot)return;
+  const existing=S.equipment.find(e=>e.slot===loot.slot&&e.equipped);
+  if(!existing||loot.power>existing.power){
+    if(existing){
+      existing.equipped=false;
+      const gold=getRecyclePrice(existing);
+      S.gold+=gold;
+      S.inventory=S.inventory.filter(e=>e.id!==existing.id);
+      S.equipment=S.equipment.filter(e=>e.id!==existing.id);
+      showToast(`替换装备，旧装备回收+${gold}金`);
+    }
+    equipItem(loot);
+  }else{
+    S.inventory.push(loot);
+    showToast("已放入背包");
+  }
+  loot=null;
+  goTo("home");
+}
+function bagLoot(){S.inventory.push(loot);loot=null;goTo("home");}
+function recycleLoot(){const g=getRecyclePrice(loot);S.gold+=g;loot=null;showToast(`回收 +${g} 金`);goTo("home");}
+
+function renderEquipment(app){
+  const equipped=S.equipment.filter(e=>e.equipped);
+  const setBonus=getSetBonus();
+  const setCounts={};
+  equipped.forEach(e=>{if(e.setName){if(!setCounts[e.setName])setCounts[e.setName]=0;setCounts[e.setName]++;}});
+  app.innerHTML=`
+    ${topBar("装备管理",true)}
+    <div class="content screen-enter">
+      <div class="card card-glow">
+        <div class="stat-row"><span class="stat-label">当前战力</span><span class="stat-value v-gold">${S.power}</span></div>
+        ${setBonus>0?`<div class="stat-row"><span class="stat-label">套装加成</span><span class="stat-value v-purple">+${setBonus}</span></div>`:''}
+      </div>
+      ${Object.keys(setCounts).length>0?`
+        <div class="card">
+          <div style="font-size:14px;color:#ffc832;font-weight:600;margin-bottom:8px">套装效果</div>
+          ${Object.entries(setCounts).map(([setName,count])=>{
+            const set=EQUIP_SETS[setName];
+            if(!set)return'';
+            return`<div style="padding:6px 0;border-bottom:1px solid #1a1814">
+              <div style="font-size:13px;font-weight:600;color:#b464ff">${set.name} (${count}件)</div>
+              <div style="font-size:11px;color:#6a6660">${set.desc}</div>
+              ${Object.entries(set.bonus).map(([req,bonus])=>`<div style="font-size:11px;color:${count>=parseInt(req)?'#50dc64':'#4a4640'};margin-top:2px">${req}件: ${bonus.desc} ${count>=parseInt(req)?'✓':''}</div>`).join("")}
+            </div>`;
+          }).join("")}
+        </div>
+      `:''}
+      <div class="card">
+        <div style="font-size:14px;color:#ffc832;font-weight:600;margin-bottom:8px">已装备 (${equipped.length})</div>
+        ${equipped.length===0?'<div class="empty-hint"><div class="empty-icon">🛡️</div>暂无装备</div>':
+          equipped.map(i=>{
+            const qc=Q_C[i.quality]||"#fff";
+            return`<div class="equip-item q-${i.quality}" onclick="viewEquip('${i.id}')">
+              <div class="equip-icon q-${i.quality}">${i.icon||"⚔️"}</div>
+              <div class="equip-info">
+                <div class="equip-name" style="color:${qc}">${i.name}</div>
+                <div class="equip-detail">${i.slotLabel} · ${Q_L[i.quality]||i.quality}${i.setName?' · <span style="color:#b464ff">'+i.setName+'</span>':''}</div>
+                ${i.affixes&&i.affixes.length?`<div class="affix-tags">${i.affixes.map(a=>{const cl=Object.entries(AFFIX_CL).find(([k])=>a.includes(k));return`<span class="affix-tag ${cl?cl[1]:""}">${a}</span>`;}).join("")}</div>`:''}
+              </div>
+              <span class="equip-power">+${i.power}</span>
+            </div>`;
+          }).join("")}
+      </div>
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>
+    ${navBar("equipment")}`;
+}
+
+function viewEquip(id){
+  selEq=S.inventory.find(e=>e.id===id)||S.equipment.find(e=>e.id===id);
+  if(selEq){
+    if(!S._seenItems)S._seenItems=new Set();
+    S._seenItems.add(id);
+    scr="equipDetail";render();
+  }
+}
+
+function renderEquipDetail(app){
+  if(!selEq){goTo("equipment");return;}
+  const i=selEq,qc=Q_C[i.quality]||"#fff",ql=Q_L[i.quality]||i.quality;
+  const glowColor=i.quality==="orange"?"rgba(255,160,40,0.3)":i.quality==="purple"?"rgba(180,100,255,0.3)":i.quality==="blue"?"rgba(80,160,255,0.2)":"rgba(80,220,100,0.1)";
+  const glowSize=i.quality==="orange"?120:i.quality==="purple"?100:80;
+  const iconSize=i.quality==="orange"?72:i.quality==="purple"?64:56;
+  const recycleGold=getRecyclePrice(i);
+  const decomposeMats=getDecomposeMaterials(i);
+  const setInfo=i.setName?EQUIP_SETS[i.setName]:null;
+  const equipped=S.equipment.filter(e=>e.equipped&&e.setName===i.setName);
+  const refineLvl=i.refineLevel||0;
+  app.innerHTML=`
+    ${topBar("装备详情",true)}
+    <div class="content screen-enter">
+      <div class="card" style="text-align:center;padding:24px">
+        <div style="position:relative;display:inline-block">
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:${glowSize}px;height:${glowSize}px;border-radius:50%;background:radial-gradient(circle,${glowColor},transparent);animation:glow-${i.quality||'white'} 2s ease-in-out infinite"></div>
+          <div style="font-size:${iconSize}px;position:relative;filter:drop-shadow(0 0 10px ${glowColor})">${i.icon||"⚔️"}</div>
+        </div>
+        <div style="font-size:24px;font-weight:900;color:${qc};margin-top:12px;text-shadow:0 0 15px ${glowColor}">${i.name}</div>
+        <div style="font-size:15px;color:${qc};margin-top:4px">${ql}${refineLvl>0?` · +${refineLvl}`:''}</div>
+        <div style="font-size:13px;color:#6a6660;margin-top:4px">${i.slotLabel}</div>
+        <div style="font-size:32px;font-weight:900;color:#ffc832;margin-top:12px;text-shadow:0 0 20px rgba(255,200,50,0.4)">${i.power}</div>
+        <div style="font-size:11px;color:#6a6660">战力</div>
+        ${i.affixes&&i.affixes.length?`<div class="affix-tags" style="justify-content:center;margin-top:10px">${i.affixes.map(a=>{const cl=Object.entries(AFFIX_CL).find(([k])=>a.includes(k));return`<span class="affix-tag ${cl?cl[1]:""}">${a}</span>`;}).join("")}</div>`:''}
+        ${i.setName?`<div style="margin-top:8px;font-size:12px;color:#b464ff">🔮 ${i.setName} (${equipped.length}件)</div>`:''}
+      </div>
+      ${setInfo?`
+        <div class="card">
+          <div style="font-size:14px;color:#b464ff;font-weight:600;margin-bottom:8px">${setInfo.name} 套装效果</div>
+          <div style="font-size:11px;color:#6a6660;margin-bottom:6px">${setInfo.desc}</div>
+          <div style="font-size:12px;color:#8a8680;margin-bottom:8px">当前收集: ${equipped.length} 件</div>
+          ${Object.entries(setInfo.bonus).map(([req,bonus])=>{
+            const reqNum=parseInt(req);
+            const isActive=equipped.length>=reqNum;
+            const progress=Math.min(equipped.length/reqNum,1);
+            return`<div style="margin-top:6px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:12px;color:${isActive?'#50dc64':'#4a4640'}">${req}件套: ${bonus.desc}</span>
+                <span style="font-size:11px;color:${isActive?'#50dc64':'#6a6660'}">${isActive?'✓':'('+equipped.length+'/'+req+')'}</span>
+              </div>
+              <div style="height:4px;background:#1a1814;border-radius:2px;margin-top:4px">
+                <div style="height:100%;width:${progress*100}%;background:${isActive?'#50dc64':'#3a3832'};border-radius:2px;transition:width 0.3s"></div>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      `:''}
+      ${!i.equipped?'<button class="btn btn-primary" onclick="equipSelected()">⚔️ 装  备</button>':''}
+      ${i.equipped?'<button class="btn btn-danger" onclick="unequipSelected()">卸  下</button>':''}
+      ${!i.equipped?`<div style="display:flex;gap:8px;margin-bottom:8px">
+        <button class="btn btn-danger" style="flex:1;margin-bottom:0" onclick="recycleSelected()">♻️ 回收 (+${recycleGold}金)</button>
+        <button class="btn btn-secondary" style="flex:1;margin-bottom:0" onclick="decomposeSelected()">🔮 分解 (+${decomposeMats.refineStones}石)</button>
+      </div>`:''}
+      <button class="btn btn-secondary" onclick="goTo('equipment')">返回装备</button>
+    </div>`;
+}
+
+function equipSelected(){if(selEq){equipItem(selEq);goTo("equipment");}}
+function unequipSelected(){if(selEq){selEq.equipped=false;recalcPower();showToast("已卸下，已放回背包");goTo("inventory");}}
+function recycleSelected(){if(selEq&&!selEq.equipped){recycleItem(selEq.id);selEq=null;goTo("inventory");}}
+function decomposeSelected(){if(selEq&&!selEq.equipped){decomposeItem(selEq.id);selEq=null;goTo("inventory");}}
+
+function renderInventory(app){
+  const filterSlot=S._filterSlot||null;
+  let equipItems=S.inventory.filter(i=>i.slot);
+  const consumItems=S.inventory.filter(i=>i.type==="consumable");
+  
+  // 按槽位过滤
+  if(filterSlot){
+    equipItems=equipItems.filter(i=>i.slot===filterSlot);
+  }
+  
+  // 计算每个装备的推荐状态
+  const equipWithRecommend=equipItems.map(item=>{
+    const equipped=S.equipment.find(e=>e.slot===item.slot&&e.equipped);
+    const isEquipped=item.equipped;
+    const isBetter=!equipped||item.power>equipped.power;
+    const powerDiff=equipped?item.power-equipped.power:0;
+    const isNew=!isEquipped&&!S._seenItems?.has(item.id);
+    return{...item,isBetter,powerDiff,isEquipped,isNew};
+  });
+  
+  // 按推荐排序
+  equipWithRecommend.sort((a,b)=>{
+    if(a.isBetter&&!a.isEquipped)return -1;
+    if(b.isBetter&&!b.isEquipped)return 1;
+    if(a.isNew&&!a.isEquipped)return -1;
+    if(b.isNew&&!b.isEquipped)return 1;
+    if(a.isEquipped&&!b.isEquipped)return -1;
+    if(!a.isEquipped&&b.isEquipped)return 1;
+    return b.power-a.power;
+  });
+  
+  const bestRecommend=equipWithRecommend.find(i=>i.isBetter&&!i.isEquipped);
+  
+  app.innerHTML=`
+    ${topBar(filterSlot?`${S_L[filterSlot]||filterSlot} - 背包`:"背  包",true)}
+    <div class="content screen-enter">
+      ${filterSlot?`<div class="card" style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:13px;color:#ffc832">正在筛选: ${S_L[filterSlot]||filterSlot}</div>
+        <button class="btn btn-sm btn-secondary" onclick="clearSlotFilter()" style="padding:4px 10px;font-size:11px">清除筛选</button>
+      </div>`:''}
+      ${bestRecommend?`
+        <div class="card" style="border-color:#50dc64;background:linear-gradient(135deg,#1a2a1a,#142014)">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="font-size:28px">${bestRecommend.icon||"⚔️"}</div>
+            <div style="flex:1">
+              <div style="font-size:13px;color:#50dc64;font-weight:600">💡 推荐装备</div>
+              <div style="font-size:14px;font-weight:700;color:${Q_C[bestRecommend.quality]||"#fff"}">${bestRecommend.name}</div>
+              <div style="font-size:11px;color:#8a8680">${bestRecommend.slotLabel} · 战力 +${bestRecommend.power} <span style="color:#50dc64">(↑${bestRecommend.powerDiff})</span></div>
+            </div>
+            <button class="btn btn-sm btn-success" onclick="quickEquip('${bestRecommend.id}')" style="padding:8px 12px">装备</button>
+          </div>
+        </div>
+      `:''}
+      
+      <div class="card">
+        <div class="stat-row"><span class="stat-label">装备数量</span><span class="stat-value v-gray">${equipItems.length}</span></div>
+        <div class="stat-row"><span class="stat-label">道具数量</span><span class="stat-value v-gray">${consumItems.length}</span></div>
+        <div class="stat-row"><span class="stat-label">淬炼石</span><span class="stat-value v-purple">🔮 ${S.refineStones||0}</span></div>
+      </div>
+      
+      ${consumItems.length>0?`
+        <div class="card">
+          <div style="font-size:14px;color:#ffc832;font-weight:600;margin-bottom:8px">消耗道具</div>
+          ${consumItems.map(i=>`
+            <div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid #1a1814">
+              <div style="font-size:24px;width:36px;text-align:center">${i.icon}</div>
+              <div style="flex:1;margin-left:8px">
+                <div style="font-size:13px;font-weight:600">${i.name}</div>
+                <div style="font-size:11px;color:#6a6660">${i.desc}</div>
+              </div>
+              <button class="btn btn-sm btn-primary" onclick="useItem('${i.id}')">使用</button>
+            </div>
+          `).join("")}
+        </div>
+      `:''}
+      
+      ${equipWithRecommend.length===0?'<div class="card"><div class="empty-hint"><div class="empty-icon">🛡️</div>暂无装备</div></div>':
+        `<div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div style="font-size:14px;color:#ffc832;font-weight:600">装备</div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-sm btn-secondary" onclick="autoEquipBest()" style="padding:4px 8px;font-size:11px">一键装备</button>
+              <button class="btn btn-sm btn-danger" onclick="recycleAllJunk()" style="padding:4px 8px;font-size:11px">一键回收</button>
+            </div>
+          </div>
+          ${equipWithRecommend.map(i=>{
+            const qc=Q_C[i.quality]||"#fff";
+            const recycleGold=getRecyclePrice(i);
+            const upgradeClass=i.isBetter&&!i.isEquipped?'equip-upgrade':'';
+            return`<div class="equip-item q-${i.quality} ${upgradeClass}" onclick="viewEquip('${i.id}')" style="${i.isBetter&&!i.isEquipped?'border-color:#50dc64':''}">
+              <div class="equip-icon q-${i.quality}" style="position:relative">
+                ${i.icon||"⚔️"}
+                ${i.isNew&&!i.isEquipped?'<div style="position:absolute;top:-2px;right:-2px;font-size:8px;background:#ffc832;color:#111;padding:1px 3px;border-radius:3px">NEW</div>':''}
+              </div>
+              <div class="equip-info">
+                <div class="equip-name" style="color:${qc}">${i.name}</div>
+                <div class="equip-detail">${i.slotLabel} · ${Q_L[i.quality]||i.quality}${i.isEquipped?' · <span style="color:#50dc64">已装备</span>':''}${i.setName?' · <span style="color:#b464ff">'+i.setName+'</span>':''}</div>
+              </div>
+              <div style="text-align:right">
+                <span class="equip-power">+${i.power}</span>
+                ${!i.isEquipped&&i.powerDiff!==0?`<div style="font-size:11px;color:${i.powerDiff>0?'#50dc64':'#ff5050'}">${i.powerDiff>0?'+':''}${i.powerDiff}</div>`:''}
+              </div>
+              ${!i.isEquipped?`<div style="display:flex;flex-direction:column;gap:2px;margin-left:6px">
+                ${i.isBetter?`<button class="btn btn-sm btn-success" onclick="event.stopPropagation();quickEquip('${i.id}')" style="padding:4px 8px;font-size:10px">装备</button>`:''}
+                <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();recycleItem('${i.id}')" style="padding:4px 8px;font-size:10px">♻️${recycleGold}</button>
+              </div>`:''}
+            </div>`;
+          }).join("")}
+        </div>`}
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>
+    ${navBar("inventory")}`;
+}
+
+function quickEquip(id){
+  const item=S.inventory.find(i=>i.id===id);
+  if(!item)return;
+  autoEquipOrRecycle(item);
+  render();
+}
+
+function autoEquipBest(){
+  const equipItems=S.inventory.filter(i=>i.slot&&!i.equipped);
+  let equippedCount=0;
+  equipItems.forEach(item=>{
+    const existing=S.equipment.find(e=>e.slot===item.slot&&e.equipped);
+    if(!existing||item.power>existing.power){
+      if(existing)existing.equipped=false;
+      equipItem(item);
+      equippedCount++;
+    }
+  });
+  if(equippedCount>0){
+    recalcPower();
+    showToast(`一键装备完成，装备了${equippedCount}件`);
+  }else{
+    showToast("没有更好的装备可替换");
+  }
+  render();
+}
+
+function recycleAllJunk(){
+  const junkItems=S.inventory.filter(i=>i.slot&&!i.equipped).filter(i=>{
+    const equipped=S.equipment.find(e=>e.slot===i.slot&&e.equipped);
+    return equipped&&i.power<=equipped.power;
+  });
+  if(junkItems.length===0){showToast("没有可回收的装备");return;}
+  let totalGold=0;
+  junkItems.forEach(item=>{
+    totalGold+=getRecyclePrice(item);
+    S.inventory=S.inventory.filter(i=>i.id!==item.id);
+    S.equipment=S.equipment.filter(e=>e.id!==item.id);
+  });
+  S.gold+=totalGold;
+  showToast(`一键回收${junkItems.length}件装备，获得${totalGold}金`);
+  render();
+}
+
+function useItem(id){
+  const idx=S.inventory.findIndex(i=>i.id===id);
+  if(idx<0)return;
+  const item=S.inventory[idx];
+  if(item.type==="consumable"&&item.effect){
+    item.effect();
+    S.inventory.splice(idx,1);
+    showToast(`使用了 ${item.name}`);
+    render();
+  }
+}
+
+function renderSkills(app){
+  app.innerHTML=`
+    ${topBar("技能系统",true)}
+    <div class="content screen-enter">
+      <div class="card">
+        <div style="font-size:14px;color:#ffc832;font-weight:600;margin-bottom:8px">已学技能</div>
+        <div class="skill-grid">
+          ${SKILLS.map(sk=>{
+            const owned=S.skills[sk.id];
+            const unlocked=owned&&owned.unlocked;
+            const canUnlock=S.forgeLayer>=sk.unlockLayer&&!unlocked;
+            return`<div class="skill-card${unlocked?"":" locked"}" onclick="${unlocked?`useSkill('${sk.id}')`:canUnlock?`unlockSkill('${sk.id}')`:""}">
+              <div class="skill-icon">${sk.icon}</div>
+              <div class="skill-name">${sk.name}</div>
+              <div class="skill-level">${unlocked?"Lv."+owned.level:canUnlock?"可解锁":"🔒 第"+sk.unlockLayer+"层"}</div>
+              <div class="skill-cost">真气 ${sk.qiCost}</div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;color:#8a8680;line-height:1.6">
+          💡 点击技能后在下次战斗中生效<br>
+          🔓 解锁条件：达到对应层数<br>
+          ⬆️ 使用技能可提升等级
+        </div>
+      </div>
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>
+    ${navBar("skills")}`;
+}
+
+function renderRebirth(app){
+  app.innerHTML=`
+    ${topBar("转生系统",true)}
+    <div class="content screen-enter">
+      <div class="card">
+        <div style="text-align:center;font-size:40px;margin:10px 0">🔄</div>
+        <div style="text-align:center;font-size:18px;color:#ffc832;font-weight:700">当前转生: ${S.rebirth} 转</div>
+        <div class="divider"></div>
+        <div class="stat-row"><span class="stat-label">等级要求</span><span class="stat-value ${S.level>=50?'v-green':'v-red'}">Lv.50 (当前 ${S.level})</span></div>
+        <div class="stat-row"><span class="stat-label">灵石消耗</span><span class="stat-value ${S.gold>=5000?'v-gold':'v-red'}">5000 (当前 ${S.gold})</span></div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;color:#8a8680;line-height:1.6">
+          🔄 转生重置等级和装备<br>
+          ⬆️ 获得永久属性加成<br>
+          🔓 解锁新技能和功能
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="doRebirth()" ${S.level<50||S.gold<5000?'disabled style="opacity:0.4"':''}>🔄 转  生</button>
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>`;
+}
+
+function doRebirth(){
+  if(S.level<50||S.gold<5000){showToast("条件不满足");return;}
+  S.gold-=5000;S.rebirth++;S.level=1;S.exp=0;S.expNext=50;
+  const cls=CLASSES.find(c=>c.id===S.classId);
+  S.maxHp=(cls?cls.attrs.hp:100)+S.rebirth*50;S.hp=S.maxHp;
+  S.maxQi=(cls?cls.attrs.qi:100)+S.rebirth*10;S.qi=S.maxQi;
+  S.forgeLayer=1;
+  recalcPower();
+  showToast(`🔄 转生成功! ${S.rebirth} 转`);
+  render();
+}
+
+function renderShop(app){
+  app.innerHTML=`
+    ${topBar("灵石商城",true)}
+    <div class="content screen-enter">
+      <div class="card card-glow">
+        <div class="stat-row"><span class="stat-label">灵石余额</span><span class="stat-value v-gold">💎 ${S.gold}</span></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14px;color:#ffc832;font-weight:600;margin-bottom:10px">消耗品</div>
+        ${SHOP_ITEMS.filter(i=>i.type==="consumable").map(item=>`
+          <div style="display:flex;align-items:center;padding:10px 0;border-bottom:1px solid #1a1814">
+            <div style="font-size:28px;width:40px;text-align:center">${item.icon}</div>
+            <div style="flex:1;margin-left:10px">
+              <div style="font-size:14px;font-weight:600">${item.name}</div>
+              <div style="font-size:11px;color:#6a6660">${item.desc}</div>
+            </div>
+            <button class="btn btn-sm ${S.gold>=item.price?'btn-primary':'btn-secondary'}" onclick="buyItem('${item.id}')" ${S.gold<item.price?'disabled style="opacity:0.4"':''}>
+              💎 ${item.price}
+            </button>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;color:#8a8680;line-height:1.6">
+          💡 回收装备可获得灵石<br>
+          🛡️ 好装备会自动佩戴<br>
+          ♻️ 被替换的装备自动回收
+        </div>
+      </div>
+
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>
+    ${navBar("shop")}`;
+}
+
+function buyItem(id){
+  const item=SHOP_ITEMS.find(i=>i.id===id);
+  if(!item)return;
+  if(S.gold<item.price){showToast("灵石不足");return;}
+  S.gold-=item.price;
+  // 添加到背包
+  const invItem={id:"shop_"+Date.now()+"_"+Math.random().toString(36).slice(2,4),name:item.name,icon:item.icon,type:"consumable",desc:item.desc,effect:item.effect,quantity:1};
+  S.inventory.push(invItem);
+  showToast(`购买成功: ${item.name} 已加入背包`);
+  render();
+}
+
+function useSkill(id){
+  const sk=SKILLS.find(s=>s.id===id);
+  if(!sk)return;
+  if(S.qi<sk.qiCost){showToast("真气不足");return;}
+  S.qi-=sk.qiCost;
+  
+  if(sk.dmgMult){
+    const dmg=Math.floor(S.power*sk.dmgMult);
+    S._pendingDmg=sk.dmgMult;
+    S._skillName=sk.name;
+    showToast(`${sk.name} 准备释放! 造成 ${dmg} 伤害`);
+  }
+  else if(sk.healPct){
+    const heal=Math.floor(S.maxHp*sk.healPct);
+    S.hp=Math.min(S.maxHp,S.hp+heal);
+    showToast(`${sk.name} 恢复 ${heal} 生命`);
+  }
+  else if(sk.critBuff){
+    S._critBuff=true;
+    S._skillName=sk.name;
+    showToast(`${sk.name} 激活! 下次攻击必暴击`);
+  }
+  else if(sk.shieldPct){
+    S._shieldActive=true;
+    S._skillName=sk.name;
+    showToast(`${sk.name} 激活! 下次受伤减半`);
+  }
+  render();
+}
+
+function unlockSkill(id){
+  if(!S.skills[id])S.skills[id]={unlocked:true,level:1};
+  else{S.skills[id].unlocked=true;S.skills[id].level=1;}
+  showToast(`🔓 解锁技能: ${SKILLS.find(s=>s.id===id).name}`);
+  render();
+}
+
+let navHistory=[];
+function goTo(s){
+  navHistory.push(scr);
+  if(navHistory.length>50)navHistory.shift();
+  // 离开掉落页面时自动收集到背包
+  if(loot&&scr==="loot"&&s!=="loot"){
+    S.inventory.push(loot);
+    loot=null;
+  }
+  scr=s;
+  render();
+}
+function goBack(){if(navHistory.length>0){scr=navHistory.pop();}else{scr="home";}render();}
+
+function equipItem(item){
+  const idx=S.equipment.findIndex(e=>e.slot===item.slot && e.equipped);
+  if(idx>=0)S.equipment[idx].equipped=false;
+  item.equipped=true;
+  if(!S.equipment.find(e=>e.id===item.id))S.equipment.push(item);
+  if(!S.inventory.find(e=>e.id===item.id))S.inventory.push(item);
+  recalcPower();
+}
+
+function showToast(msg){
+  const t=document.createElement("div");t.className="toast";t.textContent=msg;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),1500);
+}
+
+function showDamageFloat(text,type,x,y){
+  const d=document.createElement("div");
+  d.className=`dmg-float ${type}`;
+  d.textContent=text;
+  d.style.left=(x||window.innerWidth/2)+"px";
+  d.style.top=(y||window.innerHeight/2)+"px";
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),1000);
+}
+
+// Three-choice construction system
+function renderConstruction(app){
+  const choices=getRandomChoices(3);
+  app.innerHTML=`
+    ${topBar("三选一构筑")}
+    <div class="content screen-enter">
+      <div class="card" style="text-align:center">
+        <div style="font-size:40px;margin:10px 0">🎰</div>
+        <div style="font-size:18px;color:#ffc832;font-weight:700">选择你的强化</div>
+        <div style="font-size:12px;color:#6a6660;margin-top:4px">本次选择将获得永久属性加成</div>
+      </div>
+      ${choices.map((c,i)=>`
+        <div class="card" style="cursor:pointer" onclick="selectConstruction('${c.id}')">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="font-size:32px">${c.icon}</div>
+            <div style="flex:1">
+              <div style="font-size:16px;font-weight:700;color:#ffc832">${c.name}</div>
+              <div style="font-size:13px;color:#e8e4dc;margin-top:4px">${c.desc}</div>
+              <div style="font-size:11px;color:#6a6660;margin-top:2px">类型: ${c.type==="attack"?"攻击":c.type==="defense"?"防御":c.type==="loot"?"掉落":"淬炼"}</div>
+            </div>
+          </div>
+        </div>
+      `).join("")}
+      <button class="btn btn-secondary" onclick="skipConstruction()">跳过 (随机选择)</button>
+    </div>`;
+}
+
+function getRandomChoices(count){
+  const shuffled=[...CONSTRUCTION_CHOICES].sort(()=>Math.random()-0.5);
+  return shuffled.slice(0,count);
+}
+
+function selectConstruction(id){
+  const choice=CONSTRUCTION_CHOICES.find(c=>c.id===id);
+  if(!choice)return;
+  // 上限检查
+  if(choice.id==="shield"&&(S.dmgReduce||0)>=0.8){showToast("减伤已达上限80%");return;}
+  if(choice.id==="life_steal"&&(S.lifeSteal||0)>=0.5){showToast("吸血已达上限50%");return;}
+  if(choice.id==="thorns"&&(S.thornsDmg||0)>=0.5){showToast("反伤已达上限50%");return;}
+  if(choice.id==="crit_rate"&&(S.critBonus||0)>=0.8){showToast("暴击率已达上限80%");return;}
+  if(choice.id==="crit_dmg"&&(S.critDmgBonus||0)>=3){showToast("暴击伤害已达上限");return;}
+  if(choice.id==="atk_speed"&&(S.atkBonus||0)>=1.0){showToast("攻速已达上限100%");return;}
+  if(choice.id==="fire_dmg"&&(S.fireBonus||0)>=1.0){showToast("火伤已达上限100%");return;}
+  if(choice.id==="loot_rate"&&(S.lootBonus||0)>=1.0){showToast("掉率已达上限100%");return;}
+  if(choice.id==="quality_up"&&(S.qualityBonus||0)>=3){showToast("品质提升已达上限");return;}
+  if(choice.id==="gold_find"&&(S.goldBonus||0)>=1.0){showToast("金币加成已达上限100%");return;}
+  if(choice.id==="hp_regen"&&(S.hpRegen||0)>=0.1){showToast("生命回复已达上限10%");return;}
+  choice.effect();
+  S.constructionChoices.push({id:choice.id,name:choice.name,time:Date.now()});
+  showToast(`✨ ${choice.name} 已激活`);
+  pendingConstruction=false;
+  battleLock=false;
+  scr="forge";render();
+}
+
+function skipConstruction(){
+  const choices=getRandomChoices(1);
+  if(choices.length>0)selectConstruction(choices[0].id);
+}
+
+// Daily quest system
+function renderDaily(app){
+  checkDailyReset();
+  const quests=DAILY_QUESTS.map(q=>{
+    const progress=S.dailyQuests[q.id]||0;
+    const completed=progress>=q.target;
+    const claimed=S.dailyQuests[q.id+"_claimed"];
+    return{...q,progress,completed,claimed};
+  });
+  const completedCount=quests.filter(q=>q.completed&&!q.claimed).length;
+  app.innerHTML=`
+    ${topBar("每日任务",true)}
+    <div class="content screen-enter">
+      <div class="card card-glow">
+        <div class="stat-row"><span class="stat-label">今日任务</span><span class="stat-value v-gold">${completedCount}/${quests.length} 完成</span></div>
+      </div>
+      ${quests.map(q=>`
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="flex:1">
+              <div style="font-size:14px;font-weight:600">${q.name}</div>
+              <div style="font-size:12px;color:#6a6660">${q.desc}</div>
+              <div style="font-size:11px;color:#8a8680;margin-top:4px">进度: ${Math.min(q.progress,q.target)}/${q.target}</div>
+            </div>
+            ${q.claimed?'<div style="font-size:12px;color:#50dc64">已领取</div>':
+              q.completed?`<button class="btn btn-sm btn-primary" onclick="claimDaily('${q.id}')">领取</button>`:
+              '<div style="font-size:12px;color:#6a6660">进行中</div>'}
+          </div>
+          ${q.completed&&!q.claimed?`<div style="font-size:11px;color:#ffc832;margin-top:4px">奖励: ${q.reward.gold}金 + ${q.reward.exp}经验</div>`:''}
+        </div>
+      `).join("")}
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>`;
+}
+
+function checkDailyReset(){
+  const now=new Date();
+  const today=now.toDateString();
+  if(S.dailyReset!==today){
+    S.dailyQuests={};
+    S.dungeonRuns={};
+    S.dailyReset=today;
+  }
+}
+
+function updateDailyQuest(id,increment){
+  checkDailyReset();
+  if(!S.dailyQuests[id])S.dailyQuests[id]=0;
+  const oldProgress=S.dailyQuests[id];
+  S.dailyQuests[id]+=increment;
+  
+  // 检查任务是否完成
+  const quest=DAILY_QUESTS.find(q=>q.id===id);
+  if(quest && oldProgress<quest.target && S.dailyQuests[id]>=quest.target){
+    showToast(`📋 每日任务完成: ${quest.name}`);
+  }
+}
+
+function claimDaily(id){
+  const quest=DAILY_QUESTS.find(q=>q.id===id);
+  if(!quest)return;
+  const progress=S.dailyQuests[id]||0;
+  if(progress<quest.target)return;
+  S.dailyQuests[id+"_claimed"]=true;
+  S.gold+=quest.reward.gold;
+  S.exp+=quest.reward.exp;
+  checkLevelUp();
+  showToast(`领取奖励: +${quest.reward.gold}金 +${quest.reward.exp}经验`);
+  render();
+}
+
+// Equipment refinement system
+function renderRefine(app){
+  const equipped=S.equipment.filter(e=>e.equipped);
+  app.innerHTML=`
+    ${topBar("装备淬炼",true)}
+    <div class="content screen-enter">
+      <div class="card card-glow">
+        <div class="stat-row"><span class="stat-label">淬炼石</span><span class="stat-value v-purple">🔮 ${S.refineStones||0}</span></div>
+      </div>
+      ${equipped.length===0?'<div class="card"><div class="empty-hint">暂无装备可淬炼</div></div>':
+        equipped.map(item=>{
+          const refineLevel=item.refineLevel||0;
+          const successRate=Math.max(90-refineLevel*5,30);
+          const cost=refineLevel+1;
+          return`<div class="card">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="equip-icon q-${item.quality}">${item.icon||"⚔️"}</div>
+              <div style="flex:1">
+                <div style="font-size:14px;font-weight:600;color:${Q_C[item.quality]||"#fff"}">${item.name}</div>
+                <div style="font-size:11px;color:#6a6660">淬炼等级: +${refineLevel}</div>
+                <div style="font-size:11px;color:#8a8680">成功率: ${successRate}%</div>
+              </div>
+              <button class="btn btn-sm btn-primary" onclick="refineEquip('${item.id}')" ${(S.refineStones||0)<cost?'disabled style="opacity:0.4"':''}>
+                淬炼 (${cost}石)
+              </button>
+            </div>
+          </div>`;
+        }).join("")}
+      <div class="card">
+        <div style="font-size:13px;color:#8a8680;line-height:1.6">
+          🔮 淬炼提升装备基础属性<br>
+          📈 每次淬炼+5%基础战力<br>
+          ⚠️ 淬炼等级越高，成功率越低<br>
+          🛡️ 淬炼失败可能降低等级
+        </div>
+      </div>
+      <button class="btn btn-secondary" onclick="goTo('equipment')">返回装备</button>
+    </div>`;
+}
+
+function refineEquip(id){
+  const item=S.equipment.find(e=>e.id===id);
+  if(!item)return;
+  const refineLevel=item.refineLevel||0;
+  const cost=refineLevel+1;
+  if((S.refineStones||0)<cost){showToast("淬炼石不足");return;}
+  S.refineStones-=cost;
+  const successRate=Math.max(90-refineLevel*5,30);
+  const roll=Math.random()*100;
+  if(roll<successRate){
+    item.refineLevel=refineLevel+1;
+    item.power=Math.floor(item.power*1.05);
+    recalcPower();
+    showToast(`淬炼成功! +${item.refineLevel}`);
+    updateDailyQuest("daily_refine",1);
+  }else{
+    if(refineLevel>0&&Math.random()<0.5){
+      item.refineLevel=refineLevel-1;
+      item.power=Math.floor(item.power/1.05);
+      recalcPower();
+      // 祝福火花：材料返还
+      if((S.refineSave||0)>0){
+        S.refineStones+=cost;
+        showToast(`淬炼失败! 等级降至 +${item.refineLevel}，祝福火花返还材料`);
+      }else{
+        showToast(`淬炼失败! 等级降至 +${item.refineLevel}`);
+      }
+    }else{
+      // 祝福火花：材料返还
+      if((S.refineSave||0)>0){
+        S.refineStones+=cost;
+        showToast("淬炼失败! 祝福火花返还材料");
+      }else{
+        showToast("淬炼失败! 材料已消耗");
+      }
+    }
+  }
+  render();
+}
+
+// Build tag system
+function renderBuild(app){
+  const equipped=S.equipment.filter(e=>e.equipped);
+  const buildStats={crit:0,leech:0,fire:0,thorns:0};
+  equipped.forEach(item=>{
+    if(item.affixes){
+      item.affixes.forEach(a=>{
+        if(a.includes("暴击"))buildStats.crit+=5;
+        if(a.includes("吸血"))buildStats.leech+=5;
+        if(a.includes("火焰")||a.includes("烈焰"))buildStats.fire+=5;
+        if(a.includes("荆棘")||a.includes("反伤"))buildStats.thorns+=5;
+      });
+    }
+  });
+  const mainBuild=Object.entries(buildStats).sort((a,b)=>b[1]-a[1])[0];
+  const buildTag=mainBuild&&mainBuild[1]>0?BUILD_TAGS[mainBuild[0]]:null;
+  app.innerHTML=`
+    ${topBar("流派系统",true)}
+    <div class="content screen-enter">
+      <div class="card card-glow">
+        <div style="text-align:center;font-size:40px;margin:10px 0">${buildTag?buildTag.icon:"⚡"}</div>
+        <div style="text-align:center;font-size:18px;color:#ffc832;font-weight:700">${buildTag?buildTag.name:"未激活"}</div>
+        <div style="text-align:center;font-size:13px;color:#6a6660;margin-top:4px">${buildTag?buildTag.desc:"装备带有流派词条的装备来激活"}</div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;color:#ffc832;font-weight:600;margin-bottom:10px">流派属性</div>
+        ${Object.entries(BUILD_TAGS).map(([key,tag])=>{
+          const value=buildStats[key]||0;
+          return`<div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid #1a1814">
+            <div style="font-size:20px;width:30px">${tag.icon}</div>
+            <div style="flex:1;margin-left:8px">
+              <div style="font-size:13px;font-weight:600;color:${tag.color}">${tag.name}</div>
+              <div style="font-size:11px;color:#6a6660">${tag.desc}</div>
+            </div>
+            <div style="font-size:14px;font-weight:700;color:${value>0?tag.color:"#6a6660"}">${value}%</div>
+          </div>`;
+        }).join("")}
+      </div>
+      <div class="card">
+        <div style="font-size:14px;color:#ffc832;font-weight:600;margin-bottom:10px">装备词条</div>
+        ${equipped.length===0?'<div style="font-size:12px;color:#6a6660">暂无装备</div>':
+          equipped.filter(i=>i.affixes&&i.affixes.length>0).map(item=>`
+            <div style="padding:6px 0;border-bottom:1px solid #1a1814">
+              <div style="font-size:12px;color:${Q_C[item.quality]||"#fff"}">${item.name}</div>
+              <div class="affix-tags" style="margin-top:4px">${item.affixes.map(a=>{
+                const cl=Object.entries(AFFIX_CL).find(([k])=>a.includes(k));
+                return`<span class="affix-tag ${cl?cl[1]:""}">${a}</span>`;
+              }).join("")}</div>
+            </div>
+          `).join("")}
+      </div>
+      <button class="btn btn-secondary" onclick="goTo('equipment')">返回装备</button>
+    </div>`;
+}
+
+// Class system
+function renderClass(app){
+  const currentClass=CLASSES.find(c=>c.id===S.classId);
+  const canEvolve=currentClass&&currentClass.nextClass&&S.level>=currentClass.nextUnlockLevel;
+  const nextClass=currentClass?CLASSES.find(c=>c.id===currentClass.nextClass):null;
+  
+  // 只显示初始职业和当前职业的进阶路线
+  const baseClasses=CLASSES.filter(c=>!c.isEvolution);
+  const evolutionChain=[];
+  let cls=currentClass;
+  while(cls){
+    evolutionChain.push(cls);
+    cls=cls.nextClass?CLASSES.find(c=>c.id===cls.nextClass):null;
+  }
+  
+  app.innerHTML=`
+    ${topBar("职业系统",true)}
+    <div class="content screen-enter">
+      <div class="card card-glow">
+        <div style="text-align:center;font-size:40px;margin:10px 0">${currentClass?currentClass.icon:"⚔️"}</div>
+        <div style="text-align:center;font-size:18px;color:#ffc832;font-weight:700">${currentClass?currentClass.name:"未选择"}</div>
+        <div style="text-align:center;font-size:13px;color:#6a6660;margin-top:4px">${currentClass?currentClass.desc:""}</div>
+        ${currentClass?`<div style="text-align:center;font-size:11px;color:#8a8680;margin-top:4px">Lv.${S.level} · 主属性: ${currentClass.mainAttr==="strength"?"力量":currentClass.mainAttr==="intelligence"?"智力":currentClass.mainAttr==="agility"?"敏捷":"全属性"}</div>`:''}
+      </div>
+      
+      ${canEvolve?`
+        <div class="card" style="border-color:#b464ff">
+          <div style="font-size:14px;color:#b464ff;font-weight:600;margin-bottom:8px">⬆️ 职业进阶</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="font-size:32px">${nextClass.icon}</div>
+            <div style="flex:1">
+              <div style="font-size:16px;font-weight:700;color:#ffc832">${nextClass.name}</div>
+              <div style="font-size:12px;color:#6a6660">${nextClass.desc}</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:10px" onclick="evolveClass()">⬆️ 进阶为 ${nextClass.name}</button>
+        </div>
+      `:''}
+      
+      ${currentClass?`
+        <div class="card">
+          <div style="font-size:14px;color:#ffc832;font-weight:600;margin-bottom:8px">进阶路线</div>
+          ${evolutionChain.map((c,idx)=>`
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;${idx<evolutionChain.length-1?'border-bottom:1px solid #1a1814':''}">
+              <div style="font-size:24px">${c.icon}</div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:600;color:${c.id===S.classId?'#ffc832':c.isEvolution?'#b464ff':'#8a8680'}">${c.name}</div>
+                <div style="font-size:10px;color:#6a6660">${c.desc}</div>
+              </div>
+              ${c.id===S.classId?'<div style="font-size:11px;color:#50dc64">当前</div>':
+                c.nextUnlockLevel?`<div style="font-size:10px;color:#8a8680">Lv.${c.nextUnlockLevel}进阶</div>`:''}
+            </div>
+          `).join("")}
+        </div>
+      `:''}
+      
+      <div class="card">
+        <div style="font-size:14px;color:#ffc832;font-weight:600;margin-bottom:10px">初始职业选择</div>
+        ${baseClasses.map(c=>`
+          <div class="equip-item" onclick="${c.id!==S.classId?'selectClass(\''+c.id+'\')':''}" style="${c.id===S.classId?'border-color:#ffc832':''}">
+            <div style="font-size:28px;width:36px;text-align:center">${c.icon}</div>
+            <div style="flex:1;margin-left:8px">
+              <div style="font-size:13px;font-weight:600;color:#ffc832">${c.name}</div>
+              <div style="font-size:10px;color:#6a6660">${c.desc}</div>
+            </div>
+            ${c.id===S.classId?'<div style="font-size:11px;color:#50dc64">当前</div>':
+              `<div style="font-size:10px;color:#8a8680">进阶: ${c.nextClassName}</div>`}
+          </div>
+        `).join("")}
+      </div>
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>`;
+}
+
+function evolveClass(){
+  const currentClass=CLASSES.find(c=>c.id===S.classId);
+  if(!currentClass||!currentClass.nextClass)return;
+  if(S.level<currentClass.nextUnlockLevel){showToast(`需要达到${currentClass.nextUnlockLevel}级`);return;}
+  const nextClass=CLASSES.find(c=>c.id===currentClass.nextClass);
+  if(!nextClass)return;
+  S.classId=nextClass.id;
+  S.classEvolved=true;
+  // 保留HP/Qi比例
+  const hpRatio=S.maxHp>0?(S.hp/S.maxHp):1;
+  const qiRatio=S.maxQi>0?(S.qi/S.maxQi):1;
+  S.maxHp=nextClass.attrs.hp+(S.level-1)*nextClass.growth.hp+S.rebirth*50;
+  S.hp=Math.floor(S.maxHp*hpRatio);
+  S.maxQi=nextClass.attrs.qi+(S.level-1)*nextClass.growth.qi+S.rebirth*10;
+  S.qi=Math.floor(S.maxQi*qiRatio);
+  recalcPower();
+  saveGame();
+  showToast(`⬆️ 进阶成功! 成为 ${nextClass.name}`);
+  render();
+}
+
+function selectClass(classId){
+  const cls=CLASSES.find(c=>c.id===classId);
+  if(!cls)return;
+  S.classId=classId;
+  // 保留HP/Qi比例
+  const hpRatio=S.maxHp>0?(S.hp/S.maxHp):1;
+  const qiRatio=S.maxQi>0?(S.qi/S.maxQi):1;
+  S.maxHp=cls.attrs.hp+(S.level-1)*cls.growth.hp+S.rebirth*50;
+  S.hp=Math.floor(S.maxHp*hpRatio);
+  S.maxQi=cls.attrs.qi+(S.level-1)*cls.growth.qi+S.rebirth*10;
+  S.qi=Math.floor(S.maxQi*qiRatio);
+  recalcPower();
+  showToast(`选择职业: ${cls.name}`);
+  render();
+}
+
+// Element system
+function renderElement(app){
+  const currentElement=ELEMENTS[S.element];
+  app.innerHTML=`
+    ${topBar("元素系统",true)}
+    <div class="content screen-enter">
+      <div class="card card-glow">
+        <div style="text-align:center;font-size:40px;margin:10px 0">${currentElement?currentElement.icon:"🌀"}</div>
+        <div style="text-align:center;font-size:18px;color:${currentElement?currentElement.color:"#fff"};font-weight:700">${currentElement?currentElement.name:"未选择"}</div>
+        <div style="text-align:center;font-size:13px;color:#6a6660;margin-top:4px">${currentElement?currentElement.desc:""}</div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;color:#ffc832;font-weight:600;margin-bottom:10px">切换元素</div>
+        ${Object.entries(ELEMENTS).map(([id,el])=>`
+          <div class="equip-item" onclick="selectElement('${id}')" style="${id===S.element?'border-color:'+el.color:''}">
+            <div style="font-size:32px;width:40px;text-align:center">${el.icon}</div>
+            <div style="flex:1;margin-left:10px">
+              <div style="font-size:14px;font-weight:600;color:${el.color}">${el.name}</div>
+              <div style="font-size:11px;color:#6a6660">${el.desc}</div>
+              <div style="font-size:10px;color:#8a8680;margin-top:2px">克制: ${ELEMENTS[el.strong]?ELEMENTS[el.strong].name:"无"} | 弱点: ${ELEMENTS[el.weak]?ELEMENTS[el.weak].name:"无"}</div>
+            </div>
+            ${id===S.element?'<div style="font-size:12px;color:#50dc64">当前</div>':''}
+          </div>
+        `).join("")}
+      </div>
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>`;
+}
+
+function selectElement(elementId){
+  if(!ELEMENTS[elementId])return;
+  if(S.element===elementId){
+    showToast("已经是当前元素");
+    return;
+  }
+  if((S.elementStones||0)<1){
+    showToast("需要元素转换石才能切换元素");
+    return;
+  }
+  S.elementStones--;
+  S.element=elementId;
+  showToast(`切换元素: ${ELEMENTS[elementId].name} (消耗1个元素转换石)`);
+  render();
+}
+
+// Pet system
+function renderPet(app){
+  const currentPet=PETS.find(p=>p.id===S.petId);
+  const isEquipped=currentPet&&currentPet.owned;
+  app.innerHTML=`
+    ${topBar("宠物系统",true)}
+    <div class="content screen-enter">
+      <div class="card card-glow">
+        <div style="text-align:center;font-size:40px;margin:10px 0">${currentPet?currentPet.icon:"👻"}</div>
+        <div style="text-align:center;font-size:18px;color:#ffc832;font-weight:700">${currentPet?currentPet.name:"未召唤"}</div>
+        <div style="text-align:center;font-size:13px;color:${isEquipped?'#50dc64':'#6a6660'};margin-top:4px">${isEquipped?'已召唤':currentPet?'未召唤':'召唤宠物获得属性加成'}</div>
+        <div class="divider"></div>
+        <div class="stat-row"><span class="stat-label">灵兽丹</span><span class="stat-value v-purple">🍖 ${S.petFood||0}</span></div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;color:#ffc832;font-weight:600;margin-bottom:10px">宠物列表</div>
+        ${PETS.map(p=>{
+          const canUnlock=S.level>=p.unlockLevel&&!p.owned;
+          const canSelect=p.owned;
+          const canUpgrade=p.owned&&(S.petFood||0)>0;
+          const isActive=p.id===S.petId&&p.owned;
+          return`<div class="equip-item" style="${isActive?'border-color:#ffc832':''}${!p.owned&&S.level<p.unlockLevel?'opacity:0.5':''}">
+            <div style="font-size:32px;width:40px;text-align:center">${p.icon}</div>
+            <div style="flex:1;margin-left:10px">
+              <div style="font-size:14px;font-weight:600;color:${Q_C[p.quality]||"#fff"}">${p.name}</div>
+              <div style="font-size:11px;color:#6a6660">${p.desc}</div>
+              <div style="font-size:10px;color:${p.owned?'#50dc64':'#8a8680'};margin-top:2px">${p.owned?'已获得':`需要Lv.${p.unlockLevel}`}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              ${isActive?'<div style="font-size:12px;color:#50dc64">已召唤</div>':''}
+              ${canUnlock?`<button class="btn btn-sm btn-primary" onclick="unlockPet('${p.id}')" style="padding:4px 8px;font-size:10px">解锁</button>`:''}
+              ${canSelect&&!isActive?`<button class="btn btn-sm btn-secondary" onclick="selectPet('${p.id}')" style="padding:4px 8px;font-size:10px">召唤</button>`:''}
+              ${canUpgrade?`<button class="btn btn-sm btn-success" onclick="upgradePet('${p.id}')" style="padding:4px 8px;font-size:10px">🍖升级</button>`:''}
+              ${!p.owned&&!canUnlock?'<div style="font-size:12px;color:#6a6660">🔒</div>':''}
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+      <div class="card">
+        <div style="font-size:11px;color:#8a8680;line-height:1.6">
+          🍖 灵兽丹可在商城购买<br>
+          ⬆️ 升级宠物提升属性加成<br>
+          🔓 解锁需要达到对应等级
+        </div>
+      </div>
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>`;
+}
+
+function upgradePet(petId){
+  const pet=PETS.find(p=>p.id===petId);
+  if(!pet||!pet.owned)return;
+  if((S.petFood||0)<1){showToast("灵兽丹不足");return;}
+  S.petFood--;
+  if(pet.bonus.attack)pet.bonus.attack+=0.01;
+  if(pet.bonus.allStats)pet.bonus.allStats+=0.01;
+  if(pet.bonus.defense)pet.bonus.defense+=0.01;
+  if(pet.bonus.critRate)pet.bonus.critRate+=0.005;
+  if(pet.bonus.efficiency)pet.bonus.efficiency+=0.01;
+  recalcPower();
+  saveGame();
+  showToast(`🍖 ${pet.name} 升级! 属性提升`);
+  render();
+}
+
+function unlockPet(petId){
+  const pet=PETS.find(p=>p.id===petId);
+  if(!pet)return;
+  if(S.level<pet.unlockLevel){showToast(`需要达到${pet.unlockLevel}级`);return;}
+  if(pet.owned){showToast("已拥有此宠物");return;}
+  pet.owned=true;
+  saveGame();
+  showToast(`解锁宠物: ${pet.name}`);
+  render();
+}
+
+function selectPet(petId){
+  const pet=PETS.find(p=>p.id===petId);
+  if(!pet)return;
+  if(S.level<pet.unlockLevel){
+    showToast(`需要达到${pet.unlockLevel}级才能召唤此宠物`);
+    return;
+  }
+  if(!pet.owned){
+    showToast(`需要通过${pet.unlockCondition}获得此宠物`);
+    return;
+  }
+  S.petId=S.petId===petId?null:petId;
+  recalcPower();
+  showToast(S.petId?"召唤宠物":"收回宠物");
+  render();
+}
+
+// Wing system
+function renderWing(app){
+  const currentWing=WINGS.find(w=>w.id===S.wingId);
+  const isEquipped=currentWing&&currentWing.owned;
+  app.innerHTML=`
+    ${topBar("翅膀系统",true)}
+    <div class="content screen-enter">
+      <div class="card card-glow">
+        <div style="text-align:center;font-size:40px;margin:10px 0">${currentWing?currentWing.icon:"🦅"}</div>
+        <div style="text-align:center;font-size:18px;color:#ffc832;font-weight:700">${currentWing?currentWing.name:"未装备"}</div>
+        <div style="text-align:center;font-size:13px;color:${isEquipped?'#50dc64':'#6a6660'};margin-top:4px">${isEquipped?'已装备 · 阶段'+currentWing.stage:currentWing?'未装备':'装备翅膀获得属性加成'}</div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;color:#ffc832;font-weight:600;margin-bottom:10px">翅膀列表</div>
+        ${WINGS.map(w=>{
+          const canUnlock=S.level>=w.unlockLevel&&!w.owned;
+          const canSelect=w.owned;
+          const isActive=w.id===S.wingId&&w.owned;
+          return`<div class="equip-item" onclick="${canSelect?`selectWing('${w.id}')`:canUnlock?`unlockWing('${w.id}')`:""}" style="${isActive?'border-color:#ffc832':''}${!w.owned&&S.level<w.unlockLevel?'opacity:0.5':''}">
+            <div style="font-size:32px;width:40px;text-align:center">${w.icon}</div>
+            <div style="flex:1;margin-left:10px">
+              <div style="font-size:14px;font-weight:600;color:${Q_C[w.quality]||"#fff"}">${w.name}</div>
+              <div style="font-size:11px;color:#6a6660">阶段 ${w.stage} | 减伤${Math.floor(w.bonus.dmgReduce*100)}% | 加成${Math.floor(w.bonus.dmgBonus*100)}%</div>
+              <div style="font-size:10px;color:${w.owned?'#50dc64':'#8a8680'};margin-top:2px">${w.owned?'已获得':`需要Lv.${w.unlockLevel}`}</div>
+            </div>
+            ${isActive?'<div style="font-size:12px;color:#50dc64">已装备</div>':
+              w.owned?'<div style="font-size:12px;color:#8a8680">未装备</div>':
+              canUnlock?'<div style="font-size:12px;color:#ffc832">解锁</div>':
+              '<div style="font-size:12px;color:#6a6660">🔒</div>'}
+          </div>`;
+        }).join("")}
+      </div>
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>`;
+}
+
+function unlockWing(wingId){
+  const wing=WINGS.find(w=>w.id===wingId);
+  if(!wing)return;
+  if(S.level<wing.unlockLevel){showToast(`需要达到${wing.unlockLevel}级`);return;}
+  if(wing.owned){showToast("已拥有此翅膀");return;}
+  const featherCost={1:0,2:50,3:120,4:300}[wing.stage]||0;
+  if(featherCost>0&&(S.wingFeathers||0)<featherCost){showToast(`需要${featherCost}灵韵之羽`);return;}
+  if(featherCost>0)S.wingFeathers-=featherCost;
+  wing.owned=true;
+  saveGame();
+  showToast(`解锁翅膀: ${wing.name}${featherCost>0?' (-'+featherCost+'羽)':''}`);
+  render();
+}
+
+function selectWing(wingId){
+  const wing=WINGS.find(w=>w.id===wingId);
+  if(!wing)return;
+  if(S.level<wing.unlockLevel){
+    showToast(`需要达到${wing.unlockLevel}级才能装备此翅膀`);
+    return;
+  }
+  if(!wing.owned){
+    showToast(`需要通过${wing.unlockCondition}获得此翅膀`);
+    return;
+  }
+  S.wingId=S.wingId===wingId?null:wingId;
+  recalcPower();
+  showToast(S.wingId?"装备翅膀":"卸下翅膀");
+  render();
+}
+
+// Mount system
+function renderMount(app){
+  const currentMount=MOUNTS.find(m=>m.id===S.mountId);
+  const isEquipped=currentMount&&currentMount.owned;
+  app.innerHTML=`
+    ${topBar("坐骑系统",true)}
+    <div class="content screen-enter">
+      <div class="card card-glow">
+        <div style="text-align:center;font-size:40px;margin:10px 0">${currentMount?currentMount.icon:"🦄"}</div>
+        <div style="text-align:center;font-size:18px;color:#ffc832;font-weight:700">${currentMount?currentMount.name:"未骑乘"}</div>
+        <div style="text-align:center;font-size:13px;color:${isEquipped?'#50dc64':'#6a6660'};margin-top:4px">${isEquipped?'已骑乘':currentMount?'未骑乘':'骑乘坐骑获得属性加成'}</div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;color:#ffc832;font-weight:600;margin-bottom:10px">坐骑列表</div>
+        ${MOUNTS.map(m=>{
+          const canUnlock=S.level>=m.unlockLevel&&!m.owned;
+          const canSelect=m.owned;
+          const isActive=m.id===S.mountId&&m.owned;
+          return`<div class="equip-item" onclick="${canSelect?`selectMount('${m.id}')`:canUnlock?`unlockMount('${m.id}')`:""}" style="${isActive?'border-color:#ffc832':''}${!m.owned&&S.level<m.unlockLevel?'opacity:0.5':''}">
+            <div style="font-size:32px;width:40px;text-align:center">${m.icon}</div>
+            <div style="flex:1;margin-left:10px">
+              <div style="font-size:14px;font-weight:600;color:${Q_C[m.quality]||"#fff"}">${m.name}</div>
+              <div style="font-size:11px;color:#6a6660">${m.desc}</div>
+              <div style="font-size:10px;color:${m.owned?'#50dc64':'#8a8680'};margin-top:2px">${m.owned?'已获得':`需要Lv.${m.unlockLevel}`}</div>
+            </div>
+            ${isActive?'<div style="font-size:12px;color:#50dc64">已骑乘</div>':
+              m.owned?'<div style="font-size:12px;color:#8a8680">未骑乘</div>':
+              canUnlock?'<div style="font-size:12px;color:#ffc832">解锁</div>':
+              '<div style="font-size:12px;color:#6a6660">🔒</div>'}
+          </div>`;
+        }).join("")}
+      </div>
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>`;
+}
+
+function unlockMount(mountId){
+  const mount=MOUNTS.find(m=>m.id===mountId);
+  if(!mount)return;
+  if(S.level<mount.unlockLevel){showToast(`需要达到${mount.unlockLevel}级`);return;}
+  if(mount.owned){showToast("已拥有此坐骑");return;}
+  mount.owned=true;
+  saveGame();
+  showToast(`解锁坐骑: ${mount.name}`);
+  render();
+}
+
+function selectMount(mountId){
+  const mount=MOUNTS.find(m=>m.id===mountId);
+  if(!mount)return;
+  if(S.level<mount.unlockLevel){
+    showToast(`需要达到${mount.unlockLevel}级才能骑乘此坐骑`);
+    return;
+  }
+  if(!mount.owned){
+    showToast(`需要通过${mount.unlockCondition}获得此坐骑`);
+    return;
+  }
+  S.mountId=S.mountId===mountId?null:mountId;
+  recalcPower();
+  showToast(S.mountId?"骑乘坐骑":"下马");
+  render();
+}
+
+// World Boss system
+function renderBoss(app){
+  app.innerHTML=`
+    ${topBar("世界BOSS",true)}
+    <div class="content screen-enter">
+      ${WORLD_BOSSES.map(boss=>{
+        const damage=S.bossDamage[boss.id]||0;
+        const hpPercent=Math.max(0,100-damage/boss.hp*100);
+        const recPower=Math.floor(boss.hp/50);
+        const canFight=S.level>=boss.level&&S.power>=recPower;
+        const levelOk=S.level>=boss.level;
+        const powerOk=S.power>=recPower;
+        return`<div class="card" style="${!canFight?'opacity:0.7':''}">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="font-size:32px">${boss.emoji}</div>
+            <div style="flex:1">
+              <div style="font-size:14px;font-weight:600;color:#ff5050">${boss.name}</div>
+              <div style="font-size:11px;color:#6a6660">Lv.${boss.level} | 元素: ${ELEMENTS[boss.element]?ELEMENTS[boss.element].name:boss.element}</div>
+              <div style="font-size:10px;color:#8a8680">弱点: ${ELEMENTS[boss.weakness]?ELEMENTS[boss.weakness].name:boss.weakness} | ${boss.schedule}</div>
+              <div style="font-size:10px;margin-top:3px">
+                <span style="color:${levelOk?'#50dc64':'#ff5050'}">等级要求: ${boss.level}</span>
+                <span style="color:#8a8680;margin-left:8px">|</span>
+                <span style="color:${powerOk?'#50dc64':'#ff5050'};margin-left:8px">推荐战力: ${recPower}</span>
+              </div>
+              <div class="hp-bar" style="margin-top:4px"><div class="hp-bar-fill enemy" style="width:${hpPercent}%"></div></div>
+              <div style="font-size:10px;color:#6a6660;margin-top:2px">掉落: ${boss.drops}</div>
+            </div>
+            <button class="btn btn-sm ${canFight?'btn-primary':'btn-secondary'}" onclick="challengeBoss('${boss.id}')" ${!canFight?'disabled style="opacity:0.5"':''}>
+              ${canFight?'挑战':!levelOk?'🔒':'⚠️'}
+            </button>
+          </div>
+        </div>`;
+      }).join("")}
+      <div class="card">
+        <div style="font-size:11px;color:#8a8680;line-height:1.6">
+          ⚠️ 战力不足时挑战大概率失败<br>
+          🔒 需要达到对应等级才能挑战<br>
+          💡 提升装备和等级后再来尝试
+        </div>
+      </div>
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>`;
+}
+
+function challengeBoss(bossId){
+  const boss=WORLD_BOSSES.find(b=>b.id===bossId);
+  if(!boss)return;
+  if(S.level<boss.level){showToast(`需要达到${boss.level}级才能挑战`);return;}
+  if(S.qi<20){showToast("真气不足");return;}
+  
+  const recPower=Math.floor(boss.hp/50);
+  const powerRatio=S.power/recPower;
+  const winChance=Math.min(0.99,0.3+powerRatio*0.4);
+  const isWin=Math.random()<winChance;
+  
+  S.qi-=20;
+  
+  if(!isWin){
+    const conGold=Math.floor(boss.level*2);
+    S.gold+=conGold;
+    showToast(`挑战失败! 战力不足，建议达到${recPower} (获得${conGold}安慰金)`);
+    render();
+    return;
+  }
+  
+  const damage=Math.floor(S.power*(0.8+Math.random()*0.4)*10);
+  if(!S.bossDamage[bossId])S.bossDamage[bossId]=0;
+  S.bossDamage[bossId]+=damage;
+  const goldReward=Math.floor(boss.level*10);
+  S.gold+=goldReward;
+  S.exp+=boss.level*2;
+  checkLevelUp();
+  if(S.bossDamage[bossId]>=boss.hp){
+    S.bossDamage[bossId]=0;
+    showToast(`击败 ${boss.name}! 获得大量奖励`);
+    // 使用BOSS等级决定掉落品质
+    const savedLayer=S.forgeLayer;
+    S.forgeLayer=Math.floor(boss.level/5)+1;
+    genLoot();
+    S.forgeLayer=savedLayer;
+    if(loot){scr="loot";render();return;}
+  }else{
+    showToast(`造成 ${damage} 伤害，获得 ${goldReward} 金`);
+  }
+  render();
+}
+
+// Dungeon system
+function renderDungeon(app){
+  app.innerHTML=`
+    ${topBar("副本系统",true)}
+    <div class="content screen-enter">
+      ${DUNGEONS.map(d=>{
+        const runs=S.dungeonRuns[d.id]||0;
+        return`<div class="card">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="font-size:32px">${d.icon}</div>
+            <div style="flex:1">
+              <div style="font-size:14px;font-weight:600;color:#ffc832">${d.name}</div>
+              <div style="font-size:11px;color:#6a6660">${d.desc}</div>
+              <div style="font-size:10px;color:#8a8680">今日: ${runs}/${d.dailyLimit} | 奖励: ${d.rewardType}</div>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="enterDungeon('${d.id}')" ${runs>=d.dailyLimit?'disabled style="opacity:0.4"':''}>进入</button>
+          </div>
+        </div>`;
+      }).join("")}
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>`;
+}
+
+function enterDungeon(dungeonId){
+  const dungeon=DUNGEONS.find(d=>d.id===dungeonId);
+  if(!dungeon)return;
+  if((S.dungeonRuns[dungeonId]||0)>=dungeon.dailyLimit){showToast("今日次数已用完");return;}
+  if(S.qi<15){showToast("真气不足");return;}
+  S.qi-=15;
+  S.dungeonRuns[dungeonId]=(S.dungeonRuns[dungeonId]||0)+1;
+  const goldReward=200+S.level*5;
+  const expReward=50+S.level*2;
+  S.gold+=goldReward;
+  S.exp+=expReward;
+  checkLevelUp();
+  S.refineStones=(S.refineStones||0)+3;
+  let lootMsg=`完成 ${dungeon.name}! 获得 ${goldReward}金 ${expReward}经验 淬炼石×3`;
+  // 40%概率掉落装备
+  if(Math.random()<0.4){
+    const layerBonus=Math.floor(S.level/5)+1;
+    const saved=S.forgeLayer;
+    S.forgeLayer=Math.max(S.forgeLayer,layerBonus);
+    genLoot();
+    S.forgeLayer=saved;
+    if(loot){
+      S.inventory.push(loot);
+      lootMsg+=` +${loot.name}`;
+      loot=null;
+    }
+  }
+  showToast(lootMsg);
+  updateDailyQuest("daily_forge",1);
+  render();
+}
+
+// Achievement system
+function renderAchievement(app){
+  const completed=Object.keys(S.achievements).length;
+  app.innerHTML=`
+    ${topBar("成就系统",true)}
+    <div class="content screen-enter">
+      <div class="card card-glow">
+        <div class="stat-row"><span class="stat-label">已完成成就</span><span class="stat-value v-gold">${completed}/${ACHIEVEMENTS.length}</span></div>
+      </div>
+      ${ACHIEVEMENTS.map(a=>{
+        const done=S.achievements[a.id];
+        return`<div class="card" style="${done?'border-color:#50dc64':''}">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="font-size:32px">${a.icon}</div>
+            <div style="flex:1">
+              <div style="font-size:14px;font-weight:600;color:${done?'#50dc64':'#ffc832'}">${a.name}</div>
+              <div style="font-size:11px;color:#6a6660">${a.desc}</div>
+              <div style="font-size:10px;color:#8a8680;margin-top:2px">奖励: ${[a.reward.jade?'仙玉×'+a.reward.jade:'',a.reward.gold?'灵石×'+a.reward.gold:'',a.reward.title?'称号: '+a.reward.title:'',a.reward.refineStones?'淬炼石×'+a.reward.refineStones:''].filter(Boolean).join(' · ')}</div>
+            </div>
+            ${done?'<div style="font-size:12px;color:#50dc64">已完成</div>':'<div style="font-size:12px;color:#6a6660">未完成</div>'}
+          </div>
+        </div>`;
+      }).join("")}
+      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
+    </div>`;
+}
+
+function checkAchievements(){
+  if(S.level>=100&&!S.achievements["ach_level_100"]){S.achievements["ach_level_100"]=true;S.jade+=50;showToast("成就达成: 百级宗师 +50仙玉");}
+  if(S.totalKills>=10000&&!S.achievements["ach_kill_10000"]){S.achievements["ach_kill_10000"]=true;S.titles.push("万夫莫敌");showToast("成就达成: 万夫莫敌");}
+  if(S.maxUnlockedLayer>=30&&!S.achievements["ach_forge_30"]){S.achievements["ach_forge_30"]=true;S.jade+=100;showToast("成就达成: 熔炉征服者 +100仙玉");}
+  if(S.rebirth>=1&&!S.achievements["ach_rebirth_1"]){S.achievements["ach_rebirth_1"]=true;S.jade+=200;showToast("成就达成: 筑基重生 +200仙玉");}
+  // 新增成就检查
+  if(!S.achievements["ach_orange_equip"]&&S.inventory.some(e=>e.quality==="orange")){S.achievements["ach_orange_equip"]=true;S.refineStones=(S.refineStones||0)+3;showToast("成就达成: 仙品初现 +3淬炼石");}
+  const maxRefine=S.equipment.reduce((m,e)=>Math.max(m,e.refineLevel||0),0);
+  if(maxRefine>=15&&!S.achievements["ach_refine_15"]){S.achievements["ach_refine_15"]=true;S.titles.push("神锻大师");showToast("成就达成: 神锻大师");}
+  if(S.forgeCombo>=100&&!S.achievements["ach_combo_100"]){S.achievements["ach_combo_100"]=true;S.titles.push("连击之王");showToast("成就达成: 连击之王");}
+}
+
+init();
+</script>
+</body>
+</html>

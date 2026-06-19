@@ -1,31 +1,25 @@
+# Dependencies
 node_modules/
-client/node_modules/
-dist/
-coverage/
-.env
-.env.*
-*.log
-.trae/
 .venv/
 
-# Runtime, test, and generated review artifacts
+# Build output
+dist/
 tmp/
-playwright-report/
-test-results/
-.husky/_/
 
-# Python caches
-__pycache__/
-**/__pycache__/
-*.py[cod]
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
 
-# Cocos generated output and local caches
-client/build/
-client/library/
-client/temp/
-client/profiles/
+# OS
+.DS_Store
+Thumbs.db
 
-# Local accidental files and prototype backups
-/tsc
-.claude/settings.local.json
-docs/prototypes/*.zip
+# Logs
+*.log
+npm-debug.log*
+
+# Runtime
+.cache/
+.temp/

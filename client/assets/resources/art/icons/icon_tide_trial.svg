@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="tide trial icon">
-  <rect width="256" height="256" rx="36" fill="#10111d"/>
-  <circle cx="128" cy="128" r="92" fill="#17172a" stroke="#5e5aa8" stroke-width="7"/>
-  <path d="M37 155c31-41 59-49 91-22s59 16 91-24c-14 67-48 101-101 97-42-3-70-20-81-51z" fill="#31366c" stroke="#8c91ff" stroke-width="6"/>
-  <path d="M127 45l14 49 42-28-25 45 51 7-52 13 30 42-46-25-14 51-14-51-46 25 30-42-52-13 51-7-25-45 42 28z" fill="#ff7b2b" stroke="#ffd37a" stroke-width="5" stroke-linejoin="round"/>
-</svg>

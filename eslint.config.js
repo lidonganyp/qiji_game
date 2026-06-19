@@ -1,71 +1,69 @@
-import eslint from "@eslint/js";
-import tseslint from "typescript-eslint";
-import globals from "globals";
-import eslintPluginPrettier from "eslint-plugin-prettier/recommended";
+import js from '@eslint/js';
 
-export default tseslint.config(
+export default [
+  js.configs.recommended,
   {
-    ignores: [
-      "node_modules/",
-      "dist/",
-      "coverage/",
-      "client/library/",
-      "client/temp/",
-      "client/build/",
-      "client/local/",
-      "client/profiles/",
-      "client/extensions/",
-      "airtest/",
-      "tmp/",
-      "**/*.mjs"
-    ]
-  },
-  eslint.configs.recommended,
-  ...tseslint.configs.recommended,
-  eslintPluginPrettier,
-  {
+    files: ['**/*.html'],
     languageOptions: {
-      ecmaVersion: 2024,
-      sourceType: "module",
+      ecmaVersion: 'latest',
+      sourceType: 'module',
       globals: {
-        ...globals.node,
-        ...globals.es2021
-      },
-      parserOptions: {
-        projectService: true,
-        tsconfigRootDir: import.meta.dirname
+        alert: 'readonly',
+        confirm: 'readonly',
+        prompt: 'readonly',
+        console: 'readonly',
+        document: 'readonly',
+        window: 'readonly',
+        setTimeout: 'readonly',
+        setInterval: 'readonly',
+        clearTimeout: 'readonly',
+        clearInterval: 'readonly',
+        Math: 'readonly',
+        Date: 'readonly',
+        JSON: 'readonly',
+        parseInt: 'readonly',
+        parseFloat: 'readonly',
+        isNaN: 'readonly',
+        isFinite: 'readonly',
+        Array: 'readonly',
+        Object: 'readonly',
+        String: 'readonly',
+        Number: 'readonly',
+        Boolean: 'readonly',
+        RegExp: 'readonly',
+        Error: 'readonly',
+        TypeError: 'readonly',
+        RangeError: 'readonly',
+        undefined: 'readonly',
+        NaN: 'readonly',
+        Infinity: 'readonly'
       }
     },
     rules: {
-      "@typescript-eslint/no-unused-vars": [
-        "warn",
-        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }
-      ],
-      "@typescript-eslint/explicit-function-return-type": "off",
-      "@typescript-eslint/no-explicit-any": "warn",
-      "@typescript-eslint/no-non-null-assertion": "warn",
-      "@typescript-eslint/consistent-type-imports": [
-        "error",
-        { prefer: "type-imports", fixStyle: "inline-type-imports" }
-      ],
-      "no-console": ["warn", { allow: ["warn", "error"] }],
-      "prefer-const": "error",
-      "no-var": "error"
-    }
-  },
-  {
-    files: ["tests/**/*.test.ts"],
-    rules: {
-      "@typescript-eslint/no-explicit-any": "off",
-      "@typescript-eslint/no-non-null-assertion": "off",
-      "no-console": "off"
-    }
-  },
-  {
-    files: ["tools/**/*.ts"],
-    rules: {
-      "@typescript-eslint/no-non-null-assertion": "off",
-      "no-console": "off"
+      'no-undef': 'error',
+      'no-unused-vars': 'warn',
+      'no-redeclare': 'error',
+      'no-dupe-keys': 'error',
+      'no-duplicate-case': 'error',
+      'no-unreachable': 'error',
+      'no-constant-condition': 'warn',
+      'no-empty': 'warn',
+      'no-extra-semi': 'error',
+      'no-func-assign': 'error',
+      'no-inner-declarations': 'error',
+      'no-irregular-whitespace': 'error',
+      'no-unexpected-multiline': 'error',
+      'valid-typeof': 'error',
+      'eqeqeq': 'warn',
+      'no-caller': 'error',
+      'no-eval': 'error',
+      'no-implied-eval': 'error',
+      'no-new-wrappers': 'error',
+      'no-shadow': 'warn',
+      'no-use-before-define': 'warn',
+      'curly': 'warn',
+      'no-alert': 'warn',
+      'no-script-url': 'warn'
     }
   }
-);
+];

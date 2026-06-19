@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="frozen gorge map silhouette">
-  <rect width="640" height="360" fill="#0c1319"/>
-  <path d="M0 248c84-35 140-52 216-21 78 32 137 7 208-31 89-48 151-21 216 27v137H0z" fill="#14212b"/>
-  <path d="M70 281l74-178 64 178M218 283l96-232 86 232M404 284l71-160 70 160" fill="#263c4c" stroke="#9ed6ed" stroke-width="5"/>
-  <path d="M90 286c131-45 259-45 458 0" fill="none" stroke="#d6f4ff" stroke-width="9" stroke-linecap="round" opacity="0.85"/>
-  <path d="M486 72l20 38 42 7-31 29 8 42-39-20-37 20 7-42-31-29 43-7z" fill="#bdefff" opacity="0.75"/>
-</svg>

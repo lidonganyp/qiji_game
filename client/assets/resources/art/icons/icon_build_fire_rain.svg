@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="fire rain build icon">
-  <rect width="128" height="128" rx="20" fill="#15110d"/>
-  <circle cx="64" cy="64" r="48" fill="#25170e" stroke="#a34d1e" stroke-width="5"/>
-  <path d="M42 19l-8 42 20-10zM70 12l-11 55 26-15zM96 29l-13 49 25-15z" fill="#ff7a1a" stroke="#ffd16a" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M29 93c24 17 48 17 70 0" fill="none" stroke="#ef4b20" stroke-width="9" stroke-linecap="round"/>
-</svg>
