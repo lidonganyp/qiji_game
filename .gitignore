@@ -13,9 +13,19 @@ tmp/
 *.db-shm
 backups/
 
+# 环境变量（密钥不入库，仅保留 .env.example）
+.env
+.env.*
+!.env.example
+
 # 测试产物
 playwright-report/
 test-results/
+tests/screenshots/
+tests/test-screenshots/
+
+# 本地编辑器配置
+.claude/settings.local.json
 
 # 本地工具目录（附件只读挂载）
 .trae/
