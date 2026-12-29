@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { E_POOL, EQUIP_SETS, EQUIP_SLOTS } from '../packages/shared/src/config/data.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sharedMapDir = path.join(root, 'packages', 'shared', 'assets', 'maps');
@@ -757,6 +758,30 @@ const manifest = {
       names: iconNames,
       license: 'CC0 / 内部程序生成占位',
       source: 'scripts/generate-slice-assets.mjs',
+    },
+    // 装备视觉映射：仅帧名约定，不在此生成图片（素材批次补齐后可缺帧兜底）
+    equipment: {
+      baseIdToFrame: Object.fromEntries(E_POOL.map(e => [e.baseId, `equip/${e.baseId}`])),
+      qualityFrames: Object.fromEntries(
+        ['white', 'green', 'blue', 'purple', 'orange'].map(q => [q, `qframe/${q}`])
+      ),
+      slotEmptyFrames: Object.fromEntries(EQUIP_SLOTS.map(s => [s, `slot/${s}`])),
+      excellentTheme: {
+        grade: 'excellent',
+        badgeFrame: 'badge/excellent',
+        namePrefix: '卓越·',
+        accentColor: '#44ff88',
+      },
+      setMeta: Object.fromEntries(Object.values(EQUIP_SETS).map(set => [
+        set.id,
+        {
+          name: set.name,
+          icon: set.icon,
+          frame: `set/${set.id}`,
+          tiers: Object.keys(set.bonus).map(Number).sort((a, b) => a - b),
+        },
+      ])),
+      cardFrame: 'qframe/card',
     },
   },
   audio: [],

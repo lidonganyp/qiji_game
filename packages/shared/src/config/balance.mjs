@@ -4,52 +4,117 @@
  * 本文件必须是纯函数、无 DOM / Pixi 依赖，server.js 通过 require() 加载同一份实现，
  * 保证「服务端重算」与客户端完全一致（避免 /api/save 因战力口径偏差被 400 拒绝）。
  */
-import { ATTR, COMBAT } from './constants.js';
-import { EQUIP_SETS, PETS, WING_TIERS, MOUNTS } from './data.js';
+import { ATTR, COMBAT, REFINE } from './constants.js';
+import { EQUIP_SETS, SET_ID_BY_NAME, PETS, WING_TIERS, MOUNTS } from './data.js';
 
 const ELEM_ATK_KEYS = ['fireDmg', 'iceDmg', 'thunderDmg', 'windDmg', 'darkDmg', 'holyDmg', 'earthDmg', 'waterDmg', 'allDmg'];
 const ELEM_RES_KEYS = ['fireRes', 'iceRes', 'thunderRes', 'windRes', 'darkRes', 'earthRes', 'waterRes'];
 
-/** 解析词条 'atk+5' → { key, val } */
+// 卓越词条（结构化 { key, value }）→ equipmentBonuses 输出字段；value 为百分比数值
+const EXCELLENT_KEY_FIELDS = {
+  critStrike: 'critPct',
+  luckyPower: 'critDmgPct',
+  armorPen: 'armorPen',
+  lifeDrain: 'lifeSteal',
+  qiCostReduce: 'qiCostReduce',
+  goldBonus: 'goldBonus',
+  expBonus: 'expBonus',
+  attackSpeed: 'attackSpeed',
+  defPct: 'defPct',
+  mdefPct: 'mdefPct',
+  hpPct: 'hpPct',
+  rebirthDmgReduce: 'rebirthDmgReduce',
+  elemDmgPct: 'elemDmgPct',
+};
+
+function isStructuredAffix(affix) {
+  return !!affix && typeof affix === 'object' && !Array.isArray(affix);
+}
+
+/** 解析词条：'atk+5' 或 { key, value } → { key, val } */
 export function parseAffix(affix) {
+  if (isStructuredAffix(affix)) {
+    const key = String(affix.key || '').trim();
+    const val = Number(affix.value ?? affix.val);
+    if (!/^[a-zA-Z]+$/.test(key) || !Number.isFinite(val)) return null;
+    return { key, val };
+  }
   const m = /^([a-zA-Z]+)\+(\d+(?:\.\d+)?)$/.exec(String(affix).trim());
   if (!m) return null;
   return { key: m[1], val: parseFloat(m[2]) };
 }
 
-/** 装备词条汇总（只统计已穿戴装备） */
+/** 淬炼累计属性增幅（REFINE.POWER_PCT 下标 = 淬炼等级） */
+export function refineMultiplier(refineLevel) {
+  const lv = Math.max(0, Math.min(REFINE.MAX_LEVEL, Math.floor(Number(refineLevel) || 0)));
+  return (REFINE.POWER_PCT[lv] || 100) / 100;
+}
+
+/** 装备词条汇总（只统计已穿戴装备；淬炼按 POWER_PCT 增幅基础战力与普通词条，卓越词条不受淬炼影响） */
 export function equipmentBonuses(equipment) {
   const out = {
     atk: 0, matk: 0, def: 0, mdef: 0, hp: 0,
     critPct: 0, critDmgPct: 0, dmgReduce: 0, lifeSteal: 0, thorns: 0,
+    armorPen: 0, qiCostReduce: 0, goldBonus: 0, expBonus: 0, attackSpeed: 0,
+    defPct: 0, mdefPct: 0, hpPct: 0, rebirthDmgReduce: 0, elemDmgPct: 0,
     elemAtk: 0, elemRes: 0, power: 0,
     affixKeys: [],
     // 按元素分组的伤害词条（战斗时只有与玩家当前元素一致的部分生效）
     elemAtkByKey: {},
   };
+
+  const applyAffix = (key, val) => {
+    if (ELEM_ATK_KEYS.includes(key)) {
+      out.elemAtk += val;
+      out.elemAtkByKey[key] = (out.elemAtkByKey[key] || 0) + val;
+      return;
+    }
+    if (ELEM_RES_KEYS.includes(key)) {
+      out.elemRes += val;
+      return;
+    }
+    if (EXCELLENT_KEY_FIELDS[key]) {
+      out[EXCELLENT_KEY_FIELDS[key]] += val / 100;
+      return;
+    }
+    if (key === 'crit') out.critPct += val / 100;
+    else if (key === 'critDmg') out.critDmgPct += val / 100;
+    else if (key === 'dmgReduce') out.dmgReduce += val / 100;
+    else if (key === 'lifeSteal') out.lifeSteal += val / 100;
+    else if (key === 'thorns') out.thorns += val / 100;
+    else if (key === 'hp') out.hp += val;
+    else if (key === 'atk') out.atk += val;
+    else if (key === 'def') out.def += val;
+    else if (key === 'mdef') out.mdef += val;
+  };
+
   (equipment || []).forEach(e => {
     if (!e || !e.equipped) return;
-    out.power += Number(e.power) || Number(e.basePower) || 0;
+    const lv = Math.max(0, Math.min(REFINE.MAX_LEVEL, Math.floor(Number(e.refineLevel) || 0)));
+    const mult = refineMultiplier(lv);
+    // 基础战力优先取 basePower；旧存档缺失时按当前淬炼等级反推基础值
+    let basePower = Number(e.basePower);
+    if (!Number.isFinite(basePower)) {
+      const rawPower = Number(e.power) || 0;
+      basePower = lv > 0 ? Math.round(rawPower * 100 / (REFINE.POWER_PCT[lv] || 100)) : rawPower;
+    }
+    out.power += Math.floor(basePower * mult);
+
+    // 同一件装备的卓越词条同类型取最高值，不累加；普通词条按淬炼增幅
+    const excellentBest = new Map();
     (e.affixes || []).forEach(affix => {
       const parsed = parseAffix(affix);
       if (!parsed) return;
       const { key, val } = parsed;
       out.affixKeys.push(key);
-      if (ELEM_ATK_KEYS.includes(key)) {
-        out.elemAtk += val;
-        out.elemAtkByKey[key] = (out.elemAtkByKey[key] || 0) + val;
+      if (isStructuredAffix(affix)) {
+        const prev = excellentBest.get(key);
+        if (prev === undefined || val > prev) excellentBest.set(key, val);
+      } else {
+        applyAffix(key, val * mult);
       }
-      else if (ELEM_RES_KEYS.includes(key)) out.elemRes += val;
-      else if (key === 'crit') out.critPct += val / 100;
-      else if (key === 'critDmg') out.critDmgPct += val / 100;
-      else if (key === 'dmgReduce') out.dmgReduce += val / 100;
-      else if (key === 'lifeSteal') out.lifeSteal += val / 100;
-      else if (key === 'thorns') out.thorns += val / 100;
-      else if (key === 'hp') out.hp += val;
-      else if (key === 'atk') out.atk += val;
-      else if (key === 'def') out.def += val;
-      else if (key === 'mdef') out.mdef += val;
     });
+    excellentBest.forEach((val, key) => applyAffix(key, val));
   });
   return out;
 }
@@ -58,16 +123,20 @@ export function equipmentBonuses(equipment) {
 export function setEffects(equipment) {
   const counts = {};
   (equipment || []).forEach(e => {
-    if (e && e.equipped && e.setName) counts[e.setName] = (counts[e.setName] || 0) + 1;
+    if (!e || !e.equipped) return;
+    const setId = e.setId || SET_ID_BY_NAME[e.setName] || e.setName;
+    if (!setId) return;
+    counts[setId] = (counts[setId] || 0) + 1;
   });
   const effects = {};
   const active = [];
-  Object.entries(counts).forEach(([name, count]) => {
-    const set = EQUIP_SETS[name];
+  Object.entries(counts).forEach(([setId, count]) => {
+    const set = EQUIP_SETS[setId];
     if (!set) return;
     Object.entries(set.bonus).forEach(([required, tier]) => {
-      if (count < parseInt(required, 10)) return;
-      active.push({ name, required: parseInt(required, 10), desc: tier.desc });
+      const need = parseInt(required, 10);
+      if (count < need) return;
+      active.push({ setId, name: set.name, required: need, desc: tier.desc });
       Object.entries(tier.effects || {}).forEach(([k, v]) => {
         effects[k] = (effects[k] || 0) + v;
       });
@@ -129,9 +198,10 @@ export function computeStats(state) {
 
   const atk = Math.floor((Math.floor(str * ATTR.ATK_PER_STR) + eq.atk) * (1 + sum('atkPct')));
   const matk = Math.floor((Math.floor(int * ATTR.MATK_PER_INT) + eq.matk) * (1 + sum('matkPct')));
-  const def = Math.floor((Math.floor(vit * ATTR.PDEF_PER_VIT) + eq.def) * (1 + sum('defPct')));
-  const mdef = Math.floor((Math.floor(vit * ATTR.MDEF_PER_VIT) + eq.mdef) * (1 + sum('defPct')));
-  const maxHp = Math.floor((num(state.baseMaxHp) + eq.hp + sum('hp')) * (1 + sum('hpPct')));
+  // 套装 defPct 对物防/魔防同时生效；卓越词条「铁壁/魔御」分别只作用于物防/魔防
+  const def = Math.floor((Math.floor(vit * ATTR.PDEF_PER_VIT) + eq.def) * (1 + sum('defPct') + eq.defPct));
+  const mdef = Math.floor((Math.floor(vit * ATTR.MDEF_PER_VIT) + eq.mdef) * (1 + sum('defPct') + eq.mdefPct));
+  const maxHp = Math.floor((num(state.baseMaxHp) + eq.hp + sum('hp')) * (1 + sum('hpPct') + eq.hpPct));
 
   const critRate = Math.min(
     1,
@@ -139,7 +209,12 @@ export function computeStats(state) {
       + num(state.critBonus) + sum('critPct')
   );
   const critDmgMult = COMBAT.CRIT_DMG_MULT + num(state.critDmgBonus) + eq.critDmgPct + sum('critDmgPct');
-  const dmgReduce = Math.min(0.8, num(state.dmgReduce) + eq.dmgReduce + sum('dmgReduce'));
+  // 「转生·护体」仅转生后生效
+  const rebirthDmgReduce = num(state.rebirth) > 0 ? eq.rebirthDmgReduce : 0;
+  const dmgReduce = Math.min(
+    0.8,
+    num(state.dmgReduce) + eq.dmgReduce + sum('dmgReduce') + rebirthDmgReduce
+  );
   const lifeSteal = Math.min(0.5, num(state.lifeSteal) + eq.lifeSteal + sum('lifeSteal'));
   const thorns = Math.min(0.5, num(state.thornsDmg) + eq.thorns);
 
@@ -180,7 +255,13 @@ export function computeStats(state) {
     dropQualityFloor: sum('dropQualityFloor'),
     rareDropPct: sum('rareDropPct'),
     chopEff: sum('chopEff'),
-    qiCostReduce: sum('qiCostReduce'),
+    // 卓越词条（灵韵词条）汇入的加算区
+    armorPen: eq.armorPen,
+    qiCostReduce: Math.min(1, sum('qiCostReduce') + eq.qiCostReduce),
+    goldBonus: sum('goldBonus') + eq.goldBonus,
+    expBonus: sum('expBonus') + eq.expBonus,
+    attackSpeedPct: eq.attackSpeed,
+    elemDmgPct: sum('elemDmgPct') + eq.elemDmgPct,
     offlineRate: sum('offlineRate'),
     offlineEquipDrop: sum('offlineEquipDrop'),
     dungeonExtra: sum('dungeonExtra'),

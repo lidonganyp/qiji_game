@@ -19,6 +19,7 @@
     "build": "node scripts/sync-assets.mjs && npm run build -w @qiji/client",
     "assets": "node scripts/generate-slice-assets.mjs && node scripts/sync-assets.mjs",
     "test": "playwright test -c playwright.slice.config.js",
+    "test:unit": "node --test \"tests/unit/*.test.mjs\"",
     "db:migrate": "npm run migrate -w @qiji/server",
     "db:checkpoint": "npm run checkpoint -w @qiji/server",
     "lint": "eslint ."

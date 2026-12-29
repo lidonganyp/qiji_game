@@ -164,8 +164,8 @@ export class PlayerState {
   equip(itemId) {
     const r = equipItem(this.data.inventory, itemId);
     if (r.ok) {
-      this.recompute();
       this.data.equipment = equipmentsOf(this.data.inventory);
+      this.recompute();
       this.emit('stats');
     }
     return r;
@@ -174,8 +174,8 @@ export class PlayerState {
   unequip(itemId) {
     const r = unequipItem(this.data.inventory, itemId);
     if (r.ok) {
-      this.recompute();
       this.data.equipment = equipmentsOf(this.data.inventory);
+      this.recompute();
       this.emit('stats');
     }
     return r;

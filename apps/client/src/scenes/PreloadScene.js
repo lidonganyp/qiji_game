@@ -19,12 +19,22 @@ export default class PreloadScene extends Phaser.Scene {
       if (text) text.textContent = `加载 ${file.key}`;
     });
 
+    // 素材批次可能尚未补齐（如 ui.equipment 帧）：缺失时跳过，不阻断进入游戏
+    this.load.on('loaderror', (file) => {
+      console.warn(`[assets] 跳过缺失素材：${file?.key || file?.src || 'unknown'}`);
+    });
+
     const entities = [...manifest.characters, ...manifest.monsters, ...manifest.bosses];
     entities.forEach(e => {
       this.load.atlas(e.key, e.atlas, e.data);
     });
     if (manifest.ui?.icons) {
       this.load.atlas(manifest.ui.icons.key, manifest.ui.icons.atlas, manifest.ui.icons.data);
+    }
+    // ui.equipment 目前只有帧名映射；若后续 manifest 提供装备图集则按需加载
+    const equipmentUi = manifest.ui?.equipment;
+    if (equipmentUi?.atlas && equipmentUi?.data) {
+      this.load.atlas(equipmentUi.atlasKey || 'ui_equipment', equipmentUi.atlas, equipmentUi.data);
     }
     this.load.image(manifest.tileset.key, manifest.tileset.image);
     this.load.tilemapTiledJSON(manifest.tilemap.key, manifest.tilemap.map);

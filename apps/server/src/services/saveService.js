@@ -5,7 +5,7 @@
  */
 import {
   computeStats, computePower, CLASS_BASE, CONSUMABLES, PETS, MOUNTS, REBIRTH_STAGES,
-  EQUIP_SLOTS, CONSTRUCTION_CHOICES,
+  EQUIP_SLOTS, CONSTRUCTION_CHOICES, E_POOL, EQUIP_SETS, AFFIX_META,
 } from '@qiji/shared';
 import * as savesRepo from '../db/repos/savesRepo.js';
 
@@ -22,6 +22,11 @@ const ECON_LIMITS = {
 const ATTR_KEYS = ['str', 'int', 'agi', 'vit', 'spi'];
 const QUALITY_WHITELIST = new Set(['white', 'green', 'blue', 'purple', 'orange']);
 const SLOT_WHITELIST = new Set(EQUIP_SLOTS);
+const BASE_IDS = new Set(E_POOL.map(e => e.baseId));
+const SET_IDS = new Set(Object.keys(EQUIP_SETS));
+const WEAPON_TYPES = new Set(['sword', 'staff', 'bow']);
+const GRADES = new Set(['normal', 'excellent']);
+const AFFIX_KEYS = new Set(Object.keys(AFFIX_META));
 const PET_IDS = new Set(PETS.map(p => p.id));
 const MOUNT_IDS = new Set(MOUNTS.map(m => m.id));
 const CONSUMABLE_IDS = new Set(Object.keys(CONSUMABLES));
@@ -72,10 +77,44 @@ function validateItem(item, index) {
   if (!Number.isFinite(power) || power < 0 || power > MAX_ITEM_POWER) {
     throw saveError('ERR_SAVE_ITEM_INVALID', `装备/道具 #${index} 战力超出合理范围：${power}`);
   }
+  if (item.baseId !== undefined && item.baseId !== null) {
+    if (typeof item.baseId !== 'string' || !BASE_IDS.has(item.baseId)) {
+      throw saveError('ERR_SAVE_ITEM_INVALID', `装备/道具 #${index} baseId 非法：${item.baseId}`);
+    }
+  }
+  if (item.setId !== undefined && item.setId !== null) {
+    if (typeof item.setId !== 'string' || !SET_IDS.has(item.setId)) {
+      throw saveError('ERR_SAVE_ITEM_INVALID', `装备/道具 #${index} setId 非法：${item.setId}`);
+    }
+  }
+  if (item.weaponType !== undefined && item.weaponType !== null && !WEAPON_TYPES.has(item.weaponType)) {
+    throw saveError('ERR_SAVE_ITEM_INVALID', `装备/道具 #${index} weaponType 非法：${item.weaponType}`);
+  }
+  if (item.grade !== undefined && item.grade !== null && !GRADES.has(item.grade)) {
+    throw saveError('ERR_SAVE_ITEM_INVALID', `装备/道具 #${index} grade 非法：${item.grade}`);
+  }
   const affixes = item.affixes;
-  if (affixes !== undefined && (!Array.isArray(affixes) || affixes.length > 6 ||
-      affixes.some(a => typeof a !== 'string' || a.length > 32))) {
-    throw saveError('ERR_SAVE_ITEM_INVALID', `装备/道具 #${index} 词条非法`);
+  if (affixes !== undefined) {
+    if (!Array.isArray(affixes) || affixes.length > 8) {
+      throw saveError('ERR_SAVE_ITEM_INVALID', `装备/道具 #${index} 词条非法`);
+    }
+    affixes.forEach(a => {
+      if (typeof a === 'string') {
+        if (a.length > 32) {
+          throw saveError('ERR_SAVE_ITEM_INVALID', `装备/道具 #${index} 词条非法`);
+        }
+        return;
+      }
+      if (!a || typeof a !== 'object' || Array.isArray(a)) {
+        throw saveError('ERR_SAVE_ITEM_INVALID', `装备/道具 #${index} 词条非法`);
+      }
+      if (typeof a.key !== 'string' || !AFFIX_KEYS.has(a.key)) {
+        throw saveError('ERR_SAVE_ITEM_INVALID', `装备/道具 #${index} 词条 key 非法：${a.key}`);
+      }
+      if (typeof a.value !== 'number' || !Number.isFinite(a.value) || a.value < 0 || a.value > 1e6) {
+        throw saveError('ERR_SAVE_ITEM_INVALID', `装备/道具 #${index} 词条 value 非法：${a.value}`);
+      }
+    });
   }
   const refineLevel = item.refineLevel;
   if (refineLevel !== undefined && (!Number.isInteger(refineLevel) || refineLevel < 0 || refineLevel > 15)) {

@@ -116,6 +116,14 @@ export const LOOT = {
   PITY_ORANGE: 200,
 };
 
+// 卓越装备（docs/02 §7.2 灵韵词条）
+// DROP_RATES：各品质掉落时生成卓越词条的概率；当前仅紫/橙开放，其余为 0。
+// AFFIX_COUNT：卓越词条条数区间 [min, max]（含端点）。
+export const EXCELLENT = {
+  DROP_RATES: { white: 0, green: 0, blue: 0, purple: 0.10, orange: 0.25 },
+  AFFIX_COUNT: { purple: [1, 2], orange: [1, 3] },
+};
+
 // 熔炉难度/奖励公式（来源：docs/game-design-balance.md §7）
 export const FORGE = {
   // 怪物 HP 基数倍率：用于对齐文档"普通战斗 3-5 回合"节奏的实现口径（不改文档数值）

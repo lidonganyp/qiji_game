@@ -417,6 +417,117 @@
       ],
       "license": "CC0 / 内部程序生成占位",
       "source": "scripts/generate-slice-assets.mjs"
+    },
+    "equipment": {
+      "baseIdToFrame": {
+        "wpn_iron_sword": "equip/wpn_iron_sword",
+        "arm_cloth_robe": "equip/arm_cloth_robe",
+        "hlm_leather_cap": "equip/hlm_leather_cap",
+        "glv_coarse_gloves": "equip/glv_coarse_gloves",
+        "bts_straw_shoes": "equip/bts_straw_shoes",
+        "leg_leather_leggings": "equip/leg_leather_leggings",
+        "rng_copper_ring": "equip/rng_copper_ring",
+        "nck_hemp_necklace": "equip/nck_hemp_necklace",
+        "wpn_fine_steel_sword": "equip/wpn_fine_steel_sword",
+        "arm_chainmail": "equip/arm_chainmail",
+        "hlm_iron_helm": "equip/hlm_iron_helm",
+        "glv_iron_gloves": "equip/glv_iron_gloves",
+        "bts_iron_boots": "equip/bts_iron_boots",
+        "leg_iron_leggings": "equip/leg_iron_leggings",
+        "rng_silver_ring": "equip/rng_silver_ring",
+        "nck_jade_necklace": "equip/nck_jade_necklace",
+        "wpn_bronze_valor_sword": "equip/wpn_bronze_valor_sword",
+        "arm_bronze_valor_armor": "equip/arm_bronze_valor_armor",
+        "hlm_bronze_valor_helm": "equip/hlm_bronze_valor_helm",
+        "bts_bronze_valor_boots": "equip/bts_bronze_valor_boots",
+        "wpn_steel_guard_greatsword": "equip/wpn_steel_guard_greatsword",
+        "arm_steel_guard_armor": "equip/arm_steel_guard_armor",
+        "hlm_steel_guard_helm": "equip/hlm_steel_guard_helm",
+        "glv_steel_guard_gauntlets": "equip/glv_steel_guard_gauntlets",
+        "bts_steel_guard_boots": "equip/bts_steel_guard_boots",
+        "leg_steel_guard_leggings": "equip/leg_steel_guard_leggings",
+        "wpn_dragon_wrath_sword": "equip/wpn_dragon_wrath_sword",
+        "arm_dragon_wrath_armor": "equip/arm_dragon_wrath_armor",
+        "hlm_dragon_wrath_helm": "equip/hlm_dragon_wrath_helm",
+        "glv_dragon_wrath_gloves": "equip/glv_dragon_wrath_gloves",
+        "bts_dragon_wrath_boots": "equip/bts_dragon_wrath_boots",
+        "leg_dragon_wrath_leggings": "equip/leg_dragon_wrath_leggings",
+        "rng_dragon_wrath_ring": "equip/rng_dragon_wrath_ring",
+        "nck_dragon_wrath_necklace": "equip/nck_dragon_wrath_necklace",
+        "wpn_immortal_sovereign_sword": "equip/wpn_immortal_sovereign_sword",
+        "arm_immortal_sovereign_armor": "equip/arm_immortal_sovereign_armor",
+        "hlm_immortal_sovereign_helm": "equip/hlm_immortal_sovereign_helm",
+        "glv_immortal_sovereign_gloves": "equip/glv_immortal_sovereign_gloves",
+        "bts_immortal_sovereign_boots": "equip/bts_immortal_sovereign_boots",
+        "leg_immortal_sovereign_leggings": "equip/leg_immortal_sovereign_leggings",
+        "rng_immortal_sovereign_ring": "equip/rng_immortal_sovereign_ring",
+        "nck_immortal_sovereign_necklace": "equip/nck_immortal_sovereign_necklace"
+      },
+      "qualityFrames": {
+        "white": "qframe/white",
+        "green": "qframe/green",
+        "blue": "qframe/blue",
+        "purple": "qframe/purple",
+        "orange": "qframe/orange"
+      },
+      "slotEmptyFrames": {
+        "weapon": "slot/weapon",
+        "armor": "slot/armor",
+        "helmet": "slot/helmet",
+        "gloves": "slot/gloves",
+        "boots": "slot/boots",
+        "leggings": "slot/leggings",
+        "ring": "slot/ring",
+        "necklace": "slot/necklace"
+      },
+      "excellentTheme": {
+        "grade": "excellent",
+        "badgeFrame": "badge/excellent",
+        "namePrefix": "卓越·",
+        "accentColor": "#44ff88"
+      },
+      "setMeta": {
+        "bronze_valor": {
+          "name": "勇者青铜",
+          "icon": "🛡️",
+          "frame": "set/bronze_valor",
+          "tiers": [
+            2,
+            4
+          ]
+        },
+        "steel_guard": {
+          "name": "精钢",
+          "icon": "⚔️",
+          "frame": "set/steel_guard",
+          "tiers": [
+            2,
+            4,
+            6
+          ]
+        },
+        "dragon_wrath": {
+          "name": "龙王之怒",
+          "icon": "🐉",
+          "frame": "set/dragon_wrath",
+          "tiers": [
+            2,
+            4,
+            6
+          ]
+        },
+        "immortal_sovereign": {
+          "name": "不灭至尊",
+          "icon": "👑",
+          "frame": "set/immortal_sovereign",
+          "tiers": [
+            2,
+            4,
+            6
+          ]
+        }
+      },
+      "cardFrame": "qframe/card"
     }
   },
   "audio": []

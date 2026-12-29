@@ -28,6 +28,7 @@ module.exports = [
       'apps/client/vite.config.js',
       'apps/server/src/**/*.js',
       'packages/shared/src/**/*.js',
+      'tests/unit/**/*.mjs',
     ],
     languageOptions: {
       ecmaVersion: 2024,

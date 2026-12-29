@@ -56,82 +56,88 @@ export const M_DATA = [
 ];
 
 // ==================== 装备池 ====================
-// 38+件装备，覆盖6个品质等级，8个槽位
+// 42 件装备，覆盖 5 个可掉落品质与 8 个槽位。
+// baseId：英文小写下划线，按槽位前缀（wpn_/arm_/hlm_/glv_/bts_/leg_/rng_/nck_），作为视觉与存档的稳定标识。
+// setId：套装稳定标识；setName 仅用于中文显示（旧存档兼容）。
 export const E_POOL = [
   // ===== 初始装备 (白色/凡品) - 战力25-30 =====
-  { name: '铁剑',       slot: 'weapon',    quality: 'white',  basePower: 28, icon: '⚔️',  affixes: [], tier: 1, setName: null },
-  { name: '布衣',       slot: 'armor',     quality: 'white',  basePower: 25, icon: '👕',  affixes: [], tier: 1, setName: null },
-  { name: '皮帽',       slot: 'helmet',    quality: 'white',  basePower: 25, icon: '🎩',  affixes: [], tier: 1, setName: null },
-  { name: '粗布手套',   slot: 'gloves',    quality: 'white',  basePower: 25, icon: '🧤',  affixes: [], tier: 1, setName: null },
-  { name: '草鞋',       slot: 'boots',     quality: 'white',  basePower: 25, icon: '👢',  affixes: [], tier: 1, setName: null },
-  { name: '皮护腿',     slot: 'leggings',  quality: 'white',  basePower: 25, icon: '🦿',  affixes: [], tier: 1, setName: null },
-  { name: '铜戒指',     slot: 'ring',      quality: 'white',  basePower: 26, icon: '💍',  affixes: [], tier: 1, setName: null },
-  { name: '麻绳项链',   slot: 'necklace',  quality: 'white',  basePower: 26, icon: '📿',  affixes: [], tier: 1, setName: null },
+  { baseId: 'wpn_iron_sword',    name: '铁剑',       slot: 'weapon',    weaponType: 'sword', quality: 'white',  basePower: 28, icon: '⚔️',  affixes: [], tier: 1, setId: null, setName: null },
+  { baseId: 'arm_cloth_robe',    name: '布衣',       slot: 'armor',     quality: 'white',  basePower: 25, icon: '👕',  affixes: [], tier: 1, setId: null, setName: null },
+  { baseId: 'hlm_leather_cap',   name: '皮帽',       slot: 'helmet',    quality: 'white',  basePower: 25, icon: '🎩',  affixes: [], tier: 1, setId: null, setName: null },
+  { baseId: 'glv_coarse_gloves', name: '粗布手套',   slot: 'gloves',    quality: 'white',  basePower: 25, icon: '🧤',  affixes: [], tier: 1, setId: null, setName: null },
+  { baseId: 'bts_straw_shoes',   name: '草鞋',       slot: 'boots',     quality: 'white',  basePower: 25, icon: '👢',  affixes: [], tier: 1, setId: null, setName: null },
+  { baseId: 'leg_leather_leggings', name: '皮护腿',  slot: 'leggings',  quality: 'white',  basePower: 25, icon: '🦿',  affixes: [], tier: 1, setId: null, setName: null },
+  { baseId: 'rng_copper_ring',   name: '铜戒指',     slot: 'ring',      quality: 'white',  basePower: 26, icon: '💍',  affixes: [], tier: 1, setId: null, setName: null },
+  { baseId: 'nck_hemp_necklace', name: '麻绳项链',   slot: 'necklace',  quality: 'white',  basePower: 26, icon: '📿',  affixes: [], tier: 1, setId: null, setName: null },
 
   // ===== 绿色/良品装备 - 战力45-60 =====
-  { name: '精钢长剑',   slot: 'weapon',    quality: 'green',  basePower: 55, icon: '⚔️',  affixes: ['atk+5'], tier: 2, setName: null },
-  { name: '锁子甲',     slot: 'armor',     quality: 'green',  basePower: 50, icon: '🛡️',  affixes: ['def+5'], tier: 2, setName: null },
-  { name: '铁盔',       slot: 'helmet',    quality: 'green',  basePower: 48, icon: '⛑️',  affixes: ['hp+50'], tier: 2, setName: null },
-  { name: '铁手套',     slot: 'gloves',    quality: 'green',  basePower: 45, icon: '🧤',  affixes: ['atk+3'], tier: 2, setName: null },
-  { name: '铁靴',       slot: 'boots',     quality: 'green',  basePower: 46, icon: '👢',  affixes: ['def+3'], tier: 2, setName: null },
-  { name: '铁护腿',     slot: 'leggings',  quality: 'green',  basePower: 47, icon: '🦿',  affixes: ['def+4'], tier: 2, setName: null },
-  { name: '银戒指',     slot: 'ring',      quality: 'green',  basePower: 50, icon: '💍',  affixes: ['crit+2'], tier: 2, setName: null },
-  { name: '翡翠项链',   slot: 'necklace',  quality: 'green',  basePower: 48, icon: '📿',  affixes: ['hp+30'], tier: 2, setName: null },
+  { baseId: 'wpn_fine_steel_sword', name: '精钢长剑', slot: 'weapon',   weaponType: 'sword', quality: 'green',  basePower: 55, icon: '⚔️',  affixes: ['atk+5'], tier: 2, setId: null, setName: null },
+  { baseId: 'arm_chainmail',     name: '锁子甲',     slot: 'armor',     quality: 'green',  basePower: 50, icon: '🛡️',  affixes: ['def+5'], tier: 2, setId: null, setName: null },
+  { baseId: 'hlm_iron_helm',     name: '铁盔',       slot: 'helmet',    quality: 'green',  basePower: 48, icon: '⛑️',  affixes: ['hp+50'], tier: 2, setId: null, setName: null },
+  { baseId: 'glv_iron_gloves',   name: '铁手套',     slot: 'gloves',    quality: 'green',  basePower: 45, icon: '🧤',  affixes: ['atk+3'], tier: 2, setId: null, setName: null },
+  { baseId: 'bts_iron_boots',    name: '铁靴',       slot: 'boots',     quality: 'green',  basePower: 46, icon: '👢',  affixes: ['def+3'], tier: 2, setId: null, setName: null },
+  { baseId: 'leg_iron_leggings', name: '铁护腿',     slot: 'leggings',  quality: 'green',  basePower: 47, icon: '🦿',  affixes: ['def+4'], tier: 2, setId: null, setName: null },
+  { baseId: 'rng_silver_ring',   name: '银戒指',     slot: 'ring',      quality: 'green',  basePower: 50, icon: '💍',  affixes: ['crit+2'], tier: 2, setId: null, setName: null },
+  { baseId: 'nck_jade_necklace', name: '翡翠项链',   slot: 'necklace',  quality: 'green',  basePower: 48, icon: '📿',  affixes: ['hp+30'], tier: 2, setId: null, setName: null },
 
   // ===== 勇者青铜套装 (蓝色/优品) - 战力80-100 =====
-  { name: '勇者青铜剑',   slot: 'weapon',    quality: 'blue',   basePower: 95,  icon: '⚔️',  affixes: ['atk+10', 'crit+3'], tier: 3, setName: '勇者青铜' },
-  { name: '勇者青铜铠',   slot: 'armor',     quality: 'blue',   basePower: 88,  icon: '🛡️',  affixes: ['def+12', 'hp+80'],  tier: 3, setName: '勇者青铜' },
-  { name: '勇者青铜盔',   slot: 'helmet',    quality: 'blue',   basePower: 82,  icon: '⛑️',  affixes: ['hp+100', 'def+5'],  tier: 3, setName: '勇者青铜' },
-  { name: '勇者青铜靴',   slot: 'boots',     quality: 'blue',   basePower: 80,  icon: '👢',  affixes: ['def+8', 'atk+5'],   tier: 3, setName: '勇者青铜' },
+  { baseId: 'wpn_bronze_valor_sword', name: '勇者青铜剑', slot: 'weapon', weaponType: 'sword', quality: 'blue', basePower: 95, icon: '⚔️', affixes: ['atk+10', 'crit+3'], tier: 3, setId: 'bronze_valor', setName: '勇者青铜' },
+  { baseId: 'arm_bronze_valor_armor', name: '勇者青铜铠', slot: 'armor', quality: 'blue', basePower: 88, icon: '🛡️', affixes: ['def+12', 'hp+80'], tier: 3, setId: 'bronze_valor', setName: '勇者青铜' },
+  { baseId: 'hlm_bronze_valor_helm', name: '勇者青铜盔', slot: 'helmet', quality: 'blue', basePower: 82, icon: '⛑️', affixes: ['hp+100', 'def+5'], tier: 3, setId: 'bronze_valor', setName: '勇者青铜' },
+  { baseId: 'bts_bronze_valor_boots', name: '勇者青铜靴', slot: 'boots', quality: 'blue', basePower: 80, icon: '👢', affixes: ['def+8', 'atk+5'], tier: 3, setId: 'bronze_valor', setName: '勇者青铜' },
 
   // ===== 精钢套装 (紫色/极品) - 战力150-200 =====
-  { name: '精钢巨剑',   slot: 'weapon',    quality: 'purple', basePower: 190, icon: '⚔️',  affixes: ['atk+20', 'crit+5', 'critDmg+10'], tier: 4, setName: '精钢' },
-  { name: '精钢战甲',   slot: 'armor',     quality: 'purple', basePower: 175, icon: '🛡️',  affixes: ['def+25', 'hp+200', 'dmgReduce+3'], tier: 4, setName: '精钢' },
-  { name: '精钢战盔',   slot: 'helmet',    quality: 'purple', basePower: 160, icon: '⛑️',  affixes: ['hp+250', 'def+15'], tier: 4, setName: '精钢' },
-  { name: '精钢护手',   slot: 'gloves',    quality: 'purple', basePower: 155, icon: '🧤',  affixes: ['atk+15', 'crit+4'], tier: 4, setName: '精钢' },
-  { name: '精钢战靴',   slot: 'boots',     quality: 'purple', basePower: 158, icon: '👢',  affixes: ['def+18', 'hp+150'], tier: 4, setName: '精钢' },
-  { name: '精钢护腿',   slot: 'leggings',  quality: 'purple', basePower: 162, icon: '🦿',  affixes: ['def+20', 'hp+180'], tier: 4, setName: '精钢' },
+  { baseId: 'wpn_steel_guard_greatsword', name: '精钢巨剑', slot: 'weapon', weaponType: 'sword', quality: 'purple', basePower: 190, icon: '⚔️', affixes: ['atk+20', 'crit+5', 'critDmg+10'], tier: 4, setId: 'steel_guard', setName: '精钢' },
+  { baseId: 'arm_steel_guard_armor', name: '精钢战甲', slot: 'armor', quality: 'purple', basePower: 175, icon: '🛡️', affixes: ['def+25', 'hp+200', 'dmgReduce+3'], tier: 4, setId: 'steel_guard', setName: '精钢' },
+  { baseId: 'hlm_steel_guard_helm', name: '精钢战盔', slot: 'helmet', quality: 'purple', basePower: 160, icon: '⛑️', affixes: ['hp+250', 'def+15'], tier: 4, setId: 'steel_guard', setName: '精钢' },
+  { baseId: 'glv_steel_guard_gauntlets', name: '精钢护手', slot: 'gloves', quality: 'purple', basePower: 155, icon: '🧤', affixes: ['atk+15', 'crit+4'], tier: 4, setId: 'steel_guard', setName: '精钢' },
+  { baseId: 'bts_steel_guard_boots', name: '精钢战靴', slot: 'boots', quality: 'purple', basePower: 158, icon: '👢', affixes: ['def+18', 'hp+150'], tier: 4, setId: 'steel_guard', setName: '精钢' },
+  { baseId: 'leg_steel_guard_leggings', name: '精钢护腿', slot: 'leggings', quality: 'purple', basePower: 162, icon: '🦿', affixes: ['def+20', 'hp+180'], tier: 4, setId: 'steel_guard', setName: '精钢' },
 
   // ===== 龙王之怒套装 (橙色/仙品) - 战力300-400 =====
-  { name: '龙牙剑',     slot: 'weapon',    quality: 'orange', basePower: 380, icon: '🐉',  affixes: ['atk+40', 'crit+8', 'critDmg+20', 'fireDmg+15'], tier: 5, setName: '龙王之怒' },
-  { name: '龙鳞甲',     slot: 'armor',     quality: 'orange', basePower: 350, icon: '🛡️',  affixes: ['def+50', 'hp+500', 'dmgReduce+8', 'fireRes+10'], tier: 5, setName: '龙王之怒' },
-  { name: '龙角盔',     slot: 'helmet',    quality: 'orange', basePower: 320, icon: '👑',  affixes: ['hp+600', 'def+30', 'crit+5'], tier: 5, setName: '龙王之怒' },
-  { name: '龙爪手套',   slot: 'gloves',    quality: 'orange', basePower: 310, icon: '🧤',  affixes: ['atk+30', 'crit+8', 'lifeSteal+3'], tier: 5, setName: '龙王之怒' },
-  { name: '龙胫靴',     slot: 'boots',     quality: 'orange', basePower: 315, icon: '👢',  affixes: ['def+35', 'hp+400', 'atk+15'], tier: 5, setName: '龙王之怒' },
-  { name: '龙筋护腿',   slot: 'leggings',  quality: 'orange', basePower: 325, icon: '🦿',  affixes: ['def+40', 'hp+450', 'dmgReduce+5'], tier: 5, setName: '龙王之怒' },
-  { name: '龙心戒指',   slot: 'ring',      quality: 'orange', basePower: 340, icon: '💍',  affixes: ['atk+25', 'crit+10', 'critDmg+15'], tier: 5, setName: '龙王之怒' },
-  { name: '龙魂项链',   slot: 'necklace',  quality: 'orange', basePower: 335, icon: '📿',  affixes: ['hp+400', 'atk+20', 'lifeSteal+5'], tier: 5, setName: '龙王之怒' },
+  { baseId: 'wpn_dragon_wrath_sword', name: '龙牙剑', slot: 'weapon', weaponType: 'sword', quality: 'orange', basePower: 380, icon: '🐉', affixes: ['atk+40', 'crit+8', 'critDmg+20', 'fireDmg+15'], tier: 5, setId: 'dragon_wrath', setName: '龙王之怒' },
+  { baseId: 'arm_dragon_wrath_armor', name: '龙鳞甲', slot: 'armor', quality: 'orange', basePower: 350, icon: '🛡️', affixes: ['def+50', 'hp+500', 'dmgReduce+8', 'fireRes+10'], tier: 5, setId: 'dragon_wrath', setName: '龙王之怒' },
+  { baseId: 'hlm_dragon_wrath_helm', name: '龙角盔', slot: 'helmet', quality: 'orange', basePower: 320, icon: '👑', affixes: ['hp+600', 'def+30', 'crit+5'], tier: 5, setId: 'dragon_wrath', setName: '龙王之怒' },
+  { baseId: 'glv_dragon_wrath_gloves', name: '龙爪手套', slot: 'gloves', quality: 'orange', basePower: 310, icon: '🧤', affixes: ['atk+30', 'crit+8', 'lifeSteal+3'], tier: 5, setId: 'dragon_wrath', setName: '龙王之怒' },
+  { baseId: 'bts_dragon_wrath_boots', name: '龙胫靴', slot: 'boots', quality: 'orange', basePower: 315, icon: '👢', affixes: ['def+35', 'hp+400', 'atk+15'], tier: 5, setId: 'dragon_wrath', setName: '龙王之怒' },
+  { baseId: 'leg_dragon_wrath_leggings', name: '龙筋护腿', slot: 'leggings', quality: 'orange', basePower: 325, icon: '🦿', affixes: ['def+40', 'hp+450', 'dmgReduce+5'], tier: 5, setId: 'dragon_wrath', setName: '龙王之怒' },
+  { baseId: 'rng_dragon_wrath_ring', name: '龙心戒指', slot: 'ring', quality: 'orange', basePower: 340, icon: '💍', affixes: ['atk+25', 'crit+10', 'critDmg+15'], tier: 5, setId: 'dragon_wrath', setName: '龙王之怒' },
+  { baseId: 'nck_dragon_wrath_necklace', name: '龙魂项链', slot: 'necklace', quality: 'orange', basePower: 335, icon: '📿', affixes: ['hp+400', 'atk+20', 'lifeSteal+5'], tier: 5, setId: 'dragon_wrath', setName: '龙王之怒' },
 
   // ===== 不灭至尊套装 (橙色/仙品顶级) - 战力500-650 =====
-  { name: '不灭天剑',   slot: 'weapon',    quality: 'orange', basePower: 620, icon: '⚔️',  affixes: ['atk+80', 'crit+12', 'critDmg+30', 'allDmg+10'], tier: 6, setName: '不灭至尊' },
-  { name: '不灭圣铠',   slot: 'armor',     quality: 'orange', basePower: 580, icon: '🛡️',  affixes: ['def+80', 'hp+1000', 'dmgReduce+12', 'thorns+5'], tier: 6, setName: '不灭至尊' },
-  { name: '不灭神冠',   slot: 'helmet',    quality: 'orange', basePower: 550, icon: '👑',  affixes: ['hp+1200', 'def+50', 'crit+8', 'qiRegen+3'], tier: 6, setName: '不灭至尊' },
-  { name: '不灭战手套', slot: 'gloves',    quality: 'orange', basePower: 540, icon: '🧤',  affixes: ['atk+60', 'crit+10', 'lifeSteal+8'], tier: 6, setName: '不灭至尊' },
-  { name: '不灭天靴',   slot: 'boots',     quality: 'orange', basePower: 545, icon: '👢',  affixes: ['def+55', 'hp+800', 'atk+30', 'dmgReduce+5'], tier: 6, setName: '不灭至尊' },
-  { name: '不灭胫甲',   slot: 'leggings',  quality: 'orange', basePower: 560, icon: '🦿',  affixes: ['def+65', 'hp+900', 'dmgReduce+8'], tier: 6, setName: '不灭至尊' },
-  { name: '不灭至尊戒', slot: 'ring',      quality: 'orange', basePower: 600, icon: '💍',  affixes: ['atk+50', 'crit+15', 'critDmg+25', 'allDmg+8'], tier: 6, setName: '不灭至尊' },
-  { name: '不灭圣链',   slot: 'necklace',  quality: 'orange', basePower: 590, icon: '📿',  affixes: ['hp+800', 'atk+40', 'lifeSteal+10', 'qiRegen+5'], tier: 6, setName: '不灭至尊' },
+  { baseId: 'wpn_immortal_sovereign_sword', name: '不灭天剑', slot: 'weapon', weaponType: 'sword', quality: 'orange', basePower: 620, icon: '⚔️', affixes: ['atk+80', 'crit+12', 'critDmg+30', 'allDmg+10'], tier: 6, setId: 'immortal_sovereign', setName: '不灭至尊' },
+  { baseId: 'arm_immortal_sovereign_armor', name: '不灭圣铠', slot: 'armor', quality: 'orange', basePower: 580, icon: '🛡️', affixes: ['def+80', 'hp+1000', 'dmgReduce+12', 'thorns+5'], tier: 6, setId: 'immortal_sovereign', setName: '不灭至尊' },
+  { baseId: 'hlm_immortal_sovereign_helm', name: '不灭神冠', slot: 'helmet', quality: 'orange', basePower: 550, icon: '👑', affixes: ['hp+1200', 'def+50', 'crit+8', 'qiRegen+3'], tier: 6, setId: 'immortal_sovereign', setName: '不灭至尊' },
+  { baseId: 'glv_immortal_sovereign_gloves', name: '不灭战手套', slot: 'gloves', quality: 'orange', basePower: 540, icon: '🧤', affixes: ['atk+60', 'crit+10', 'lifeSteal+8'], tier: 6, setId: 'immortal_sovereign', setName: '不灭至尊' },
+  { baseId: 'bts_immortal_sovereign_boots', name: '不灭天靴', slot: 'boots', quality: 'orange', basePower: 545, icon: '👢', affixes: ['def+55', 'hp+800', 'atk+30', 'dmgReduce+5'], tier: 6, setId: 'immortal_sovereign', setName: '不灭至尊' },
+  { baseId: 'leg_immortal_sovereign_leggings', name: '不灭胫甲', slot: 'leggings', quality: 'orange', basePower: 560, icon: '🦿', affixes: ['def+65', 'hp+900', 'dmgReduce+8'], tier: 6, setId: 'immortal_sovereign', setName: '不灭至尊' },
+  { baseId: 'rng_immortal_sovereign_ring', name: '不灭至尊戒', slot: 'ring', quality: 'orange', basePower: 600, icon: '💍', affixes: ['atk+50', 'crit+15', 'critDmg+25', 'allDmg+8'], tier: 6, setId: 'immortal_sovereign', setName: '不灭至尊' },
+  { baseId: 'nck_immortal_sovereign_necklace', name: '不灭圣链', slot: 'necklace', quality: 'orange', basePower: 590, icon: '📿', affixes: ['hp+800', 'atk+40', 'lifeSteal+10', 'qiRegen+5'], tier: 6, setId: 'immortal_sovereign', setName: '不灭至尊' },
 ];
 
 // ==================== 套装数据 ====================
+// 键为 setId；name 继续用于中文显示。
 // 效果来源：docs/02 §7.8（勇者青铜 / 龙王之怒 / 不灭至尊）。
 // 「精钢」在 §7.8 十套表中没有条目，按 2026-12-28 用户裁定保留本文件原有效果作为过渡口径。
+// 档位按实际件数裁剪：勇者青铜只有 4 件，只保留 2/4 档（原 6 件档不可达，已移除）。
 // effects 字段说明：
 //   atkPct/matkPct 物攻/魔攻加成；defPct 防御加成；hpPct 生命加成；hp 固定生命；
 //   allAttrPct 五维加成（可叠加）；dmgPct 伤害加成；dmgReduce 减伤；
 //   critPct 会心率；critDmgPct 会心伤害；doubleDmgChance 双倍伤害概率；
 //   thornsChance/thornsMult 反弹概率与反弹比例；comboRefineStone 10 连击额外淬炼石。
 export const EQUIP_SETS = {
-  '勇者青铜': {
+  bronze_valor: {
+    id: 'bronze_valor',
     name: '勇者青铜',
     icon: '🛡️',
+    // 4 件套：仅保留 2/4 档
     bonus: {
       2: { desc: '物攻+8%', effects: { atkPct: 0.08 } },
       4: { desc: '防御+12%', effects: { defPct: 0.12 } },
-      6: { desc: '生命+15%，10连击额外+1淬炼石', effects: { hpPct: 0.15, comboRefineStone: 1 } },
     },
   },
-  '精钢': {
+  steel_guard: {
+    id: 'steel_guard',
     name: '精钢',
     icon: '⚔️',
     bonus: {
@@ -140,7 +146,8 @@ export const EQUIP_SETS = {
       6: { desc: '受到攻击时15%概率反弹50%伤害', effects: { thornsChance: 0.15, thornsMult: 0.5 } },
     },
   },
-  '龙王之怒': {
+  dragon_wrath: {
+    id: 'dragon_wrath',
     name: '龙王之怒',
     icon: '🐉',
     bonus: {
@@ -149,7 +156,8 @@ export const EQUIP_SETS = {
       6: { desc: '10%概率触发双倍伤害', effects: { doubleDmgChance: 0.10 } },
     },
   },
-  '不灭至尊': {
+  immortal_sovereign: {
+    id: 'immortal_sovereign',
     name: '不灭至尊',
     icon: '👑',
     bonus: {
@@ -159,6 +167,11 @@ export const EQUIP_SETS = {
     },
   },
 };
+
+// 旧存档/旧代码兼容：中文套装名 → setId
+export const SET_ID_BY_NAME = Object.fromEntries(
+  Object.values(EQUIP_SETS).map(set => [set.name, set.id])
+);
 
 // ==================== 技能数据 ====================
 export const SKILLS = {
@@ -485,25 +498,101 @@ export const SHOP_ITEMS = [
   { id: 'shop_mount_ghost',   name: '鬼马',       icon: '🐎', desc: '坐骑：每日额外+1副本次数',  price: 600,  currency: 'jade', category: 'mount', grant: 'mount_ghost_horse' },
 ];
 
-// ==================== 词条中文名（界面展示用） ====================
-export const AFFIX_LABELS = {
-  atk: '物攻', matk: '魔攻', def: '物防', mdef: '魔防', hp: '生命',
-  crit: '会心率', critDmg: '会心伤害', dmgReduce: '减伤', lifeSteal: '生命偷取', thorns: '反伤',
-  qiRegen: '真气恢复',
-  fireDmg: '火系伤害', iceDmg: '冰系伤害', thunderDmg: '雷系伤害', windDmg: '风系伤害',
-  darkDmg: '暗系伤害', holyDmg: '光系伤害', earthDmg: '土系伤害', waterDmg: '水系伤害', allDmg: '全元素伤害',
-  fireRes: '火系抗性', iceRes: '冰系抗性', thunderRes: '雷系抗性', windRes: '风系抗性',
-  darkRes: '暗系抗性', holyRes: '光系抗性', earthRes: '土系抗性', waterRes: '水系抗性',
-};
-const PCT_AFFIX_KEYS = ['crit', 'critDmg', 'dmgReduce', 'lifeSteal', 'thorns'];
+// ==================== 卓越词条池（docs/02 §7.2 灵韵词条） ====================
+// 掉落时由 loot.js 按 EXCELLENT.DROP_RATES（constants.js）判定是否生成卓越装备，
+// 再从本池随机抽取 1~N 条，实例内以结构化词条 { key, value } 写入 affixes。
+export const EXCELLENT_AFFIX_POOL = [
+  { key: 'critStrike',       name: '会心一击',   min: 5,  max: 15 },
+  { key: 'luckyPower',       name: '幸运之力',   min: 20, max: 50 },
+  { key: 'armorPen',         name: '破甲',       min: 10, max: 30 },
+  { key: 'lifeDrain',        name: '生命汲取',   min: 5,  max: 15 },
+  { key: 'qiCostReduce',     name: '真气回环',   min: 10, max: 25 },
+  { key: 'goldBonus',        name: '铜臭',       min: 15, max: 40 },
+  { key: 'expBonus',         name: '洞察',       min: 10, max: 25 },
+  { key: 'attackSpeed',      name: '迅捷',       min: 5,  max: 15 },
+  { key: 'defPct',           name: '铁壁',       min: 10, max: 25 },
+  { key: 'mdefPct',          name: '魔御',       min: 10, max: 25 },
+  { key: 'hpPct',            name: '不灭',       min: 10, max: 25 },
+  { key: 'rebirthDmgReduce', name: '转生·护体',  min: 5,  max: 15 },
+  { key: 'elemDmgPct',       name: '元素·附魔',  min: 8,  max: 20 },
+];
 
-/** 把 'atk+5' 之类的词条转成中文展示文本；无法解析时原样返回 */
+// ==================== 词条元数据（界面展示用） ====================
+// name：中文名；unit：单位；format：显示格式模板（{value}/{unit} 占位）
+export const AFFIX_META = {
+  atk:        { name: '物攻',         unit: '',  format: '{name} +{value}{unit}' },
+  matk:       { name: '魔攻',         unit: '',  format: '{name} +{value}{unit}' },
+  def:        { name: '物防',         unit: '',  format: '{name} +{value}{unit}' },
+  mdef:       { name: '魔防',         unit: '',  format: '{name} +{value}{unit}' },
+  hp:         { name: '生命',         unit: '',  format: '{name} +{value}{unit}' },
+  crit:       { name: '会心率',       unit: '%', format: '{name} +{value}{unit}' },
+  critDmg:    { name: '会心伤害',     unit: '%', format: '{name} +{value}{unit}' },
+  dmgReduce:  { name: '减伤',         unit: '%', format: '{name} +{value}{unit}' },
+  lifeSteal:  { name: '生命偷取',     unit: '%', format: '{name} +{value}{unit}' },
+  thorns:     { name: '反伤',         unit: '%', format: '{name} +{value}{unit}' },
+  qiRegen:    { name: '真气恢复',     unit: '',  format: '{name} +{value}{unit}' },
+  fireDmg:    { name: '火系伤害',     unit: '%', format: '{name} +{value}{unit}' },
+  iceDmg:     { name: '冰系伤害',     unit: '%', format: '{name} +{value}{unit}' },
+  thunderDmg: { name: '雷系伤害',     unit: '%', format: '{name} +{value}{unit}' },
+  windDmg:    { name: '风系伤害',     unit: '%', format: '{name} +{value}{unit}' },
+  darkDmg:    { name: '暗系伤害',     unit: '%', format: '{name} +{value}{unit}' },
+  holyDmg:    { name: '光系伤害',     unit: '%', format: '{name} +{value}{unit}' },
+  earthDmg:   { name: '土系伤害',     unit: '%', format: '{name} +{value}{unit}' },
+  waterDmg:   { name: '水系伤害',     unit: '%', format: '{name} +{value}{unit}' },
+  allDmg:     { name: '全元素伤害',   unit: '%', format: '{name} +{value}{unit}' },
+  fireRes:    { name: '火系抗性',     unit: '%', format: '{name} +{value}{unit}' },
+  iceRes:     { name: '冰系抗性',     unit: '%', format: '{name} +{value}{unit}' },
+  thunderRes: { name: '雷系抗性',     unit: '%', format: '{name} +{value}{unit}' },
+  windRes:    { name: '风系抗性',     unit: '%', format: '{name} +{value}{unit}' },
+  darkRes:    { name: '暗系抗性',     unit: '%', format: '{name} +{value}{unit}' },
+  holyRes:    { name: '光系抗性',     unit: '%', format: '{name} +{value}{unit}' },
+  earthRes:   { name: '土系抗性',     unit: '%', format: '{name} +{value}{unit}' },
+  waterRes:   { name: '水系抗性',     unit: '%', format: '{name} +{value}{unit}' },
+  // 卓越词条（灵韵词条）
+  critStrike:       { name: '会心一击',     unit: '%', format: '{name} +{value}{unit}' },
+  luckyPower:       { name: '幸运之力',     unit: '%', format: '{name} +{value}{unit}' },
+  armorPen:         { name: '破甲',         unit: '%', format: '{name} +{value}{unit}' },
+  lifeDrain:        { name: '生命汲取',     unit: '%', format: '{name} +{value}{unit}' },
+  qiCostReduce:     { name: '真气回环',     unit: '%', format: '{name} -{value}{unit}' },
+  goldBonus:        { name: '铜臭',         unit: '%', format: '{name} +{value}{unit}' },
+  expBonus:         { name: '洞察',         unit: '%', format: '{name} +{value}{unit}' },
+  attackSpeed:      { name: '迅捷',         unit: '%', format: '{name} +{value}{unit}' },
+  defPct:           { name: '铁壁',         unit: '%', format: '{name} +{value}{unit}' },
+  mdefPct:          { name: '魔御',         unit: '%', format: '{name} +{value}{unit}' },
+  hpPct:            { name: '不灭',         unit: '%', format: '{name} +{value}{unit}' },
+  rebirthDmgReduce: { name: '转生·护体',    unit: '%', format: '{name} -{value}{unit}' },
+  elemDmgPct:       { name: '元素·附魔',    unit: '%', format: '{name} +{value}{unit}' },
+};
+
+// 兼容旧引用：词条 key → 中文名
+export const AFFIX_LABELS = Object.fromEntries(
+  Object.entries(AFFIX_META).map(([key, meta]) => [key, meta.name])
+);
+
+/**
+ * 把词条转成中文展示文本；支持字符串 'atk+5' 与结构化 { key, value }。
+ * 无法解析时原样返回（对象返回 key+value 兜底）。
+ */
 export function formatAffix(affix) {
-  const m = /^([a-zA-Z]+)\+(\d+(?:\.\d+)?)$/.exec(String(affix).trim());
-  if (!m) return String(affix);
-  const name = AFFIX_LABELS[m[1]];
-  if (!name) return String(affix);
-  return `${name} +${m[2]}${PCT_AFFIX_KEYS.includes(m[1]) ? '%' : ''}`;
+  const isObject = !!affix && typeof affix === 'object';
+  let key;
+  let value;
+  if (isObject) {
+    key = affix.key;
+    value = Number(affix.value ?? affix.val);
+  } else {
+    const m = /^([a-zA-Z]+)\+(\d+(?:\.\d+)?)$/.exec(String(affix).trim());
+    if (!m) return String(affix);
+    key = m[1];
+    value = parseFloat(m[2]);
+  }
+  if (!Number.isFinite(value)) return isObject ? `${key}+${affix.value}` : String(affix);
+  const meta = AFFIX_META[key];
+  if (!meta) return isObject ? `${key}+${value}` : String(affix);
+  return meta.format
+    .replace('{name}', meta.name)
+    .replace('{value}', String(value))
+    .replace('{unit}', meta.unit || '');
 }
 
 // ==================== 四职业列表（docs/10 D7：首发只有四职业） ====================

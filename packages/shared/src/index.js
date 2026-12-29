@@ -5,7 +5,7 @@
  */
 export * from './config/constants.js';
 export * from './config/data.js';
-export { computeStats, computePower, equipmentBonuses, setEffects, companionEffects, parseAffix } from './config/balance.mjs';
+export { computeStats, computePower, equipmentBonuses, setEffects, companionEffects, parseAffix, refineMultiplier } from './config/balance.mjs';
 export { PlayerState } from './domain/PlayerState.js';
 export * from './domain/inventory.js';
 export * from './domain/progression.js';
