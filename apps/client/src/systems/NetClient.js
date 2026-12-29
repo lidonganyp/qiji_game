@@ -16,7 +16,9 @@ export class NetClient {
     this.socket = null;
     this.cbs = new Map();
     this.log = [];
+    this.damageLog = [];
     this.maxLog = 800;
+    this.maxDamageLog = 2000;
   }
 
   connect(token) {
@@ -29,6 +31,13 @@ export class NetClient {
       this.socket.on(evt, (payload) => {
         this.log.push({ evt, payload, at: Date.now() });
         if (this.log.length > this.maxLog) this.log.splice(0, this.log.length - this.maxLog);
+        // 伤害事件单独留档：位置广播 10Hz 会快速冲刷通用日志
+        if (evt === EVT.COMBAT_DAMAGE) {
+          this.damageLog.push({ ...payload, at: Date.now() });
+          if (this.damageLog.length > this.maxDamageLog) {
+            this.damageLog.splice(0, this.damageLog.length - this.maxDamageLog);
+          }
+        }
         this.dispatch(evt, payload);
       });
     });
@@ -72,8 +81,9 @@ export class NetClient {
     });
   }
 
-  /** 测试辅助：按事件名取日志 */
+  /** 测试辅助：按事件名取日志（combat:damage 使用独立不裁剪留档） */
   eventsOf(evt) {
+    if (evt === EVT.COMBAT_DAMAGE) return this.damageLog;
     return this.log.filter(e => e.evt === evt).map(e => e.payload);
   }
 

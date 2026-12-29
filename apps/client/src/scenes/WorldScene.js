@@ -622,6 +622,7 @@ export default class WorldScene extends Phaser.Scene {
     let bestDist = range;
     this.entities.forEach(entry => {
       if (entry.data.kind !== 'monster') return;
+      if ((entry.data.hp ?? 1) <= 0) return; // 跳过已死亡待淡出的怪
       const d = Math.hypot(entry.sprite.x - this.selfSprite.x, entry.sprite.y - this.selfSprite.y);
       if (d < bestDist) {
         best = entry;

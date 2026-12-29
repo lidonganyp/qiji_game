@@ -131,7 +131,10 @@ export class Room {
 
     // 地面物品过期
     this.loot.forEach((g, id) => {
-      if (now > g.expireAt) this.loot.delete(id);
+      if (now > g.expireAt) {
+        this.loot.delete(id);
+        this.emit(EVT.LOOT_DESPAWN, { id, byPlayerId: null });
+      }
     });
   }
 

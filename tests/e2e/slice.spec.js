@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const {
   bootToWorld, snapshot, stats, approachNearestMonster,
-  waitForOwnDamage, killUntilLoot, walkToAndPickup, collectErrors,
+  killUntilLoot, walkToAndPickup, collectErrors,
 } = require('./helpers');
 
 test.describe.configure({ mode: 'serial' });
@@ -82,20 +82,47 @@ test.describe('切片：登录 / 移动 / 战斗 / 资产 / 存档', () => {
     }
   });
 
-  test('4. 攻击怪物：客户端飘字 === 服务端 combat:damage.amount', async ({ page }) => {
+  test('4. 伤害飘字 === 服务端 combat:damage.amount（连续 20 次：自己造成 + 自己受到）', async ({ page }) => {
+    test.setTimeout(150000);
     await bootToWorld(page);
-    await approachNearestMonster(page);
-    for (let i = 0; i < 3; i++) {
-      const hit = await waitForOwnDamage(page);
-      const client = await page.evaluate((targetId) => {
-        const list = window.__qiji.getSnapshot().damage.filter(d => d.targetId === targetId);
-        return list[list.length - 1] || null;
-      }, hit.targetId);
-      expect(client, '客户端未显示伤害数字').toBeTruthy();
-      expect(client.amount).toBe(hit.amount);
-      expect(client.crit).toBe(hit.crit);
+    const displayed = () => page.evaluate(() => {
+      const w = window.__qiji.world;
+      return window.__qiji.getDamageLog().filter(e => e.sourceId === w.selfId || e.targetId === w.selfId).length;
+    });
+
+    const deadline = Date.now() + 90000;
+    while (Date.now() < deadline && (await displayed()) < 20) {
+      await approachNearestMonster(page);
       await page.waitForTimeout(900);
     }
+
+    const check = await page.evaluate(() => {
+      const w = window.__qiji.world;
+      const visible = window.__qiji.getDamageLog().filter(e => e.sourceId === w.selfId || e.targetId === w.selfId);
+      const client = window.__qiji.getSnapshot().damage;
+      const n = Math.min(visible.length, client.length, 20);
+      const pairs = [];
+      for (let i = 0; i < n; i++) {
+        const srv = visible[visible.length - n + i];
+        const cli = client[client.length - n + i];
+        pairs.push({
+          srvAmount: srv.amount,
+          cliAmount: cli.amount,
+          critMatch: srv.crit === cli.crit,
+          targetMatch: srv.targetId === cli.targetId,
+        });
+      }
+      return { totalServer: visible.length, totalClient: client.length, pairs };
+    });
+
+    expect(check.totalServer, '可见伤害事件不足 20 次').toBeGreaterThanOrEqual(20);
+    expect(check.totalClient).toBeGreaterThanOrEqual(20);
+    expect(check.pairs.length).toBe(20);
+    check.pairs.forEach((p, i) => {
+      expect(p.cliAmount, `第 ${i + 1} 次飘字与服务端不一致`).toBe(p.srvAmount);
+      expect(p.critMatch).toBe(true);
+      expect(p.targetMatch).toBe(true);
+    });
   });
 
   test('5. 击杀 → 掉落 → 拾取 → 背包 +1', async ({ page }) => {

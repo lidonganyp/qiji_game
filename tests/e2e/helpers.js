@@ -44,7 +44,7 @@ async function approachNearestMonster(page) {
     const m = w.entities.get(window.__qijiTarget);
     if (!m || !m.sprite) return false;
     return Math.hypot(m.sprite.x - w.selfSprite.x, m.sprite.y - w.selfSprite.y) <= 110;
-  }, null, { timeout: 20000 }).catch(() => {});
+  }, null, { timeout: 8000 }).catch(() => {});
   await page.evaluate(() => {
     const w = window.__qiji.world;
     w.setTarget(window.__qijiTarget);
@@ -53,12 +53,16 @@ async function approachNearestMonster(page) {
   return true;
 }
 
-/** 等待一条"自己造成"的 combat:damage，并返回该事件 */
+/** 等待一条新的"自己造成"的 combat:damage，并返回该事件 */
 async function waitForOwnDamage(page, timeout = 20000) {
-  await page.waitForFunction(() => {
+  const before = await page.evaluate(() => {
     const w = window.__qiji.world;
-    return window.__qiji.getDamageLog().some(e => e.sourceId === w.selfId);
-  }, null, { timeout });
+    return window.__qiji.getDamageLog().filter(e => e.sourceId === w.selfId).length;
+  });
+  await page.waitForFunction((n) => {
+    const w = window.__qiji.world;
+    return window.__qiji.getDamageLog().filter(e => e.sourceId === w.selfId).length > n;
+  }, before, { timeout });
   return page.evaluate(() => {
     const w = window.__qiji.world;
     const list = window.__qiji.getDamageLog().filter(e => e.sourceId === w.selfId);
