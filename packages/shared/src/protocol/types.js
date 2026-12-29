@@ -20,6 +20,7 @@
  * @typedef {{ accepted: boolean, cooldownMs?: number, reason?: string }} CombatAttackAck
  * @typedef {{ sourceId: string, targetId: string, amount: number, crit: boolean,
  *   elementMult: number, hpAfter: number, maxHp: number, t: number }} CombatDamagePayload
+ * @typedef {{ sourceId: string, targetId: string, dir: string, t: number }} CombatActionPayload
  * @typedef {{ targetId: string, killerId: string, exp: number, gold: number, kind: string }} CombatDeathPayload
  * @typedef {{ id: string, item: object, x: number, y: number, ownerId: number, expireAt: number,
  *   protectUntil: number }} LootSpawnPayload

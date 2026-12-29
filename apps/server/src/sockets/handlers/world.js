@@ -111,6 +111,7 @@ export function registerWorldHandlers(socket, world, io) {
 
       socket.join(room.id);
       socket.data.roomId = room.id;
+      socket.data.joined = true;
       presenceRepo.setOnline(userId, true, room.mapId);
       io.to(room.id).emit(EVT.ONLINE_COUNT, { n: room.onlineCount() });
 
@@ -142,6 +143,8 @@ export function registerWorldHandlers(socket, world, io) {
       io.to(world.room.id).emit(EVT.ONLINE_COUNT, { n: world.room.onlineCount() });
     }
     socket.leave(world.room.id);
+    socket.data.roomId = null;
+    socket.data.joined = false;
     presenceRepo.setOnline(socket.data.userId, false, world.room.mapId);
     cb({ ok: true });
   });
@@ -153,6 +156,9 @@ export function registerWorldHandlers(socket, world, io) {
   socket.on(EVT.MOVE_INPUT, (payload) => {
     const player = playerOf(socket, world);
     if (!player || player.state.isDead) return;
+    // 重连握手（room:join）完成前丢弃移动输入：避免断线期间客户端缓存的
+    // move:input 在重连瞬间被服务端接受，造成位置漂移（issue #2）。
+    if (!socket.data.joined || !player.online || player.socketId !== socket.id) return;
     const x = Number(payload?.x);
     const y = Number(payload?.y);
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
@@ -192,5 +198,5 @@ export function handleDisconnect(socket, world, io) {
     console.warn('[socket] 断线落库失败：', err.message);
   }
   presenceRepo.setOnline(player.userId, false, world.room.mapId);
-  io.to(world.room.id).emit(EVT.ONLINE_COUNT, { n: world.room.players.size });
+  io.to(world.room.id).emit(EVT.ONLINE_COUNT, { n: world.room.onlineCount() });
 }

@@ -38,10 +38,28 @@ test.describe('切片：双人联机', () => {
     }, { id: idA, y: beforeY }, { timeout: 8000 });
 
     // A 攻击：B 收到 combat:damage 广播
+    // 先挂远端动作记录器，验证 B 能看到 A 的攻击动画（issue #1）
+    await pageB.evaluate(() => {
+      window.__remoteAttacks = [];
+      window.__qiji.world.net.on('combat:action', (p) => {
+        const entry = window.__qiji.world.entities.get(p.sourceId);
+        window.__remoteAttacks.push({ sourceId: p.sourceId, dir: p.dir, anim: entry?.animKey || null });
+      });
+    });
     await approachNearestMonster(pageA);
     await pageB.waitForFunction((id) => {
       return window.__qiji.net.eventsOf('combat:damage').some(e => e.sourceId === id);
     }, idA, { timeout: 20000 });
+
+    const remoteAttacks = await pageB.evaluate(() => window.__remoteAttacks);
+    const action = remoteAttacks.find(e => e.sourceId === idA);
+    expect(action, 'B 未收到 A 的 combat:action').toBeTruthy();
+    expect(action.anim || '', 'B 的 A 角色未播放攻击动画').toContain('/attack');
+
+    // 攻击动作结束后回到 idle/walk，不会卡在 attack 帧
+    await pageB.waitForTimeout(800);
+    const animAfter = await pageB.evaluate((id) => window.__qiji.world.entities.get(id)?.animKey || '', idA);
+    expect(animAfter).not.toContain('/attack');
 
     // A 的伤害数字不出现在 B 的界面上（B 自己被打的数字允许存在）
     const bDamage = await pageB.evaluate(() => window.__qiji.getSnapshot().damage);
@@ -98,6 +116,24 @@ test.describe('切片：双人联机', () => {
     expect(allowed.ok, `${JSON.stringify(allowed)} ${JSON.stringify(ownerInfo)}`).toBe(true);
 
     await ctxA.close();
+    await ctxB.close();
+  });
+
+  test('11. A 关闭页面后 B 看到的在线人数降为 1（不含断线宽限玩家）', async ({ browser }) => {
+    const ctxA = await browser.newContext();
+    const ctxB = await browser.newContext();
+    const pageA = await ctxA.newPage();
+    const pageB = await ctxB.newPage();
+
+    await bootToWorld(pageA, { name: '离线者' });
+    await bootToWorld(pageB, { name: '留守者' });
+
+    const online = () => pageB.evaluate(() => Number(document.querySelector('[data-testid="online-count"]').textContent));
+    await expect.poll(online, { timeout: 10000 }).toBe(2);
+
+    await ctxA.close();
+
+    await expect.poll(online, { timeout: 15000 }).toBe(1);
     await ctxB.close();
   });
 });

@@ -17,6 +17,9 @@ backups/
 playwright-report/
 test-results/
 
+# 本地工具目录（附件只读挂载）
+.trae/
+
 # IDE
 .idea/
 .vscode/

@@ -36,6 +36,7 @@ export default class WorldScene extends Phaser.Scene {
     this.lastDir = 'down';
     this.localMoving = false;
     this.wasMoving = false;
+    this.inputBlocked = false; // 断线→重连快照同步完成前暂停本机移动
   }
 
   create() {
@@ -228,6 +229,7 @@ export default class WorldScene extends Phaser.Scene {
     const net = this.net;
     net.on(EVT.WORLD_MOVE, (payload) => this.applyMoveBatch(payload));
     net.on(EVT.WORLD_CORRECT, (payload) => this.applyCorrection(payload));
+    net.on(EVT.COMBAT_ACTION, (payload) => this.playRemoteAttack(payload));
     net.on(EVT.COMBAT_DAMAGE, (payload) => this.applyDamage(payload));
     net.on(EVT.COMBAT_DEATH, (payload) => this.applyDeath(payload));
     net.on(EVT.LOOT_SPAWN, (payload) => this.addGroundItem(payload));
@@ -241,13 +243,29 @@ export default class WorldScene extends Phaser.Scene {
       this.hud.setSaveStatus(`已存档 ${new Date(payload.at).toLocaleTimeString('zh-CN', { hour12: false })}`, '#6faf7f');
     });
     net.on(EVT.ONLINE_COUNT, (payload) => this.hud.setOnline(payload.n));
-    net.on('__disconnect', () => this.hud.setSaveStatus('连接断开，自动重连中…', '#f08a4a'));
+    net.on('__disconnect', () => {
+      // 断线即冻结本机移动：清空路径/目标，避免断线期间继续本地寻路造成漂移
+      this.pauseInput();
+      this.hud.setSaveStatus('连接断开，自动重连中…', '#f08a4a');
+    });
     net.on('__connect', () => {
       if (this.ready) {
         this.hud.setSaveStatus('已重连，正在同步…', '#8fb8f0');
         this.joinRoom(true);
       }
     });
+  }
+
+  /** 暂停输入并清空本地寻路状态（断线 / 同步中） */
+  pauseInput() {
+    this.inputBlocked = true;
+    this.path = [];
+    this.pathTarget = null;
+    this.targetId = null;
+    this.pendingPickup = null;
+    this.localMoving = false;
+    this.wasMoving = false;
+    if (this.selfSprite) this.playState('idle');
   }
 
   async joinRoom(rejoin = false) {
@@ -289,6 +307,11 @@ export default class WorldScene extends Phaser.Scene {
     ack.groundItems.forEach(g => this.addGroundItem(g));
 
     this.ready = true;
+    // 以服务端快照为准：清空本地路径并恢复输入（重连握手完成）
+    this.path = [];
+    this.pathTarget = null;
+    this.wasMoving = false;
+    this.inputBlocked = false;
     this.hud.setSaveStatus(rejoin ? '已回到地图' : '已连接', '#6faf7f');
   }
 
@@ -475,6 +498,38 @@ export default class WorldScene extends Phaser.Scene {
     if (ui?.showDamage) ui.showDamage(x, y, amount, crit);
   }
 
+  dirTo(a, b) {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left';
+    return dy > 0 ? 'down' : 'up';
+  }
+
+  attackAnimDuration(data) {
+    const def = data.kind === 'player'
+      ? manifest.characters.find(c => c.key === this.charKey(data.classId || 'sword'))
+      : this.monsterDef(data.name);
+    const spec = def?.anims?.attack;
+    return spec ? Math.round((spec.frames / spec.fps) * 1000) : 400;
+  }
+
+  /** 远端玩家攻击动作：只播表现，不参与伤害计算（伤害仍以 combat:damage 为准） */
+  playRemoteAttack({ sourceId, targetId, dir }) {
+    if (!sourceId || sourceId === this.selfId) return;
+    const entry = this.entities.get(sourceId);
+    if (!entry?.sprite) return;
+    const target = this.entities.get(targetId);
+    const face = dir || (target?.sprite ? this.dirTo(entry.sprite, target.sprite) : entry.data.dir) || 'down';
+    entry.data.dir = face;
+    entry.data.moving = false;
+    entry.attackUntil = this.time.now + this.attackAnimDuration(entry.data);
+    const animKey = `${this.spriteKeyOf(entry.data)}/${face}/attack`;
+    if (this.anims.exists(animKey)) {
+      entry.animKey = animKey;
+      entry.sprite.play(animKey, true);
+    }
+  }
+
   /* ============================== 主循环 ============================== */
 
   update(time, delta) {
@@ -490,7 +545,8 @@ export default class WorldScene extends Phaser.Scene {
     if (this.keys.down.isDown || this.keys.down2.isDown) dy += 1;
 
     let moving = false;
-    if (dx !== 0 || dy !== 0) {
+    const blocked = this.inputBlocked;
+    if (!blocked && (dx !== 0 || dy !== 0)) {
       this.path = [];
       this.pathTarget = null;
       const len = Math.hypot(dx, dy) || 1;
@@ -503,7 +559,7 @@ export default class WorldScene extends Phaser.Scene {
       this.setDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
       this.playState('walk');
       this.localMoving = true;
-    } else if (this.path.length > 0) {
+    } else if (!blocked && this.path.length > 0) {
       const next = this.path[0];
       const ddx = next.x - this.selfSprite.x;
       const ddy = next.y - this.selfSprite.y;
@@ -542,7 +598,7 @@ export default class WorldScene extends Phaser.Scene {
     this.selfSprite.setDepth(this.selfSprite.y + 1); // 同 y 时玩家画在怪物/他人之上
 
     // 位置上报 10Hz；停止移动时补发一帧，避免服务端保留旧位置
-    if ((moving || (this.wasMoving && !moving) || this.localMoving) && time - this.lastInputSent >= 100) {
+    if (!blocked && (moving || (this.wasMoving && !moving) || this.localMoving) && time - this.lastInputSent >= 100) {
       this.lastInputSent = time;
       this.net.emit(EVT.MOVE_INPUT, {
         x: Math.round(this.selfSprite.x),
@@ -554,7 +610,7 @@ export default class WorldScene extends Phaser.Scene {
     this.wasMoving = moving;
 
     // 自动攻击（800ms 一次，数值由服务端裁决）
-    if (this.targetId) {
+    if (!blocked && this.targetId) {
       const target = this.entities.get(this.targetId);
       if (!target?.sprite) {
         this.targetId = null;
@@ -572,7 +628,7 @@ export default class WorldScene extends Phaser.Scene {
           this.net.emit(EVT.COMBAT_ATTACK, { targetId: this.targetId });
         }
       }
-    } else if (Phaser.Input.Keyboard.JustDown(this.keys.space)) {
+    } else if (!blocked && Phaser.Input.Keyboard.JustDown(this.keys.space)) {
       const nearest = this.nearestMonster(320);
       if (nearest) this.setTarget(nearest.data.id);
     }
@@ -584,6 +640,9 @@ export default class WorldScene extends Phaser.Scene {
       entry.sprite.x += (entry.target.x - entry.sprite.x) * alpha;
       entry.sprite.y += (entry.target.y - entry.sprite.y) * alpha;
       entry.sprite.setDepth(entry.sprite.y);
+      // 远端攻击动作播放期间不被 idle/walk 覆盖
+      if (entry.attackUntil && time < entry.attackUntil) return;
+      if (entry.attackUntil) entry.attackUntil = 0;
       const animKey = `${this.spriteKeyOf(entry.data)}/${entry.data.dir || 'down'}/${entry.data.moving ? 'walk' : 'idle'}`;
       if (entry.animKey !== animKey && this.anims.exists(animKey)) {
         entry.animKey = animKey;

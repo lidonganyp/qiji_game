@@ -17,6 +17,8 @@ export const EVT = {
   WORLD_CORRECT: 'world:correct',
   // 战斗
   COMBAT_ATTACK: 'combat:attack',
+  // S→C：攻击动作广播（只驱动远端表现，伤害仍以 combat:damage 为准）
+  COMBAT_ACTION: 'combat:action',
   COMBAT_DAMAGE: 'combat:damage',
   COMBAT_DEATH: 'combat:death',
   // 掉落与拾取

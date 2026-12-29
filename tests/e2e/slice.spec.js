@@ -192,25 +192,45 @@ test.describe('切片：登录 / 移动 / 战斗 / 资产 / 存档', () => {
     expect(after.self.y).toBeGreaterThan(0);
   });
 
-  test('8. 断网 3 秒自动重连，位置与背包不丢失', async ({ page }) => {
+  test('8. 真实断开 WebSocket 5 秒后重连，位置不漂移且进度保持', async ({ page }) => {
     await bootToWorld(page);
     const before = await snapshot(page);
     const beforeStats = await stats(page);
 
-    await page.context().setOffline(true);
-    await page.waitForTimeout(3000);
-    await page.context().setOffline(false);
+    // 真实断开传输层（非 context.setOffline 假断网）：下一次自动重连延迟 5s
+    await page.evaluate(() => {
+      const socket = window.__qiji.net.socket;
+      socket.io.reconnectionDelay(5000);
+      socket.io.reconnectionDelayMax(5000);
+      socket.io.engine.transport.close();
+    });
+    await page.waitForFunction(() => window.__qiji.net.socket.connected === false, null, { timeout: 10000 });
 
-    await page.waitForFunction(() => window.__qiji.net.connected === true, null, { timeout: 30000 });
+    // 断线期间继续请求寻路：旧实现在本地继续移动并缓存 move:input，重连后造成漂移
+    await page.evaluate(() => {
+      const w = window.__qiji.world;
+      w.moveTo(w.selfSprite.x + 600, w.selfSprite.y);
+    });
+    await page.waitForTimeout(5200);
+
+    await page.waitForFunction(() => window.__qiji.net.socket.connected === true, null, { timeout: 30000 });
     await page.waitForFunction(() => window.__qiji.getSnapshot().ready === true, null, { timeout: 20000 });
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(1000);
 
     const after = await snapshot(page);
     const afterStats = await stats(page);
     expect(afterStats.level).toBe(beforeStats.level);
     expect(after.self.inventory.length).toBe(before.self.inventory.length);
-    // grace 内重连回到原位置（允许插值误差）
+    // 客户端位置以 room:join 快照为准，不应因断线期间的本地寻路/缓存输入而漂移
     expect(Math.hypot(after.self.x - before.self.x, after.self.y - before.self.y)).toBeLessThan(120);
+    // 服务端广播位置与客户端一致（无未纠正的漂移）
+    const serverSelf = await page.evaluate((id) => {
+      const batches = window.__qiji.net.eventsOf('world:move');
+      const last = batches[batches.length - 1];
+      return last?.entities?.find(e => e.id === id) || null;
+    }, after.selfId);
+    expect(serverSelf, '未收到重连后的位置广播').toBeTruthy();
+    expect(Math.hypot(serverSelf.x - after.self.x, serverSelf.y - after.self.y)).toBeLessThan(30);
   });
 
   test('9. 断线超过宽限期后重开：回到出生点并满血', async ({ page, context }) => {

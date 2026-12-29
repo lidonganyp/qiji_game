@@ -33,6 +33,14 @@ export function playerAttack(room, player, targetId) {
   target.hp = Math.max(0, target.hp - hit.amount);
   if (!target.firstHitUserId) target.firstHitUserId = player.userId;
 
+  // 攻击动作广播：仅驱动远端动画，伤害数值仍由 combat:damage 决定
+  room.emit(EVT.COMBAT_ACTION, {
+    sourceId: player.id,
+    targetId: target.id,
+    dir: player.dir,
+    t: now,
+  });
+
   room.emit(EVT.COMBAT_DAMAGE, {
     sourceId: player.id, targetId: target.id, amount: hit.amount, crit: hit.crit,
     elementMult: hit.elementMult, hpAfter: target.hp, maxHp: target.maxHp, t: now,
