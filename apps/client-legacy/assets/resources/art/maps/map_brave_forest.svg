@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="PLACEHOLDER map_brave_forest">
-  <rect width="1280" height="720" fill="#0d0f18"/>
-  <rect x="76.8" y="43.199999999999996" width="1126.4" height="633.6" rx="57.6" fill="#161a26" stroke="#4ad8ff" stroke-width="8"/>
-  <circle cx="640.0" cy="316.8" r="158.4" fill="none" stroke="#4ad8ff" stroke-width="9"/>
-  <path d="M 539.2 316.8 L 740.8 316.8" stroke="#4ad8ff" stroke-width="8"/>
-  <path d="M 640.0 216.0 L 640.0 417.6" stroke="#4ad8ff" stroke-width="8"/>
-  <text x="640.0" y="518.4" fill="#ffc832" font-family="monospace" font-size="39" text-anchor="middle">PLACEHOLDER / SVG</text>
-  <text x="640.0" y="568.4" fill="#8c96ac" font-family="monospace" font-size="28" text-anchor="middle">map_brave_forest</text>
-</svg>

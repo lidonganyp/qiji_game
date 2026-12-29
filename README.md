@@ -11,14 +11,11 @@
 qiji/
 ├── apps/
 │   ├── client/           # V2 客户端：Phaser 3.90 + Vite 5 + DOM HUD
-│   ├── client-legacy/    # 旧 PixiJS 客户端（冻结，仅修阻断性 bug）
 │   └── server/           # Express 5 + Socket.IO 4 + better-sqlite3
 ├── packages/shared/      # 数值/规则/协议（前后端同一份，禁依赖渲染层）
 ├── tests/
-│   ├── e2e/              # V2 切片用例（Playwright）
-│   └── e2e-legacy/       # 旧版 38 条回归用例（Playwright）
+│   └── e2e/              # V2 切片用例（Playwright）
 ├── scripts/              # 素材生成 / 素材同步 / 本地开发启动
-├── server.js             # 兼容入口（旧用例 `node server.js`，内部加载 apps/server）
 └── docs/                 # 文档
 ```
 
@@ -52,13 +49,6 @@ npm run build
 npm start            # http://localhost:3001
 ```
 
-旧版客户端（回归用）：
-
-```bash
-npm run dev:legacy   # http://localhost:8080
-npm run build:legacy # 产物 apps/client-legacy/dist
-```
-
 ## 环境变量
 
 复制 `.env.example` 参考。常用：
@@ -83,7 +73,6 @@ npm run db:checkpoint   # wal_checkpoint(TRUNCATE)，退出/运维时清理 WAL
 
 ```bash
 npm test                # V2 切片用例（自带测试库 3311 + 客户端 8081）
-npm run test:legacy     # 旧版 38 条回归用例（需先 npm run build:legacy）
 ```
 
 ## 素材与换皮
@@ -98,4 +87,4 @@ npm run test:legacy     # 旧版 38 条回归用例（需先 npm run build:legac
 - 仅本机运行，未做公网部署与 HTTPS/反代配置。
 - 单地图、单房间；不做交易/组队/行会/副本/世界 BOSS/转生/淬炼/商店/排行榜与聊天 UI/多地图/触屏/支付。
 - 同一账号开两个标签页会共享同一角色实体（服务端按 userId 唯一），不会断线但会互相覆盖位置。
-- 旧客户端仍保留 `/api/register`、`/api/login`、`/api/save`、社交 socket 事件，仅作回归兜底。
+- 服务端仍保留 `/api/register`、`/api/login`、`/api/save` 与社交 socket 事件（组队 / 交易 / 通知），切片未做对应 UI。

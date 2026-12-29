@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import fs from 'node:fs';
-import { CLIENT_DIST, LEGACY_DIST } from '../config.js';
+import { CLIENT_DIST } from '../config.js';
 import { authRoutes } from './routes/auth.js';
 import { saveRoutes } from './routes/save.js';
 import { profileRoutes } from './routes/profile.js';
@@ -29,9 +29,8 @@ export function createApp({ io }) {
 
   app.get('/api/health', (req, res) => res.json({ ok: true, protocol: 2 }));
 
-  // 静态托管：优先新客户端产物；旧客户端产物作为回归兜底（不覆盖新客户端同名文件）
+  // 静态托管：客户端构建产物
   if (fs.existsSync(CLIENT_DIST)) app.use(express.static(CLIENT_DIST));
-  if (fs.existsSync(LEGACY_DIST)) app.use(express.static(LEGACY_DIST));
 
   app.use((err, req, res, next) => {
     console.error('[http] 未捕获错误：', err);
