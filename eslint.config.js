@@ -18,7 +18,6 @@ module.exports = [
       'tests/reports/**',
       'tests/screenshots/**',
       '.tmp/**',
-      '2026-11-01/**',
       '**/*.min.js',
     ],
   },
