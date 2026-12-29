@@ -3,6 +3,7 @@ import manifest from './assets/manifest.json';
 import { NetClient } from './systems/NetClient.js';
 import { session } from './core/session.js';
 import { Hud } from './ui/hud.js';
+import { makeDebugItem, buildDebugTestEquipment } from './ui/equipmentDebug.js';
 import BootScene from './scenes/BootScene.js';
 import PreloadScene from './scenes/PreloadScene.js';
 import AuthScene from './scenes/AuthScene.js';
@@ -51,6 +52,25 @@ window.__qiji = {
   getSnapshot() {
     const world = game.scene.getScene('World');
     return world?.snapshot?.() || null;
+  },
+  getRevealState() {
+    const ui = game.scene.getScene('UIScene');
+    return ui?.revealDebugState?.() || null;
+  },
+  /** 仅测试/验收入口：不落库、无用户可见淬炼系统 */
+  debug: {
+    makeItem(baseId, opts) {
+      return makeDebugItem(baseId, opts);
+    },
+    grantRefineTestEquipment(opts = {}) {
+      const items = buildDebugTestEquipment(opts);
+      hud.debugInject(items);
+      return items;
+    },
+    injectTestEquipment(items = []) {
+      hud.debugInject(items);
+      return hud.equipment.slice();
+    },
   },
 };
 

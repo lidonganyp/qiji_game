@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import manifest from '../assets/manifest.json';
+import { setIconAtlasData } from '../ui/iconAtlas.js';
 
 /** 帧尺寸/帧数一律来自 manifest，代码不硬编码（换皮只换图集与 manifest） */
 export default class PreloadScene extends Phaser.Scene {
@@ -30,7 +31,18 @@ export default class PreloadScene extends Phaser.Scene {
     });
     if (manifest.ui?.icons) {
       this.load.atlas(manifest.ui.icons.key, manifest.ui.icons.atlas, manifest.ui.icons.data);
+      // DOM 图标复用同一图集：加载帧矩形 JSON，供 HUD 用 CSS background 定位
+      if (manifest.ui.icons.data) this.load.json('ui_icons_meta', manifest.ui.icons.data);
     }
+    // P1 特效精灵表（爆发 / 套装环）：帧尺寸、帧数、fps 全部来自 manifest
+    const fx = manifest.ui?.fx;
+    (fx?.spritesheets || []).forEach((sheet) => {
+      this.load.spritesheet(sheet.key, sheet.url || sheet.atlas, {
+        frameWidth: sheet.frameW,
+        frameHeight: sheet.frameH,
+        endFrame: Math.max(0, (sheet.frames || 1) - 1),
+      });
+    });
     // ui.equipment 目前只有帧名映射；若后续 manifest 提供装备图集则按需加载
     const equipmentUi = manifest.ui?.equipment;
     if (equipmentUi?.atlas && equipmentUi?.data) {
@@ -60,6 +72,29 @@ export default class PreloadScene extends Phaser.Scene {
         });
       });
     });
+
+    // fx spritesheets 动画（ADD 混合在创建精灵时按 manifest 设置）
+    const fx = manifest.ui?.fx;
+    (fx?.spritesheets || []).forEach((sheet) => {
+      const animKey = sheet.animKey || sheet.key;
+      if (this.anims.exists(animKey)) return;
+      this.anims.create({
+        key: animKey,
+        frames: this.anims.generateFrameNumbers(sheet.key, {
+          start: 0,
+          end: Math.max(0, (sheet.frames || 1) - 1),
+        }),
+        frameRate: sheet.fps || sheet.frameRate || fx.fps || 15,
+        repeat: sheet.repeat ?? 0,
+      });
+    });
+
+    const iconsMeta = this.cache.json.get('ui_icons_meta');
+    if (iconsMeta) {
+      setIconAtlasData(iconsMeta);
+      this.registry.get('hud')?.onIconAtlasReady?.();
+    }
+
     document.getElementById('loading')?.classList.add('hidden');
     this.scene.start('Auth');
   }

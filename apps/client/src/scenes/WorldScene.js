@@ -4,6 +4,10 @@ import manifest from '../assets/manifest.json';
 import { session } from '../core/session.js';
 import { EVT, CORRECT_REASON, DEFAULT_MAP_ID } from '@qiji/shared/protocol';
 import { REALTIME } from '@qiji/shared/config/constants.js';
+import {
+  equipFrameOf, displayItemName, itemNameColor, isExcellentItem,
+  excellentBadgeFrame, refineTier,
+} from '../ui/equipmentUi.js';
 
 
 /**
@@ -37,6 +41,11 @@ export default class WorldScene extends Phaser.Scene {
     this.localMoving = false;
     this.wasMoving = false;
     this.inputBlocked = false; // 断线→重连快照同步完成前暂停本机移动
+    this.refineAura = null;
+    this.refineAuraParticles = [];
+    this.refineAuraLevel = 0;
+    this.refineAuraTier = 'none';
+    this.lastSetRing = null;
   }
 
   create() {
@@ -51,6 +60,7 @@ export default class WorldScene extends Phaser.Scene {
 
     hud.show();
     hud.setName(session.displayName || session.snapshot?.displayName || '无名侠客');
+    this.bindHudHooks();
     if (session.snapshot) {
       hud.setInventory(session.snapshot.inventory || []);
       hud.updateStats({
@@ -232,7 +242,7 @@ export default class WorldScene extends Phaser.Scene {
     net.on(EVT.COMBAT_ACTION, (payload) => this.playRemoteAttack(payload));
     net.on(EVT.COMBAT_DAMAGE, (payload) => this.applyDamage(payload));
     net.on(EVT.COMBAT_DEATH, (payload) => this.applyDeath(payload));
-    net.on(EVT.LOOT_SPAWN, (payload) => this.addGroundItem(payload));
+    net.on(EVT.LOOT_SPAWN, (payload) => this.addGroundItem(payload, true));
     net.on(EVT.LOOT_DESPAWN, (payload) => this.removeGroundItem(payload.id));
     net.on(EVT.PLAYER_STATS, (payload) => {
       session.stats = payload;
@@ -304,7 +314,7 @@ export default class WorldScene extends Phaser.Scene {
       this.upsertEntity(p);
     });
     ack.monsters.forEach(m => this.upsertEntity(m));
-    ack.groundItems.forEach(g => this.addGroundItem(g));
+    ack.groundItems.forEach(g => this.addGroundItem(g, false));
 
     this.ready = true;
     // 以服务端快照为准：清空本地路径并恢复输入（重连握手完成）
@@ -445,30 +455,269 @@ export default class WorldScene extends Phaser.Scene {
     }
   }
 
-  addGroundItem(payload) {
+  bindHudHooks() {
+    this.hud.onEquipmentChanged = (equipment) => this.updateRefineAura(equipment);
+    this.hud.onSetActivated = (info) => this.playSetRing(info);
+  }
+
+  /**
+   * 世界地面掉落：Container（ADD 地面环 + 品质光柱 + 图标 + 名称 + 粒子），
+   * 保留点击拾取热区与 data 字段（id/kind/item/quality/fx），精灵统一整数 2 倍缩放。
+   */
+  addGroundItem(payload, announce = false) {
+    if (!payload?.item) return;
     if (this.lootSprites.has(payload.id)) return;
-    const slot = payload.item?.slot;
-    const icon = manifest.ui.icons;
-    const frame = icon.names.includes(slot) ? slot : icon.names[0];
-    const sprite = this.add.sprite(payload.x, payload.y, icon.key, frame);
-    sprite.setOrigin(0.5, 0.85);
-    sprite.setScale(0.75);
-    sprite.setDepth(payload.y);
-    sprite.setData('id', payload.id);
-    sprite.setData('kind', 'loot');
-    sprite.setInteractive({ useHandCursor: true });
-    this.tweens.add({ targets: sprite, y: payload.y - 3, duration: 700, yoyo: true, repeat: -1 });
-    this.lootSprites.set(payload.id, sprite);
+    const item = payload.item;
+    const fx = manifest.ui.fx;
+    const iconKey = manifest.ui.icons.key;
+    const dropFx = fx.dropFx?.[item.quality] || null;
+    const iconFrame = equipFrameOf(item, manifest);
+    const container = this.add.container(payload.x, payload.y);
+    container.setDepth(payload.y);
+    container.setData('id', payload.id);
+    container.setData('kind', 'loot');
+    container.setData('item', item);
+    container.setData('quality', item.quality);
+    container.setData('fx', {
+      ring: !!dropFx,
+      pillar: !!dropFx,
+      icon: !!iconFrame,
+      name: true,
+      scale: 2,
+    });
+
+    if (dropFx) {
+      const ring = this.add.sprite(0, 2, iconKey, dropFx.ringFrame);
+      ring.setOrigin(0.5, 0.5).setScale(2).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.9);
+      ring.setData('fxKind', 'ring');
+      container.add(ring);
+
+      const pillar = this.add.sprite(0, 8, iconKey, dropFx.pillarFrame);
+      pillar.setOrigin(0.5, 1).setScale(2).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.85);
+      pillar.setData('fxKind', 'pillar');
+      container.add(pillar);
+
+      const particleFrames = [fx.frames?.starParticle, fx.frames?.sparkParticle].filter(Boolean);
+      particleFrames.forEach((frame, idx) => {
+        for (let i = 0; i < 2; i += 1) {
+          const dot = this.add.sprite(-14 + i * 24 + idx * 5, -20 - i * 26, iconKey, frame);
+          dot.setOrigin(0.5, 0.5).setScale(2).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.35);
+          dot.setData('fxKind', 'particle');
+          container.add(dot);
+          this.tweens.add({
+            targets: dot,
+            y: dot.y - 12,
+            alpha: { from: 0.2, to: 0.9 },
+            duration: 900 + i * 180,
+            delay: idx * 160 + i * 120,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut',
+          });
+        }
+      });
+    }
+
+    if (iconFrame) {
+      const icon = this.add.sprite(0, -28, iconKey, iconFrame);
+      icon.setOrigin(0.5, 0.5).setScale(2);
+      icon.setData('fxKind', 'icon');
+      container.add(icon);
+      this.tweens.add({
+        targets: icon,
+        y: icon.y - 4,
+        duration: 700,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    }
+
+    if (isExcellentItem(item, manifest)) {
+      const badge = this.add.sprite(26, -56, iconKey, excellentBadgeFrame(manifest));
+      badge.setOrigin(0.5, 0.5).setScale(2);
+      badge.setData('fxKind', 'excellentBadge');
+      container.add(badge);
+    }
+
+    const name = this.add.text(0, -100, displayItemName(item, manifest), {
+      fontFamily: 'Microsoft YaHei, sans-serif',
+      fontSize: '12px',
+      color: itemNameColor(item, manifest),
+      stroke: '#05060a',
+      strokeThickness: 3,
+      resolution: 2,
+    }).setOrigin(0.5, 1);
+    name.setData('fxKind', 'name');
+    container.add(name);
+
+    container.setSize(72, 112);
+    container.setInteractive(
+      new Phaser.Geom.Rectangle(-36, -112, 72, 128),
+      Phaser.Geom.Rectangle.Contains
+    );
+    if (container.input) container.input.cursor = 'pointer';
+
+    this.lootSprites.set(payload.id, container);
     this.registry.set('lootMeta:' + payload.id, payload);
+    if (announce) this.showLootReveal(payload);
   }
 
   removeGroundItem(id) {
     const sprite = this.lootSprites.get(id);
     if (sprite) {
       this.tweens.killTweensOf(sprite);
-      sprite.destroy();
+      if (Array.isArray(sprite.list)) {
+        sprite.list.forEach(child => this.tweens.killTweensOf(child));
+      }
+      sprite.destroy(true);
       this.lootSprites.delete(id);
     }
+  }
+
+  showLootReveal(payload) {
+    const ui = this.scene.get('UIScene');
+    if (ui?.enqueueLootReveal) ui.enqueueLootReveal(payload);
+  }
+
+  /* ============================== 强化 / 套装表现 ============================== */
+
+  maxRefineLevel(equipment) {
+    return (equipment || []).reduce((max, it) => Math.max(max, Math.floor(Number(it?.refineLevel) || 0)), 0);
+  }
+
+  updateRefineAura(equipment) {
+    this.refineAuraLevel = this.maxRefineLevel(equipment);
+    this.refineAuraTier = refineTier(this.refineAuraLevel).tier;
+    this.rebuildRefineAuraIfNeeded();
+  }
+
+  clearRefineAura() {
+    if (this.refineAura) {
+      this.refineAura.destroy();
+      this.refineAura = null;
+    }
+    this.refineAuraParticles.forEach(p => p.destroy());
+    this.refineAuraParticles = [];
+  }
+
+  rebuildRefineAuraIfNeeded() {
+    if (this.refineAuraLevel < 7) {
+      this.clearRefineAura();
+      return;
+    }
+    if (!this.selfSprite) return;
+    if (this.refineAura && this.refineAura.getData('tier') === this.refineAuraTier) {
+      this.refineAura.setData('level', this.refineAuraLevel);
+      return;
+    }
+    this.clearRefineAura();
+    const fx = manifest.ui.fx;
+    const iconKey = manifest.ui.icons.key;
+    const tier = this.refineAuraTier;
+    const frame = tier === 'blue' ? fx.frames?.ringBlue : fx.frames?.setRingAura;
+    if (!frame) return;
+    const aura = this.add.sprite(this.selfSprite.x, this.selfSprite.y + 2, iconKey, frame);
+    aura.setOrigin(0.5, 0.5).setBlendMode(Phaser.BlendModes.ADD);
+    aura.setData('fxKind', 'refineAura');
+    aura.setData('tier', tier);
+    aura.setData('level', this.refineAuraLevel);
+    this.refineAura = aura;
+    if (tier !== 'blue' && fx.frames?.starParticle) {
+      for (let i = 0; i < 3; i += 1) {
+        const dot = this.add.sprite(this.selfSprite.x, this.selfSprite.y, iconKey, fx.frames.starParticle);
+        dot.setOrigin(0.5, 0.5).setScale(2).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.85);
+        dot.setData('fxKind', 'refineAuraParticle');
+        this.refineAuraParticles.push(dot);
+      }
+    }
+  }
+
+  updateRefineAuraFrame(time) {
+    if (!this.refineAura || !this.selfSprite) return;
+    const fx = manifest.ui.fx;
+    const tier = this.refineAuraTier;
+    const level = this.refineAuraLevel;
+    const pulse = 0.5 + 0.5 * Math.sin(time / 420);
+    let baseScale = 2;
+    let alpha = 0.8;
+    if (tier === 'blue') {
+      const step = level - 6;
+      this.refineAura.setFrame(fx.frames.ringBlue);
+      this.refineAura.clearTint();
+      baseScale = 1.6 + step * 0.16;
+      alpha = 0.45 + step * 0.14 + pulse * 0.15;
+    } else if (tier === 'gold') {
+      const step = level - 9;
+      this.refineAura.setFrame(fx.frames.setRingAura);
+      this.refineAura.setTint(0xffd86a);
+      baseScale = 1.95 + step * 0.12;
+      alpha = 0.68 + step * 0.06 + pulse * 0.16;
+    } else if (tier === 'prism') {
+      const step = level - 12;
+      const palette = [0xff5a5a, 0xffd24a, 0x5cff7a, 0x5ad0ff, 0xb46cff];
+      const color = palette[Math.floor(time / 140) % palette.length];
+      this.refineAura.setFrame(fx.frames.setRingAura);
+      this.refineAura.setTint(color);
+      baseScale = 2.15 + step * 0.12;
+      alpha = 0.78 + step * 0.05 + pulse * 0.15;
+      this.refineAuraParticles.forEach((dot, i) => {
+        const angle = time / 520 + (i * Math.PI * 2) / 3;
+        dot.setPosition(
+          this.selfSprite.x + Math.cos(angle) * 28,
+          this.selfSprite.y + 2 + Math.sin(angle) * 11 - 4
+        );
+        dot.setDepth(this.selfSprite.y - 1);
+        dot.setTint(palette[(Math.floor(time / 140) + i) % palette.length]);
+      });
+    }
+    this.refineAura.setPosition(this.selfSprite.x, this.selfSprite.y + 2);
+    this.refineAura.setScale(baseScale + pulse * 0.08);
+    this.refineAura.setAlpha(Math.min(1, alpha));
+    this.refineAura.setDepth(this.selfSprite.y - 1);
+    this.refineAuraParticles.forEach((dot, i) => {
+      if (tier === 'gold') {
+        const angle = time / 560 + (i * Math.PI * 2) / 3;
+        dot.setPosition(
+          this.selfSprite.x + Math.cos(angle) * 24,
+          this.selfSprite.y + 2 + Math.sin(angle) * 9 - 4
+        );
+        dot.setDepth(this.selfSprite.y - 1);
+        dot.setTint(0xffd86a);
+      }
+    });
+  }
+
+  /** 套装激活：在角色脚下播放按 setRingTints 染色的 fx_set_ring（ADD） */
+  playSetRing({ setId } = {}) {
+    const fx = manifest.ui.fx;
+    const sheet = (fx.spritesheets || []).find(s => s.animKey === 'fx_set_ring' || s.key === 'fx_set_ring');
+    if (!sheet) return;
+    const animKey = sheet.animKey || sheet.key;
+    const tintHex = fx.setRingTints?.[setId] || null;
+    const tintColor = tintHex ? Phaser.Display.Color.HexStringToColor(tintHex).color : 0xffffff;
+    const x = this.selfSprite?.x ?? this.spawnPoint?.x ?? 0;
+    const y = (this.selfSprite?.y ?? this.spawnPoint?.y ?? 0) + 2;
+    const depth = (this.selfSprite?.y ?? this.spawnPoint?.y ?? 0);
+    let ring = null;
+    if (this.anims.exists(animKey)) {
+      ring = this.add.sprite(x, y, sheet.key);
+      ring.setOrigin(0.5, 0.5).setScale(2).setDepth(depth).setBlendMode(Phaser.BlendModes.ADD);
+      ring.setTint(tintColor);
+      ring.setData('fxKind', 'setRing').setData('setId', setId || null);
+      ring.play(animKey);
+      ring.once('animationcomplete', () => ring.destroy());
+      this.time.delayedCall(1000, () => { if (ring?.active) ring.destroy(); });
+    }
+    this.lastSetRing = {
+      setId: setId || null,
+      tint: tintHex,
+      animKey,
+      blend: 'ADD',
+      scale: 2,
+      hasSprite: !!ring,
+      at: Date.now(),
+    };
   }
 
   async pickup(id) {
@@ -596,6 +845,8 @@ export default class WorldScene extends Phaser.Scene {
     }
 
     this.selfSprite.setDepth(this.selfSprite.y + 1); // 同 y 时玩家画在怪物/他人之上
+    this.rebuildRefineAuraIfNeeded();
+    this.updateRefineAuraFrame(time);
 
     // 位置上报 10Hz；停止移动时补发一帧，避免服务端保留旧位置
     if (!blocked && (moving || (this.wasMoving && !moving) || this.localMoving) && time - this.lastInputSent >= 100) {
@@ -717,6 +968,14 @@ export default class WorldScene extends Phaser.Scene {
       loot: this.lootSprites?.size || 0,
       damage: this.clientDamage?.slice(-20) || [],
       pendingPickup: this.pendingPickup || null,
+      refineAura: this.refineAura ? {
+        level: this.refineAuraLevel,
+        tier: this.refineAuraTier,
+        frame: this.refineAura.frame?.name || null,
+        blend: this.refineAura.blendMode,
+        scale: this.refineAura.scaleX,
+      } : null,
+      lastSetRing: this.lastSetRing || null,
     };
   }
 }
