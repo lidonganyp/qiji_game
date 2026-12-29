@@ -22,6 +22,9 @@ import { buildLeggingIcons } from './icon-leggings.mjs';
 import {
   buildSlotEmptyIcons, buildQualityAndCardFrames, buildBadgeAndSetIcons, buildP0Preview,
 } from './equipment-ui-extras.mjs';
+import {
+  buildFxStaticFrames, buildBurstGoldSheet, buildSetRingSheet, buildFxPreview,
+} from './fx-assets.mjs';
 
 const ASSET_LICENSE = 'CC0（内部原创程序生成）';
 const ASSET_AUTHOR = '素材生成（qiji）';
@@ -758,6 +761,14 @@ const badgeSetMap = buildBadgeAndSetIcons();
 p0Entries.push({ name: 'badge/excellent', pix: badgeSetMap['badge/excellent'] });
 for (const setId of Object.keys(EQUIP_SETS)) p0Entries.push({ name: `set/${setId}`, pix: badgeSetMap[`set/${setId}`] });
 
+// P1 静态特效帧（光柱、地面光环、星点粒子、常驻光环）合并进 ui_icons；动画用独立 64×64×6 精灵表
+const fxStaticMap = buildFxStaticFrames();
+Object.entries(fxStaticMap).forEach(([name, pix]) => p0Entries.push({ name, pix }));
+const burstSheet = buildBurstGoldSheet();
+const setRingSheet = buildSetRingSheet();
+fs.writeFileSync(path.join(atlasDir, 'fx_burst_gold.png'), encodePng(64 * 6, 64, burstSheet.sheet.data));
+fs.writeFileSync(path.join(atlasDir, 'fx_set_ring.png'), encodePng(64 * 6, 64, setRingSheet.sheet.data));
+
 const packedUi = packAtlas(p0Entries, 640, 2);
 fs.writeFileSync(path.join(atlasDir, 'ui_icons.png'), encodePng(packedUi.sheetW, packedUi.sheetH, packedUi.sheet.data));
 fs.writeFileSync(path.join(atlasDir, 'ui_icons.json'), JSON.stringify({
@@ -773,8 +784,10 @@ const iconNames = legacySlots.map(e => e.name);
 const previewDir = path.join(root, 'apps', 'client', 'src', 'assets', 'preview');
 fs.mkdirSync(previewDir, { recursive: true });
 {
-  const preview = buildP0Preview(packedUi.frames ? Object.fromEntries(p0Entries.map(e => [e.name, e.pix])) : {}, Object.fromEntries(E_POOL.map(e => [e.baseId, `equip/${e.baseId}`])));
+  const preview = buildP0Preview(Object.fromEntries(p0Entries.map(e => [e.name, e.pix])), Object.fromEntries(E_POOL.map(e => [e.baseId, `equip/${e.baseId}`])));
   fs.writeFileSync(path.join(previewDir, preview.name), encodePng(preview.canvas.w, preview.canvas.h, preview.canvas.data));
+  const fxPreview = buildFxPreview(fxStaticMap, burstSheet.frames, setRingSheet.frames, equipPixMap);
+  fs.writeFileSync(path.join(previewDir, fxPreview.name), encodePng(fxPreview.canvas.w, fxPreview.canvas.h, fxPreview.canvas.data));
 }
 
 /* ============================== 生成实体图集 ============================== */
@@ -875,6 +888,72 @@ const manifest = {
       ])),
       cardFrame: 'qframe/card',
       cardFrameSlice: 18,
+      license: ASSET_LICENSE,
+      source: ASSET_SCRIPT_SOURCE,
+      author: ASSET_AUTHOR,
+    },
+    fx: {
+      atlasKey: 'ui_icons',
+      blendMode: 'ADD',
+      frameW: 64,
+      frameH: 64,
+      fps: 15,
+      frames: {
+        pillarBlue: 'fx/pillar_blue',
+        pillarPurple: 'fx/pillar_purple',
+        pillarOrange: 'fx/pillar_orange',
+        ringBlue: 'fx/ring_blue',
+        ringPurple: 'fx/ring_purple',
+        ringOrange: 'fx/ring_orange',
+        starParticle: 'fx/star_particle',
+        sparkParticle: 'fx/spark_particle',
+        setRingAura: 'fx/set_ring_aura',
+      },
+      dropFx: {
+        blue:   { pillarFrame: 'fx/pillar_blue', ringFrame: 'fx/ring_blue', tint: '#5DA8FF' },
+        purple: { pillarFrame: 'fx/pillar_purple', ringFrame: 'fx/ring_purple', tint: '#B46CFF' },
+        orange: { pillarFrame: 'fx/pillar_orange', ringFrame: 'fx/ring_orange', tint: '#FFA63B' },
+      },
+      setRingTints: {
+        bronze_valor: '#7CD9B8',
+        steel_guard: '#C28CFF',
+        dragon_wrath: '#FF9A3C',
+        immortal_sovereign: '#FFE29A',
+      },
+      spritesheets: [
+        {
+          key: 'fx_burst_gold',
+          url: 'atlas/fx_burst_gold.png',
+          atlas: 'atlas/fx_burst_gold.png',
+          frameW: 64,
+          frameH: 64,
+          frames: 6,
+          fps: 15,
+          frameRate: 15,
+          repeat: 0,
+          blendMode: 'ADD',
+          animKey: 'fx_burst_gold',
+          license: ASSET_LICENSE,
+          source: ASSET_SCRIPT_SOURCE,
+          author: ASSET_AUTHOR,
+        },
+        {
+          key: 'fx_set_ring',
+          url: 'atlas/fx_set_ring.png',
+          atlas: 'atlas/fx_set_ring.png',
+          frameW: 64,
+          frameH: 64,
+          frames: 6,
+          fps: 15,
+          frameRate: 15,
+          repeat: 0,
+          blendMode: 'ADD',
+          animKey: 'fx_set_ring',
+          license: ASSET_LICENSE,
+          source: ASSET_SCRIPT_SOURCE,
+          author: ASSET_AUTHOR,
+        },
+      ],
       license: ASSET_LICENSE,
       source: ASSET_SCRIPT_SOURCE,
       author: ASSET_AUTHOR,

@@ -224,11 +224,21 @@ export class Pix {
     for (let y = 0; y < this.h; y++) {
       for (let x = 0; x < this.w; x++) {
         const i = (y * this.w + x) * 4;
-        if (this.data[i + 3] === 0) continue;
-        const c = new Pix(1, 1);
-        c.data[0] = this.data[i]; c.data[1] = this.data[i + 1]; c.data[2] = this.data[i + 2]; c.data[3] = this.data[i + 3];
+        const a = this.data[i + 3] / 255;
+        if (a <= 0) continue;
+        const r = this.data[i] * a, g = this.data[i + 1] * a, b = this.data[i + 2] * a;
         for (let sy = 0; sy < scale; sy++) {
-          for (let sx = 0; sx < scale; sx++) c.blitAdd(dst, ox + x * scale + sx, oy + y * scale + sy, 1);
+          const dy = Math.round(oy) + y * scale + sy;
+          if (dy < 0 || dy >= dst.h) continue;
+          for (let sx = 0; sx < scale; sx++) {
+            const dx = Math.round(ox) + x * scale + sx;
+            if (dx < 0 || dx >= dst.w) continue;
+            const j = (dy * dst.w + dx) * 4;
+            dst.data[j] = Math.min(255, Math.round(dst.data[j] + r));
+            dst.data[j + 1] = Math.min(255, Math.round(dst.data[j + 1] + g));
+            dst.data[j + 2] = Math.min(255, Math.round(dst.data[j + 2] + b));
+            dst.data[j + 3] = 255;
+          }
         }
       }
     }
@@ -334,6 +344,8 @@ const FONT_5X7 = {
   '_': ['00000','00000','00000','00000','00000','00000','11111'],
   '-': ['00000','00000','00000','11111','00000','00000','00000'],
   '.': ['00000','00000','00000','00000','00000','01100','01100'],
+  ',': ['00000','00000','00000','00000','00110','00100','01000'],
+  '@': ['01110','10001','10000','10111','10101','10111','01110'],
   ':': ['00000','01100','01100','00000','01100','01100','00000'],
   '/': ['00001','00010','00010','00100','01000','01000','10000'],
   '+': ['00000','00100','00100','11111','00100','00100','00000'],

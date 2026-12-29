@@ -20,9 +20,89 @@
         "h": 64
       }
     },
-    "qframe/white": {
+    "fx/pillar_blue": {
       "frame": {
         "x": 67,
+        "y": 1,
+        "w": 32,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 64
+      }
+    },
+    "fx/pillar_purple": {
+      "frame": {
+        "x": 101,
+        "y": 1,
+        "w": 32,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 64
+      }
+    },
+    "fx/pillar_orange": {
+      "frame": {
+        "x": 135,
+        "y": 1,
+        "w": 32,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 64
+      }
+    },
+    "fx/set_ring_aura": {
+      "frame": {
+        "x": 169,
+        "y": 1,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      }
+    },
+    "qframe/white": {
+      "frame": {
+        "x": 235,
         "y": 1,
         "w": 48,
         "h": 48
@@ -42,7 +122,7 @@
     },
     "qframe/green": {
       "frame": {
-        "x": 117,
+        "x": 285,
         "y": 1,
         "w": 48,
         "h": 48
@@ -62,7 +142,7 @@
     },
     "qframe/blue": {
       "frame": {
-        "x": 167,
+        "x": 335,
         "y": 1,
         "w": 48,
         "h": 48
@@ -82,7 +162,7 @@
     },
     "qframe/purple": {
       "frame": {
-        "x": 217,
+        "x": 385,
         "y": 1,
         "w": 48,
         "h": 48
@@ -102,7 +182,7 @@
     },
     "qframe/orange": {
       "frame": {
-        "x": 267,
+        "x": 435,
         "y": 1,
         "w": 48,
         "h": 48
@@ -122,7 +202,7 @@
     },
     "weapon": {
       "frame": {
-        "x": 317,
+        "x": 485,
         "y": 1,
         "w": 32,
         "h": 32
@@ -142,7 +222,7 @@
     },
     "armor": {
       "frame": {
-        "x": 351,
+        "x": 519,
         "y": 1,
         "w": 32,
         "h": 32
@@ -162,7 +242,7 @@
     },
     "helmet": {
       "frame": {
-        "x": 385,
+        "x": 553,
         "y": 1,
         "w": 32,
         "h": 32
@@ -182,7 +262,7 @@
     },
     "gloves": {
       "frame": {
-        "x": 419,
+        "x": 587,
         "y": 1,
         "w": 32,
         "h": 32
@@ -202,8 +282,8 @@
     },
     "boots": {
       "frame": {
-        "x": 453,
-        "y": 1,
+        "x": 1,
+        "y": 67,
         "w": 32,
         "h": 32
       },
@@ -222,8 +302,8 @@
     },
     "leggings": {
       "frame": {
-        "x": 487,
-        "y": 1,
+        "x": 35,
+        "y": 67,
         "w": 32,
         "h": 32
       },
@@ -242,8 +322,8 @@
     },
     "ring": {
       "frame": {
-        "x": 521,
-        "y": 1,
+        "x": 69,
+        "y": 67,
         "w": 32,
         "h": 32
       },
@@ -262,8 +342,8 @@
     },
     "necklace": {
       "frame": {
-        "x": 555,
-        "y": 1,
+        "x": 103,
+        "y": 67,
         "w": 32,
         "h": 32
       },
@@ -282,8 +362,8 @@
     },
     "gold": {
       "frame": {
-        "x": 589,
-        "y": 1,
+        "x": 137,
+        "y": 67,
         "w": 32,
         "h": 32
       },
@@ -302,7 +382,7 @@
     },
     "equip/wpn_iron_sword": {
       "frame": {
-        "x": 1,
+        "x": 171,
         "y": 67,
         "w": 32,
         "h": 32
@@ -322,7 +402,7 @@
     },
     "equip/arm_cloth_robe": {
       "frame": {
-        "x": 35,
+        "x": 205,
         "y": 67,
         "w": 32,
         "h": 32
@@ -342,7 +422,7 @@
     },
     "equip/hlm_leather_cap": {
       "frame": {
-        "x": 69,
+        "x": 239,
         "y": 67,
         "w": 32,
         "h": 32
@@ -362,7 +442,7 @@
     },
     "equip/glv_coarse_gloves": {
       "frame": {
-        "x": 103,
+        "x": 273,
         "y": 67,
         "w": 32,
         "h": 32
@@ -382,7 +462,7 @@
     },
     "equip/bts_straw_shoes": {
       "frame": {
-        "x": 137,
+        "x": 307,
         "y": 67,
         "w": 32,
         "h": 32
@@ -402,7 +482,7 @@
     },
     "equip/leg_leather_leggings": {
       "frame": {
-        "x": 171,
+        "x": 341,
         "y": 67,
         "w": 32,
         "h": 32
@@ -422,7 +502,7 @@
     },
     "equip/rng_copper_ring": {
       "frame": {
-        "x": 205,
+        "x": 375,
         "y": 67,
         "w": 32,
         "h": 32
@@ -442,7 +522,7 @@
     },
     "equip/nck_hemp_necklace": {
       "frame": {
-        "x": 239,
+        "x": 409,
         "y": 67,
         "w": 32,
         "h": 32
@@ -462,7 +542,7 @@
     },
     "equip/wpn_fine_steel_sword": {
       "frame": {
-        "x": 273,
+        "x": 443,
         "y": 67,
         "w": 32,
         "h": 32
@@ -482,7 +562,7 @@
     },
     "equip/arm_chainmail": {
       "frame": {
-        "x": 307,
+        "x": 477,
         "y": 67,
         "w": 32,
         "h": 32
@@ -502,7 +582,7 @@
     },
     "equip/hlm_iron_helm": {
       "frame": {
-        "x": 341,
+        "x": 511,
         "y": 67,
         "w": 32,
         "h": 32
@@ -522,7 +602,7 @@
     },
     "equip/glv_iron_gloves": {
       "frame": {
-        "x": 375,
+        "x": 545,
         "y": 67,
         "w": 32,
         "h": 32
@@ -542,7 +622,7 @@
     },
     "equip/bts_iron_boots": {
       "frame": {
-        "x": 409,
+        "x": 579,
         "y": 67,
         "w": 32,
         "h": 32
@@ -562,8 +642,8 @@
     },
     "equip/leg_iron_leggings": {
       "frame": {
-        "x": 443,
-        "y": 67,
+        "x": 1,
+        "y": 101,
         "w": 32,
         "h": 32
       },
@@ -582,8 +662,8 @@
     },
     "equip/rng_silver_ring": {
       "frame": {
-        "x": 477,
-        "y": 67,
+        "x": 35,
+        "y": 101,
         "w": 32,
         "h": 32
       },
@@ -602,8 +682,8 @@
     },
     "equip/nck_jade_necklace": {
       "frame": {
-        "x": 511,
-        "y": 67,
+        "x": 69,
+        "y": 101,
         "w": 32,
         "h": 32
       },
@@ -622,8 +702,8 @@
     },
     "equip/wpn_bronze_valor_sword": {
       "frame": {
-        "x": 545,
-        "y": 67,
+        "x": 103,
+        "y": 101,
         "w": 32,
         "h": 32
       },
@@ -642,8 +722,8 @@
     },
     "equip/arm_bronze_valor_armor": {
       "frame": {
-        "x": 579,
-        "y": 67,
+        "x": 137,
+        "y": 101,
         "w": 32,
         "h": 32
       },
@@ -662,7 +742,7 @@
     },
     "equip/hlm_bronze_valor_helm": {
       "frame": {
-        "x": 1,
+        "x": 171,
         "y": 101,
         "w": 32,
         "h": 32
@@ -682,7 +762,7 @@
     },
     "equip/bts_bronze_valor_boots": {
       "frame": {
-        "x": 35,
+        "x": 205,
         "y": 101,
         "w": 32,
         "h": 32
@@ -702,7 +782,7 @@
     },
     "equip/wpn_steel_guard_greatsword": {
       "frame": {
-        "x": 69,
+        "x": 239,
         "y": 101,
         "w": 32,
         "h": 32
@@ -722,7 +802,7 @@
     },
     "equip/arm_steel_guard_armor": {
       "frame": {
-        "x": 103,
+        "x": 273,
         "y": 101,
         "w": 32,
         "h": 32
@@ -742,7 +822,7 @@
     },
     "equip/hlm_steel_guard_helm": {
       "frame": {
-        "x": 137,
+        "x": 307,
         "y": 101,
         "w": 32,
         "h": 32
@@ -762,7 +842,7 @@
     },
     "equip/glv_steel_guard_gauntlets": {
       "frame": {
-        "x": 171,
+        "x": 341,
         "y": 101,
         "w": 32,
         "h": 32
@@ -782,7 +862,7 @@
     },
     "equip/bts_steel_guard_boots": {
       "frame": {
-        "x": 205,
+        "x": 375,
         "y": 101,
         "w": 32,
         "h": 32
@@ -802,7 +882,7 @@
     },
     "equip/leg_steel_guard_leggings": {
       "frame": {
-        "x": 239,
+        "x": 409,
         "y": 101,
         "w": 32,
         "h": 32
@@ -822,7 +902,7 @@
     },
     "equip/wpn_dragon_wrath_sword": {
       "frame": {
-        "x": 273,
+        "x": 443,
         "y": 101,
         "w": 32,
         "h": 32
@@ -842,7 +922,7 @@
     },
     "equip/arm_dragon_wrath_armor": {
       "frame": {
-        "x": 307,
+        "x": 477,
         "y": 101,
         "w": 32,
         "h": 32
@@ -862,7 +942,7 @@
     },
     "equip/hlm_dragon_wrath_helm": {
       "frame": {
-        "x": 341,
+        "x": 511,
         "y": 101,
         "w": 32,
         "h": 32
@@ -882,7 +962,7 @@
     },
     "equip/glv_dragon_wrath_gloves": {
       "frame": {
-        "x": 375,
+        "x": 545,
         "y": 101,
         "w": 32,
         "h": 32
@@ -902,7 +982,7 @@
     },
     "equip/bts_dragon_wrath_boots": {
       "frame": {
-        "x": 409,
+        "x": 579,
         "y": 101,
         "w": 32,
         "h": 32
@@ -922,106 +1002,6 @@
     },
     "equip/leg_dragon_wrath_leggings": {
       "frame": {
-        "x": 443,
-        "y": 101,
-        "w": 32,
-        "h": 32
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 32
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 32
-      }
-    },
-    "equip/rng_dragon_wrath_ring": {
-      "frame": {
-        "x": 477,
-        "y": 101,
-        "w": 32,
-        "h": 32
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 32
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 32
-      }
-    },
-    "equip/nck_dragon_wrath_necklace": {
-      "frame": {
-        "x": 511,
-        "y": 101,
-        "w": 32,
-        "h": 32
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 32
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 32
-      }
-    },
-    "equip/wpn_immortal_sovereign_sword": {
-      "frame": {
-        "x": 545,
-        "y": 101,
-        "w": 32,
-        "h": 32
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 32
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 32
-      }
-    },
-    "equip/arm_immortal_sovereign_armor": {
-      "frame": {
-        "x": 579,
-        "y": 101,
-        "w": 32,
-        "h": 32
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 32,
-        "h": 32
-      },
-      "sourceSize": {
-        "w": 32,
-        "h": 32
-      }
-    },
-    "equip/hlm_immortal_sovereign_helm": {
-      "frame": {
         "x": 1,
         "y": 135,
         "w": 32,
@@ -1040,7 +1020,7 @@
         "h": 32
       }
     },
-    "equip/glv_immortal_sovereign_gloves": {
+    "equip/rng_dragon_wrath_ring": {
       "frame": {
         "x": 35,
         "y": 135,
@@ -1060,7 +1040,7 @@
         "h": 32
       }
     },
-    "equip/bts_immortal_sovereign_boots": {
+    "equip/nck_dragon_wrath_necklace": {
       "frame": {
         "x": 69,
         "y": 135,
@@ -1080,7 +1060,7 @@
         "h": 32
       }
     },
-    "equip/leg_immortal_sovereign_leggings": {
+    "equip/wpn_immortal_sovereign_sword": {
       "frame": {
         "x": 103,
         "y": 135,
@@ -1100,7 +1080,7 @@
         "h": 32
       }
     },
-    "equip/rng_immortal_sovereign_ring": {
+    "equip/arm_immortal_sovereign_armor": {
       "frame": {
         "x": 137,
         "y": 135,
@@ -1120,7 +1100,7 @@
         "h": 32
       }
     },
-    "equip/nck_immortal_sovereign_necklace": {
+    "equip/hlm_immortal_sovereign_helm": {
       "frame": {
         "x": 171,
         "y": 135,
@@ -1140,7 +1120,7 @@
         "h": 32
       }
     },
-    "slot/weapon": {
+    "equip/glv_immortal_sovereign_gloves": {
       "frame": {
         "x": 205,
         "y": 135,
@@ -1160,7 +1140,7 @@
         "h": 32
       }
     },
-    "slot/armor": {
+    "equip/bts_immortal_sovereign_boots": {
       "frame": {
         "x": 239,
         "y": 135,
@@ -1180,7 +1160,7 @@
         "h": 32
       }
     },
-    "slot/helmet": {
+    "equip/leg_immortal_sovereign_leggings": {
       "frame": {
         "x": 273,
         "y": 135,
@@ -1200,7 +1180,7 @@
         "h": 32
       }
     },
-    "slot/gloves": {
+    "equip/rng_immortal_sovereign_ring": {
       "frame": {
         "x": 307,
         "y": 135,
@@ -1220,7 +1200,7 @@
         "h": 32
       }
     },
-    "slot/boots": {
+    "equip/nck_immortal_sovereign_necklace": {
       "frame": {
         "x": 341,
         "y": 135,
@@ -1240,7 +1220,7 @@
         "h": 32
       }
     },
-    "slot/leggings": {
+    "slot/weapon": {
       "frame": {
         "x": 375,
         "y": 135,
@@ -1260,7 +1240,7 @@
         "h": 32
       }
     },
-    "slot/ring": {
+    "slot/armor": {
       "frame": {
         "x": 409,
         "y": 135,
@@ -1280,7 +1260,7 @@
         "h": 32
       }
     },
-    "slot/necklace": {
+    "slot/helmet": {
       "frame": {
         "x": 443,
         "y": 135,
@@ -1300,10 +1280,170 @@
         "h": 32
       }
     },
-    "badge/excellent": {
+    "slot/gloves": {
       "frame": {
         "x": 477,
         "y": 135,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "slot/boots": {
+      "frame": {
+        "x": 511,
+        "y": 135,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "slot/leggings": {
+      "frame": {
+        "x": 545,
+        "y": 135,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "slot/ring": {
+      "frame": {
+        "x": 579,
+        "y": 135,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "slot/necklace": {
+      "frame": {
+        "x": 1,
+        "y": 169,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "fx/ring_blue": {
+      "frame": {
+        "x": 35,
+        "y": 169,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "fx/ring_purple": {
+      "frame": {
+        "x": 69,
+        "y": 169,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "fx/ring_orange": {
+      "frame": {
+        "x": 103,
+        "y": 169,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "badge/excellent": {
+      "frame": {
+        "x": 137,
+        "y": 169,
         "w": 16,
         "h": 16
       },
@@ -1322,8 +1462,8 @@
     },
     "set/bronze_valor": {
       "frame": {
-        "x": 495,
-        "y": 135,
+        "x": 155,
+        "y": 169,
         "w": 16,
         "h": 16
       },
@@ -1342,8 +1482,8 @@
     },
     "set/steel_guard": {
       "frame": {
-        "x": 513,
-        "y": 135,
+        "x": 173,
+        "y": 169,
         "w": 16,
         "h": 16
       },
@@ -1362,8 +1502,8 @@
     },
     "set/dragon_wrath": {
       "frame": {
-        "x": 531,
-        "y": 135,
+        "x": 191,
+        "y": 169,
         "w": 16,
         "h": 16
       },
@@ -1382,8 +1522,8 @@
     },
     "set/immortal_sovereign": {
       "frame": {
-        "x": 549,
-        "y": 135,
+        "x": 209,
+        "y": 169,
         "w": 16,
         "h": 16
       },
@@ -1399,6 +1539,46 @@
         "w": 16,
         "h": 16
       }
+    },
+    "fx/star_particle": {
+      "frame": {
+        "x": 227,
+        "y": 169,
+        "w": 8,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 8,
+        "h": 8
+      }
+    },
+    "fx/spark_particle": {
+      "frame": {
+        "x": 237,
+        "y": 169,
+        "w": 8,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 8,
+        "h": 8
+      }
     }
   },
   "meta": {
@@ -1407,7 +1587,7 @@
     "format": "RGBA8888",
     "size": {
       "w": 624,
-      "h": 168
+      "h": 204
     },
     "scale": "1"
   }

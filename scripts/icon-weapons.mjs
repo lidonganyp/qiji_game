@@ -1,7 +1,7 @@
 /**
  * P0 武器图标（6 把，32×32，原创剪影）。
  */
-import { Pix, OL, hex, rgba, mix, shade, part } from './pixel-pix.mjs';
+import { Pix, OL, hex, rgba, mix, part } from './pixel-pix.mjs';
 
 function rotateInto(dst, src, sxPivot, syPivot, dxPivot, dyPivot, deg) {
   const rad = (deg * Math.PI) / 180;
