@@ -1,3 +1,4 @@
+> **【已作废 · 历史存档】** 本文档描述 V1 时期（Cocos Creator / Three.js / 微信云开发云函数 / PixiJS）的方案，对应代码与脚本已从仓库删除，文中命令与路径均不再有效。仅作历史参考，不得作为开发或验收依据。现行文档见 [`../README.md`](../README.md)，架构以 [`../architecture-v2.md`](../architecture-v2.md) 为准。
 # M0 Cocos 接入检查清单
 
 日期：2026-05-03

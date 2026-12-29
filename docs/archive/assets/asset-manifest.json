@@ -1,0 +1,127 @@
+{
+  "_archived": "已作废（2026-12-29）。V1 占位素材清单，对应 client/assets 目录与生成脚本已删除。",
+  "version": "2026-05-03-p0",
+  "policy": "P0 lightweight SVG placeholders first; replace with reviewed bitmap assets later when image generation pipeline is available.",
+  "assets": [
+    {
+      "assetId": "icon_forge",
+      "path": "client/assets/resources/art/icons/icon_forge.svg",
+      "type": "ui_icon",
+      "priority": "P0",
+      "status": "generated_placeholder",
+      "licenseStatus": "project_generated"
+    },
+    {
+      "assetId": "icon_world_tree",
+      "path": "client/assets/resources/art/icons/icon_world_tree.svg",
+      "type": "ui_icon",
+      "priority": "P0",
+      "status": "generated_placeholder",
+      "licenseStatus": "project_generated"
+    },
+    {
+      "assetId": "icon_build_crit",
+      "path": "client/assets/resources/art/icons/icon_build_crit.svg",
+      "type": "build_icon",
+      "priority": "P0",
+      "status": "generated_placeholder",
+      "licenseStatus": "project_generated"
+    },
+    {
+      "assetId": "icon_build_leech",
+      "path": "client/assets/resources/art/icons/icon_build_leech.svg",
+      "type": "build_icon",
+      "priority": "P0",
+      "status": "generated_placeholder",
+      "licenseStatus": "project_generated"
+    },
+    {
+      "assetId": "icon_build_fire_rain",
+      "path": "client/assets/resources/art/icons/icon_build_fire_rain.svg",
+      "type": "build_icon",
+      "priority": "P0",
+      "status": "generated_placeholder",
+      "licenseStatus": "project_generated"
+    },
+    {
+      "assetId": "icon_build_counter",
+      "path": "client/assets/resources/art/icons/icon_build_counter.svg",
+      "type": "build_icon",
+      "priority": "P0",
+      "status": "generated_placeholder",
+      "licenseStatus": "project_generated"
+    },
+    {
+      "assetId": "icon_legendary_drop",
+      "path": "client/assets/resources/art/icons/icon_legendary_drop.svg",
+      "type": "loot_icon",
+      "priority": "P0",
+      "status": "generated_placeholder",
+      "licenseStatus": "project_generated"
+    },
+    {
+      "assetId": "icon_tide_trial",
+      "path": "client/assets/resources/art/icons/icon_tide_trial.svg",
+      "type": "event_icon",
+      "priority": "P0",
+      "status": "generated_placeholder",
+      "licenseStatus": "project_generated"
+    },
+    {
+      "assetId": "icon_smith_order",
+      "path": "client/assets/resources/art/icons/icon_smith_order.svg",
+      "type": "event_icon",
+      "priority": "P1",
+      "status": "generated_placeholder",
+      "licenseStatus": "project_generated"
+    },
+    {
+      "assetId": "icon_world_boss",
+      "path": "client/assets/resources/art/icons/icon_world_boss.svg",
+      "type": "boss_icon",
+      "priority": "P1",
+      "status": "generated_placeholder",
+      "licenseStatus": "project_generated"
+    },
+    {
+      "assetId": "ui_equipment_card",
+      "path": "client/assets/resources/art/ui/ui_equipment_card.svg",
+      "type": "ui_panel",
+      "priority": "P0",
+      "status": "generated_placeholder",
+      "licenseStatus": "project_generated"
+    },
+    {
+      "assetId": "ui_share_card_bg",
+      "path": "client/assets/resources/art/ui/ui_share_card_bg.svg",
+      "type": "share_card_bg",
+      "priority": "P0",
+      "status": "generated_placeholder",
+      "licenseStatus": "project_generated"
+    },
+    {
+      "assetId": "map_brave_forest",
+      "path": "client/assets/resources/art/maps/map_brave_forest.svg",
+      "type": "map_silhouette",
+      "priority": "P0",
+      "status": "generated_placeholder",
+      "licenseStatus": "project_generated"
+    },
+    {
+      "assetId": "map_frozen_gorge",
+      "path": "client/assets/resources/art/maps/map_frozen_gorge.svg",
+      "type": "map_silhouette",
+      "priority": "P1",
+      "status": "generated_placeholder",
+      "licenseStatus": "project_generated"
+    },
+    {
+      "assetId": "map_demon_rift",
+      "path": "client/assets/resources/art/maps/map_demon_rift.svg",
+      "type": "map_silhouette",
+      "priority": "P0",
+      "status": "generated_placeholder",
+      "licenseStatus": "project_generated"
+    }
+  ]
+}

@@ -1,7 +1,9 @@
 # 架构 V2 与第一版可玩切片
 
-> 本文是**技术架构的唯一权威源**（2026-12-29）。`docs/05-技术架构与接口.md`、`docs/00-项目总纲.md §5 技术选型摘要` 中的 Cocos Creator / 微信云开发 / 云函数方案**作废**，仅作历史参考；`docs/01~04、06~10` 的玩法与数值口径继续有效。
+> 本文是**技术架构的唯一权威源**（2026-12-29）。`docs/05-技术架构与接口.md`、`docs/00-项目总纲.md §5 技术选型摘要` 中旧的 Cocos Creator / 微信云开发 / 云函数方案**作废**，仅作历史参考；`docs/01~04、06~10` 的玩法与数值口径继续有效，各文件顶部的"当前状态"块说明其实现状态。
 > 范围：只做设计与边界定义，不含实现代码。
+>
+> **2026-12-29 修订**：旧 PixiJS 客户端、旧测试与旧素材脚本已按用户要求**删除**（不再保留 `apps/client-legacy`），旧 38 条回归用例随之失效；现行验收为 §8.2 的 11 条切片用例 + 独立验收。第一版切片 S0~S3 已交付，独立验收发现的 3 个缺陷修复中，进度见 `首发完整版本-开发进度与门禁.md`。
 
 ---
 
@@ -15,14 +17,16 @@
 | 数值层 | 抽成 `packages/shared`（ESM、零依赖），前后端同一份 `balance/data/constants/规则` |
 | 数据 | SQLite + `PRAGMA user_version` 迁移文件，SQL 保持通用以便平移 PostgreSQL |
 | 权威边界 | 伤害、掉落、金币、经验、等级、背包/装备、存档 → 服务端；移动、动画、表现 → 客户端（带速度校验） |
-| 旧版本 | 原地冻结为 `apps/client-legacy`，38 条 Playwright 用例作为数值契约长期保留 |
+| 旧版本 | 旧 PixiJS 客户端与旧测试已删除；旧 38 条回归不再作为数值契约，数值口径由 `packages/shared` 的单元测试（`tests/unit`）锁定 |
 | 同步模型 | 服务端房间 tick 20Hz 模拟、位置 10Hz 批量广播；事件型战斗结果即时广播 |
 
 第一版切片目标：**游客登录 → 选职业 → 进入一张 2D 地图 → 移动 / 刷怪 / 战斗 / 伤害数字 / 死亡掉落 / 拾取 / 穿戴装备 / 属性刷新 / 服务端自动存档，同图两人互见移动与攻击。**
 
 ---
 
-## 1. 现状核对（与需求结论的差异修正）
+## 1. 现状核对（迁移前的历史快照，2026-12-29）
+
+> 本节记录的是 V2 迁移启动时对旧仓库的盘点，其中"38 条 e2e""现有可复用资产"等描述属于历史情况，已由后续的 S0 阶段处理完毕；保留仅供追溯。
 
 盘点后大部分结论成立，但有三处事实需要修正，直接影响处置动作：
 
@@ -56,7 +60,6 @@ qiji/
 │  │  ├─ public/assets/{atlas,tiles,audio,maps}
 │  │  ├─ index.html
 │  │  └─ vite.config.js
-│  ├─ client-legacy/           # 旧：PixiJS 版本，冻结；只修阻断性 bug
 │  └─ server/
 │     ├─ src/index.js
 │     ├─ src/config.js
@@ -74,30 +77,30 @@ qiji/
 │  ├─ assets/maps/{map_brave_forest.json}   # Tiled 导出（含碰撞层），前后端共读
 │  └─ package.json             # name: @qiji/shared
 ├─ tests/
-│  ├─ e2e-legacy/              # 原 38 条（只改路径，不改断言）
+│  └─ unit/                    # 单元测试（13 条，node --test）
 │  └─ e2e/                     # 新切片用例
 ├─ docs/                       # 00-10 保留，architecture-v2.md 为架构权威
 └─ package.json                # workspaces + 统一脚本
 ```
 
-**为什么用 workspaces 而不是重写或加 `client2/`**：现有版本必须保持可运行（回归基准），但配置层不能复制两份（否则正是当前"两端口径漂移"的病根）。`git mv` 迁移，配置只保留一份在 `packages/shared`，旧客户端改 import 路径（仅 4 个文件），由 38 条用例验证无回归。
+**为什么用 workspaces 而不是重写或加 `client2/`**：配置层只能有一份，否则正是旧版"两端口径漂移"的病根。配置只保留一份在 `packages/shared`，客户端与服务端各自引用；旧 PixiJS 客户端已在 S0 完成后删除，仓库只保留 `apps/client` 一套客户端。
 
 ### 2.2 脚本（根 `package.json`）
 
 | 脚本 | 作用 |
 |------|------|
 | `dev` | 同时起 `apps/server`(3001) 与 `apps/client`(8080，代理 `/api` + `/socket.io`) |
-| `dev:legacy` | 起旧客户端 8080（用于回归与对照） |
+| `dev:client` / `dev:server` | 单独起客户端 / 服务端 |
 | `build` | 构建 `apps/client` → `apps/client/dist`（服务端托管该目录） |
-| `test` / `test:legacy` | 新切片用例 / 旧 38 条回归 |
+| `test` / `test:unit` | 切片 e2e（Playwright，11 条）/ 单元测试（`node --test`，13 条） |
 | `db:migrate` | 执行 `db/migrations` 未应用脚本 |
 | `db:checkpoint` | WAL checkpoint（运维用） |
 
 ### 2.3 分支策略
 
-- **trunk-based**：`main` 永远可运行、可演示。切片前后各打 tag：迁移前 `v1.0-pixi`（冻结基线）、切片验收后 `v2.0-slice-1`。
-- 短分支 `feat/slice-1-*`、`chore/monorepo-*`，单分支存活不超过一个阶段；合并前必须 `npm test && npm run test:legacy` 全绿。
-- 阶段 0（纯迁移，不加玩法）单独一个 PR，**验收标准是旧 38 条用例零改动全绿**；通过后旧客户端进入冻结状态，后续只在 `apps/client` 迭代。
+- **trunk-based**：`main` 永远可运行、可演示；切片验收通过后打 tag `v2.0-slice-1`。
+- 短分支 `feat/*`、`fix/*`、`chore/*`，单分支存活不超过一个阶段；合并前必须 `npm run test:unit && npm test` 全绿。
+- 不做长期并行分支；旧客户端已删除，仓库中只保留 `apps/client` 一套客户端。
 - 不做 `v2` 长期并行分支——两套客户端在同一 `main` 里，用目录隔离而不是分支隔离。
 
 ---
@@ -328,7 +331,7 @@ qiji/
 
 - **旧存档直接可用**，不做一次性迁移脚本：`PlayerState` 保留现有 `loadFrom` 的补齐逻辑（缺 `map_id` → 默认地图，缺 `pos_x/pos_y` → `spawn` 点，缺 `version` → 1）。
 - 自动存档改为**服务端主导**：玩家状态打 `dirty` 标记 → 每 15s flush 一次 → 断线/退出/升级/穿装备后立即 flush 一次。客户端不再定时 `POST /api/save`。
-- `/api/save` 接口保留（旧客户端仍在用），但新客户端只读不写，写入口收敛为服务端。
+- `/api/save` 接口保留但新客户端只读不写，写入口收敛为服务端。
 - 限流改造：删掉全局 `60/min`，改为 `/api/auth/*` 10/min/IP、`/api/save` 60/min/IP、其余 `/api/*` 120/min/IP；Socket 走消息速率限制。这样自动存档不会再被误伤。
 
 ---
@@ -349,7 +352,7 @@ qiji/
 | `src/domain/combat/resolveHit.js` | 实时单次攻击伤害（复用 `COMBAT` 常量与元素克制） | 新增 |
 | `src/protocol/{events.js,types.js}` | 事件名常量 + 载荷 JSDoc typedef + `PROTOCOL_VERSION` | 新增 |
 
-关键改造点：`GameState` 现在直接读 `localStorage`、依赖 `EventBus`——`PlayerState` 必须把这些外置（构造函数接收 `storage` / `emit`，服务端传内存实现）。旧 `GameState` 留在 `apps/client-legacy` 不动，不做"重构旧客户端"。
+关键改造点：旧 `GameState` 直接读 `localStorage`、依赖 `EventBus`——`PlayerState` 把这些外置（构造函数接收 `storage` / `emit`，服务端传内存实现）。旧 `GameState` 已随旧客户端删除。
 
 ### 7.2 引用方式
 
@@ -373,7 +376,7 @@ damage = max(1, round(classAtk × rand(0.9,1.1) × elementMult × (1 - min(dmgRe
 
 - 复用既有常量：`COMBAT.PLAYER_DMG_VAR`、`ELEMENT_STRONG_MULT/WEAK_MULT`、`CRIT_DMG_MULT`，不新造数值体系。
 - 攻击间隔 800ms（预留 `attackSpeed` 字段）；怪物伤害同一公式反向。
-- 原「20 回合一次性结算（`COMBAT.MAX_TURNS`）」只服务旧版，v2 不再使用；掉落仍复用 `CombatSystem.calculateLootChance`（含紫 50 / 橙 200 保底），奖励复用 `calculateRewards`。
+- 原「20 回合一次性结算（`COMBAT.MAX_TURNS`）」不再用于实时战斗（仅保留在共享包中供复用）；掉落仍复用 `CombatSystem.calculateLootChance`（含紫 50 / 橙 200 保底），奖励复用 `calculateRewards`。
 
 ---
 
@@ -383,7 +386,7 @@ damage = max(1, round(classAtk × rand(0.9,1.1) × elementMult × (1 - min(dmgRe
 
 | 阶段 | 内容 | 完成标志 |
 |------|------|----------|
-| **S0 基线整理**（不加玩法） | workspaces 化、`client-legacy` 迁移、`shared` 包抽取、server 模块化 + ESM、迁移 runner、限流分路由、WAL checkpoint、`.gitignore`/`engines`/`.nvmrc`、ESLint 单配置、vite 代理补 `/socket.io` | 旧 38 条 e2e **零改动全绿**；`npm run dev` 一键起前后端；空壳 Phaser 客户端可打开 |
+| **S0 基线整理**（不加玩法） | workspaces 化、`shared` 包抽取、server 模块化 + ESM、迁移 runner、限流分路由、WAL checkpoint、`.gitignore`/`engines`/`.nvmrc`、ESLint 单配置、vite 代理补 `/socket.io` | **已完成**：`npm run dev` 一键起前后端；空壳 Phaser 客户端可打开 |
 | **S1 世界骨架** | Phaser Boot/Preload/Auth/CharacterSelect/World + Tiled 地图 + 4 方向动画 + 相机 + DOM HUD；服务端 Room/tick/`room:join`/`move:input`/`world:move` | 两个窗口可进同一地图、互相看到移动 |
 | **S2 战斗与资产** | 刷怪、`combat:attack`、服务端伤害、伤害数字、死亡、`loot:spawn/pickup`、背包 DOM、`equip:set`、`player:stats`、服务端自动存档 | 单窗口完成"打怪→掉落→拾取→穿戴→属性变化→关页重开存档还在" |
 | **S3 联调与验收** | 断线重连、`world:correct` 回弹、怪物共享与掉落归属、Playwright 新用例 | 第 8.2 节全部达标 |
@@ -400,11 +403,11 @@ damage = max(1, round(classAtk × rand(0.9,1.1) × elementMult × (1 - min(dmgRe
 7. 同一张图两个浏览器窗口：互相看到移动（视觉延迟 < 200ms）与攻击动画；A 的伤害数字不出现在 B 的界面上；掉落归属首击者，非归属者拾取被拒。
 8. 模拟断网 5s：客户端自动重连并回到原位置，血量与背包不丢失、不重复发奖。
 9. 服务端连续运行 30 分钟：RSS 增长 < 20%，`game.db-wal` 不超过 8MB，无未捕获异常日志。
-10. Playwright：旧 38 条全绿 + 新增 ≥ 8 条（游客登录、移动阻挡、伤害一致、拾取、穿戴、存档恢复、双人互见、重连）。
+10. Playwright：11 条切片用例全绿（游客登录、移动阻挡、伤害一致、拾取、穿戴、存档恢复、重连、双人互见、掉落归属）+ 13 条单元测试全绿，并通过独立验收（见 `06-计划验收与合规.md` §30.6.2）。
 
 ### 8.3 这一版明确不做（防止功能膨胀）
 
-交易与交易行、组队、行会、副本、世界 BOSS、转生、淬炼/锻造、商店、排行榜 UI、每日任务/成就、宠物/坐骑/翅膀、聊天 UI（旧版保留不迁移）、多地图与分线 UI、移动端触屏适配、音效系统、反外挂加固、支付与实名、账号注册登录 UI（游客之外）。
+交易与交易行、组队、行会、副本、世界 BOSS、转生、淬炼/锻造、商店、排行榜 UI、每日任务/成就、宠物/坐骑/翅膀、聊天 UI、多地图与分线 UI、移动端触屏适配、音效系统、反外挂加固、支付与实名、账号注册登录 UI（游客之外）。
 
 ---
 
@@ -414,9 +417,9 @@ damage = max(1, round(classAtk × rand(0.9,1.1) × elementMult × (1 - min(dmgRe
 
 | # | 风险 | 影响 | 对策 |
 |---|------|------|------|
-| R1 | 迁移期两套客户端并存导致脚本/路径/文档混乱 | 中 | S0 一个 PR 完成搬迁 + 更新脚本；`client-legacy` 顶部标注冻结；文档只认 `architecture-v2.md` |
+| R1 | 旧版删除后文档仍引用旧路径 / 旧用例 | 中 | 文档只认 `architecture-v2.md`；过时文档移入 `docs/archive/` 并加作废说明 |
 | R2 | 从 `GameState`(41KB) 抽 `PlayerState` 是最大改造点 | 高（易拖期） | 先只抽纯函数（config/balance/inventory/progression），`PlayerState` 只含切片子集字段；旧 `GameState` 原地不动 |
-| R3 | 实时战斗与旧回合制数值口径冲突 | 中 | 新增 §7.3 单次伤害口径，本文为 v2 权威；旧口径仅服务旧版，用 38 条用例锁死旧版不回归 |
+| R3 | 实时战斗与旧回合制数值口径冲突 | 中 | 以 §7.3 单次伤害口径为准；数值规则由 `tests/unit` 单元测试锁定 |
 | R4 | 服务端权威后"单机自测"也要起服务 | 中 | 本地 `npm run dev` 即为单机模式（localhost 服务端 + 本地库）；纯离线单机（无服务端进程）列为待定，不阻塞切片 |
 | R5 | 节点版本/原生模块（better-sqlite3）在 Node 25 上编译失败 | 中 | `.nvmrc` 固定 22 LTS + `engines` 约束；CI 与本地保持一致 |
 | R6 | 素材规格（4 方向）与最终美术供应能力不匹配 | 低 | manifest 驱动方向与帧数，将来扩 8 方向不改战斗/同步代码 |
@@ -430,7 +433,7 @@ damage = max(1, round(classAtk × rand(0.9,1.1) × elementMult × (1 - min(dmgRe
 4. **地图生产流程**：Tiled 由谁制作与验收？是否引入瓦片素材包（CC0）作为长期底图。
 5. **协议校验强度**：是否引入 `zod` 做载荷校验（目前用 JSDoc + 手写轻校验）。
 6. **游客账号生命周期**：游客数据保留多久？何时强制升级为正式账号（关系到商用时数据合规）。
-7. **旧版退役时点**：`client-legacy` 在 S3 验收后是否直接删除（保留 tag `v1.0-pixi` 即可回溯）。
+7. ~~旧版退役时点~~：已关闭——旧 PixiJS 客户端已删除，可由 git 历史回溯。
 
 ---
 
@@ -438,7 +441,7 @@ damage = max(1, round(classAtk × rand(0.9,1.1) × elementMult × (1 - min(dmgRe
 
 | # | 决策 | 理由 |
 |---|------|------|
-| D1 | 双客户端在同一 `main` 并存，旧版冻结 | 不破坏可运行版本，38 条 e2e 作为数值契约长期兜底 |
+| D1 | 单客户端：旧 PixiJS 客户端与旧测试直接删除，不保留双客户端并存 | 避免两套客户端与脚本 / 路径 / 文档混乱；数值口径改由单元测试锁定 |
 | D2 | Phaser 3.90，不用 Phaser 4 | 3.x 是稳定线，4 仍 beta，插件与文档生态不足 |
 | D3 | HUD/面板用 DOM，世界内元素用 Phaser | 现有 1.3 万行 Pixi UI 是主要成本；DOM 有布局/滚动/输入/可测性 |
 | D4 | 伤害、掉落、经济、存档全部服务端权威 | 资产不可回滚，客户端计算无法事后纠正 |
