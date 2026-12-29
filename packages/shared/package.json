@@ -1,0 +1,18 @@
+{
+  "name": "@qiji/shared",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "奇记 V2 共享数值与规则（ESM、无 IO、无框架依赖）",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./config/constants.js": "./src/config/constants.js",
+    "./config/data.js": "./src/config/data.js",
+    "./config/balance.mjs": "./src/config/balance.mjs",
+    "./domain/*": "./src/domain/*",
+    "./protocol": "./src/protocol/events.js",
+    "./protocol/*": "./src/protocol/*",
+    "./assets/*": "./assets/*"
+  }
+}

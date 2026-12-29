@@ -1,69 +1,63 @@
-import js from '@eslint/js';
+const js = require('@eslint/js');
+const globals = require('globals');
 
-export default [
+/**
+ * 扁平 ESLint 配置（v2 monorepo）。
+ * 旧客户端 apps/client-legacy 已冻结，不纳入 lint；重点检查 V2 与共享包。
+ */
+module.exports = [
+  {
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      'test-results/**',
+      'playwright-report/**',
+      'apps/client-legacy/**',
+      'apps/client/public/**',
+      'tests/*.js',
+      'tests/*.cjs',
+      'tests/reports/**',
+      'tests/screenshots/**',
+      '.tmp/**',
+      '2026-11-01/**',
+      '**/*.min.js',
+    ],
+  },
   js.configs.recommended,
   {
-    files: ['**/*.html'],
+    files: [
+      'apps/client/src/**/*.js',
+      'apps/client/vite.config.js',
+      'apps/server/src/**/*.js',
+      'packages/shared/src/**/*.js',
+    ],
     languageOptions: {
-      ecmaVersion: 'latest',
+      ecmaVersion: 2024,
       sourceType: 'module',
-      globals: {
-        alert: 'readonly',
-        confirm: 'readonly',
-        prompt: 'readonly',
-        console: 'readonly',
-        document: 'readonly',
-        window: 'readonly',
-        setTimeout: 'readonly',
-        setInterval: 'readonly',
-        clearTimeout: 'readonly',
-        clearInterval: 'readonly',
-        Math: 'readonly',
-        Date: 'readonly',
-        JSON: 'readonly',
-        parseInt: 'readonly',
-        parseFloat: 'readonly',
-        isNaN: 'readonly',
-        isFinite: 'readonly',
-        Array: 'readonly',
-        Object: 'readonly',
-        String: 'readonly',
-        Number: 'readonly',
-        Boolean: 'readonly',
-        RegExp: 'readonly',
-        Error: 'readonly',
-        TypeError: 'readonly',
-        RangeError: 'readonly',
-        undefined: 'readonly',
-        NaN: 'readonly',
-        Infinity: 'readonly'
-      }
+      globals: { ...globals.browser, ...globals.node },
     },
     rules: {
-      'no-undef': 'error',
-      'no-unused-vars': 'warn',
-      'no-redeclare': 'error',
-      'no-dupe-keys': 'error',
-      'no-duplicate-case': 'error',
-      'no-unreachable': 'error',
+      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      'no-empty': 'off',
       'no-constant-condition': 'warn',
-      'no-empty': 'warn',
-      'no-extra-semi': 'error',
-      'no-func-assign': 'error',
-      'no-inner-declarations': 'error',
-      'no-irregular-whitespace': 'error',
-      'no-unexpected-multiline': 'error',
-      'valid-typeof': 'error',
-      'eqeqeq': 'warn',
-      'no-caller': 'error',
-      'no-eval': 'error',
-      'no-implied-eval': 'error',
-      'no-new-wrappers': 'error',
-      'no-shadow': 'warn',
-      'no-use-before-define': 'warn',
-      'curly': 'warn',
-      'no-alert': 'warn',
-      'no-script-url': 'warn'
-    }
-  }
+    },
+  },
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: 'module',
+      globals: { ...globals.node },
+    },
+    rules: { 'no-unused-vars': 'warn' },
+  },
+  {
+    files: ['tests/e2e/**/*.js', 'tests/e2e/**/*.cjs', 'tests/e2e-legacy/**/*.js', 'playwright*.js', 'server.js', 'scripts/**/*.js', 'eslint.config.js'],
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: 'commonjs',
+      globals: { ...globals.node, ...globals.browser },
+    },
+    rules: { 'no-unused-vars': 'warn', 'no-empty': 'off' },
+  },
 ];

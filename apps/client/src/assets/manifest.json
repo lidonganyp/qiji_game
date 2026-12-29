@@ -1,0 +1,423 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-29T11:55:42.031Z",
+  "note": "唯一素材入口：代码只读本文件，换皮只换图集与 manifest，不改逻辑",
+  "tilemap": {
+    "key": "map_brave_forest",
+    "map": "maps/map_brave_forest.json",
+    "tilesetKey": "tiles",
+    "tilesetImage": "maps/tiles.png",
+    "tileW": 32,
+    "tileH": 32,
+    "layer": {
+      "ground": "ground",
+      "overlay": "overlay",
+      "collision": "collision",
+      "spawn": "spawn"
+    }
+  },
+  "tileset": {
+    "key": "tiles",
+    "image": "maps/tiles.png",
+    "tileW": 32,
+    "tileH": 32,
+    "columns": 8
+  },
+  "characters": [
+    {
+      "key": "char_sword",
+      "atlas": "atlas/char_sword.png",
+      "data": "atlas/char_sword.json",
+      "frameW": 48,
+      "frameH": 64,
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "anims": {
+        "idle": {
+          "frames": 4,
+          "fps": 6
+        },
+        "walk": {
+          "frames": 6,
+          "fps": 10
+        },
+        "attack": {
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "frames": 2,
+          "fps": 12
+        },
+        "die": {
+          "frames": 5,
+          "fps": 8
+        }
+      },
+      "anchor": {
+        "x": 24,
+        "y": 60
+      },
+      "collider": {
+        "w": 20,
+        "h": 14
+      },
+      "license": "CC0 / 内部程序生成占位",
+      "source": "scripts/generate-slice-assets.mjs",
+      "classId": "sword"
+    },
+    {
+      "key": "char_mage",
+      "atlas": "atlas/char_mage.png",
+      "data": "atlas/char_mage.json",
+      "frameW": 48,
+      "frameH": 64,
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "anims": {
+        "idle": {
+          "frames": 4,
+          "fps": 6
+        },
+        "walk": {
+          "frames": 6,
+          "fps": 10
+        },
+        "attack": {
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "frames": 2,
+          "fps": 12
+        },
+        "die": {
+          "frames": 5,
+          "fps": 8
+        }
+      },
+      "anchor": {
+        "x": 24,
+        "y": 60
+      },
+      "collider": {
+        "w": 20,
+        "h": 14
+      },
+      "license": "CC0 / 内部程序生成占位",
+      "source": "scripts/generate-slice-assets.mjs",
+      "classId": "mage"
+    },
+    {
+      "key": "char_archer",
+      "atlas": "atlas/char_archer.png",
+      "data": "atlas/char_archer.json",
+      "frameW": 48,
+      "frameH": 64,
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "anims": {
+        "idle": {
+          "frames": 4,
+          "fps": 6
+        },
+        "walk": {
+          "frames": 6,
+          "fps": 10
+        },
+        "attack": {
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "frames": 2,
+          "fps": 12
+        },
+        "die": {
+          "frames": 5,
+          "fps": 8
+        }
+      },
+      "anchor": {
+        "x": 24,
+        "y": 60
+      },
+      "collider": {
+        "w": 20,
+        "h": 14
+      },
+      "license": "CC0 / 内部程序生成占位",
+      "source": "scripts/generate-slice-assets.mjs",
+      "classId": "archer"
+    },
+    {
+      "key": "char_hybrid",
+      "atlas": "atlas/char_hybrid.png",
+      "data": "atlas/char_hybrid.json",
+      "frameW": 48,
+      "frameH": 64,
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "anims": {
+        "idle": {
+          "frames": 4,
+          "fps": 6
+        },
+        "walk": {
+          "frames": 6,
+          "fps": 10
+        },
+        "attack": {
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "frames": 2,
+          "fps": 12
+        },
+        "die": {
+          "frames": 5,
+          "fps": 8
+        }
+      },
+      "anchor": {
+        "x": 24,
+        "y": 60
+      },
+      "collider": {
+        "w": 20,
+        "h": 14
+      },
+      "license": "CC0 / 内部程序生成占位",
+      "source": "scripts/generate-slice-assets.mjs",
+      "classId": "hybrid"
+    }
+  ],
+  "monsters": [
+    {
+      "key": "monster_wolf",
+      "atlas": "atlas/monster_wolf.png",
+      "data": "atlas/monster_wolf.json",
+      "frameW": 48,
+      "frameH": 64,
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "anims": {
+        "idle": {
+          "frames": 4,
+          "fps": 6
+        },
+        "walk": {
+          "frames": 6,
+          "fps": 10
+        },
+        "attack": {
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "frames": 2,
+          "fps": 12
+        },
+        "die": {
+          "frames": 5,
+          "fps": 8
+        }
+      },
+      "anchor": {
+        "x": 24,
+        "y": 60
+      },
+      "collider": {
+        "w": 20,
+        "h": 14
+      },
+      "license": "CC0 / 内部程序生成占位",
+      "source": "scripts/generate-slice-assets.mjs",
+      "monsterType": "野狼"
+    },
+    {
+      "key": "monster_treant",
+      "atlas": "atlas/monster_treant.png",
+      "data": "atlas/monster_treant.json",
+      "frameW": 48,
+      "frameH": 64,
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "anims": {
+        "idle": {
+          "frames": 4,
+          "fps": 6
+        },
+        "walk": {
+          "frames": 6,
+          "fps": 10
+        },
+        "attack": {
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "frames": 2,
+          "fps": 12
+        },
+        "die": {
+          "frames": 5,
+          "fps": 8
+        }
+      },
+      "anchor": {
+        "x": 24,
+        "y": 60
+      },
+      "collider": {
+        "w": 20,
+        "h": 14
+      },
+      "license": "CC0 / 内部程序生成占位",
+      "source": "scripts/generate-slice-assets.mjs",
+      "monsterType": "树精"
+    },
+    {
+      "key": "monster_spider",
+      "atlas": "atlas/monster_spider.png",
+      "data": "atlas/monster_spider.json",
+      "frameW": 48,
+      "frameH": 64,
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "anims": {
+        "idle": {
+          "frames": 4,
+          "fps": 6
+        },
+        "walk": {
+          "frames": 6,
+          "fps": 10
+        },
+        "attack": {
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "frames": 2,
+          "fps": 12
+        },
+        "die": {
+          "frames": 5,
+          "fps": 8
+        }
+      },
+      "anchor": {
+        "x": 24,
+        "y": 60
+      },
+      "collider": {
+        "w": 20,
+        "h": 14
+      },
+      "license": "CC0 / 内部程序生成占位",
+      "source": "scripts/generate-slice-assets.mjs",
+      "monsterType": "毒蛛"
+    }
+  ],
+  "bosses": [
+    {
+      "key": "boss_ancient_tree",
+      "atlas": "atlas/boss_ancient_tree.png",
+      "data": "atlas/boss_ancient_tree.json",
+      "frameW": 96,
+      "frameH": 128,
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "anims": {
+        "idle": {
+          "frames": 4,
+          "fps": 6
+        },
+        "walk": {
+          "frames": 6,
+          "fps": 10
+        },
+        "attack": {
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "frames": 2,
+          "fps": 12
+        },
+        "die": {
+          "frames": 5,
+          "fps": 8
+        }
+      },
+      "anchor": {
+        "x": 48,
+        "y": 124
+      },
+      "collider": {
+        "w": 40,
+        "h": 24
+      },
+      "license": "CC0 / 内部程序生成占位",
+      "source": "scripts/generate-slice-assets.mjs",
+      "monsterType": "远古树精"
+    }
+  ],
+  "ui": {
+    "icons": {
+      "key": "ui_icons",
+      "atlas": "atlas/ui_icons.png",
+      "data": "atlas/ui_icons.json",
+      "frameW": 32,
+      "frameH": 32,
+      "names": [
+        "weapon",
+        "armor",
+        "helmet",
+        "gloves",
+        "boots",
+        "leggings",
+        "ring",
+        "necklace",
+        "gold"
+      ],
+      "license": "CC0 / 内部程序生成占位",
+      "source": "scripts/generate-slice-assets.mjs"
+    }
+  },
+  "audio": []
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@qiji/client",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "奇记 V2 客户端：Phaser 3.90 + Vite 5 + DOM HUD",
+  "scripts": {
+    "dev": "vite --port 8080",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@qiji/shared": "*",
+    "easystarjs": "^0.4.4",
+    "phaser": "^3.90.0",
+    "socket.io-client": "^4.8.3"
+  },
+  "devDependencies": {
+    "vite": "^5.4.19"
+  }
+}

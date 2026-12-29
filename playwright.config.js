@@ -2,7 +2,7 @@
 const { defineConfig } = require('@playwright/test');
 
 module.exports = defineConfig({
-  testDir: './tests/e2e',
+  testDir: './tests/e2e-legacy',
   timeout: 30000,
   retries: 0,
   use: {
@@ -14,9 +14,9 @@ module.exports = defineConfig({
     headless: true,
   },
   webServer: {
-    command: 'cd client && npx vite --port 8080',
+    command: 'cd apps/client-legacy && npx vite --port 8080',
     port: 8080,
-    timeout: 15000,
+    timeout: 20000,
     reuseExistingServer: true,
   },
   projects: [

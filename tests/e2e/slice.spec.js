@@ -1,0 +1,215 @@
+const { test, expect } = require('@playwright/test');
+const {
+  bootToWorld, snapshot, stats, approachNearestMonster,
+  waitForOwnDamage, killUntilLoot, walkToAndPickup, collectErrors,
+} = require('./helpers');
+
+test.describe.configure({ mode: 'serial' });
+
+test.describe('切片：登录 / 移动 / 战斗 / 资产 / 存档', () => {
+  test('1. 游客登录 → 选职业 → 进入地图（≤30 秒）', async ({ page }) => {
+    const started = Date.now();
+    const errors = collectErrors(page);
+    await bootToWorld(page, { classId: 'sword' });
+    const elapsed = Date.now() - started;
+    expect(elapsed, `登录耗时 ${elapsed}ms`).toBeLessThan(30000);
+
+    const snap = await snapshot(page);
+    expect(snap.ready).toBe(true);
+    expect(snap.self).toBeTruthy();
+    expect(snap.entities.filter(e => e.kind === 'monster').length).toBeGreaterThan(0);
+
+    const hud = await stats(page);
+    expect(hud.level).toBe(1);
+    expect(hud.maxHp).toBeGreaterThan(0);
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
+  test('2. WASD 移动：位置变化并由服务端确认', async ({ page }) => {
+    await bootToWorld(page);
+    const before = await snapshot(page);
+    await page.keyboard.down('w');
+    await page.waitForTimeout(700);
+    await page.keyboard.up('w');
+    await page.waitForTimeout(400);
+    const after = await snapshot(page);
+    expect(after.self.y).toBeLessThan(before.self.y);
+    // 服务端广播里自己的位置应与客户端一致（容差 24px）
+    const serverSelf = await page.evaluate((id) => {
+      const batches = window.__qiji.net.eventsOf('world:move');
+      const last = batches[batches.length - 1];
+      return last?.entities?.find(e => e.id === id) || null;
+    }, after.selfId);
+    expect(serverSelf).toBeTruthy();
+    expect(Math.abs(serverSelf.y - after.self.y)).toBeLessThanOrEqual(24);
+  });
+
+  test('3. 点击地面移动，点击障碍自动绕行且不会进入碰撞格', async ({ page }) => {
+    await bootToWorld(page);
+    const canvas = page.locator('canvas');
+    const box = await canvas.boundingBox();
+    const start = await snapshot(page);
+    // 点击玩家右侧约 180px 处（屏幕坐标 ≈ 世界坐标，相机居中时）
+    await page.mouse.click(box.x + box.width / 2 + 180, box.y + box.height / 2);
+    await page.waitForTimeout(1800);
+    const moved = await snapshot(page);
+    expect(Math.hypot(moved.self.x - start.self.x, moved.self.y - start.self.y)).toBeGreaterThan(30);
+
+    // 终点必须可行走
+    const walkable = await page.evaluate(() => {
+      const w = window.__qiji.world;
+      return w.isWalkable(w.selfSprite.x, w.selfSprite.y);
+    });
+    expect(walkable).toBe(true);
+
+    // 直接点击一块碰撞格：应绕行且不卡在障碍里
+    const blockedTarget = await page.evaluate(() => {
+      const w = window.__qiji.world;
+      for (const key of w.blockedTilesSample || []) {
+        const [tx, ty] = key.split(',').map(Number);
+        return { x: tx * w.map.tileWidth + 16, y: ty * w.map.tileHeight + 16 };
+      }
+      return null;
+    });
+    if (blockedTarget) {
+      await page.evaluate(({ x, y }) => window.__qiji.world.moveTo(x, y), blockedTarget);
+      await page.waitForTimeout(1500);
+      const after = await page.evaluate(() => {
+        const w = window.__qiji.world;
+        return { walkable: w.isWalkable(w.selfSprite.x, w.selfSprite.y) };
+      });
+      expect(after.walkable).toBe(true);
+    }
+  });
+
+  test('4. 攻击怪物：客户端飘字 === 服务端 combat:damage.amount', async ({ page }) => {
+    await bootToWorld(page);
+    await approachNearestMonster(page);
+    for (let i = 0; i < 3; i++) {
+      const hit = await waitForOwnDamage(page);
+      const client = await page.evaluate((targetId) => {
+        const list = window.__qiji.getSnapshot().damage.filter(d => d.targetId === targetId);
+        return list[list.length - 1] || null;
+      }, hit.targetId);
+      expect(client, '客户端未显示伤害数字').toBeTruthy();
+      expect(client.amount).toBe(hit.amount);
+      expect(client.crit).toBe(hit.crit);
+      await page.waitForTimeout(900);
+    }
+  });
+
+  test('5. 击杀 → 掉落 → 拾取 → 背包 +1', async ({ page }) => {
+    await bootToWorld(page);
+    const loot = await killUntilLoot(page);
+    const before = await snapshot(page);
+    const ack = await walkToAndPickup(page, loot.id);
+    expect(ack.ok, JSON.stringify(ack)).toBe(true);
+    expect(ack.item.id).toBe(loot.item.id);
+    await page.waitForTimeout(300);
+    const after = await snapshot(page);
+    expect(after.self.inventory.length).toBe(before.self.inventory.length + 1);
+    const hudCount = await page.locator('[data-testid="inv-count"]').textContent();
+    expect(Number(hudCount)).toBe(after.self.inventory.length);
+  });
+
+  test('6. 穿戴装备：属性面板与服务端 player:stats 一致', async ({ page }) => {
+    await bootToWorld(page);
+    const loot = await killUntilLoot(page);
+    const ack = await walkToAndPickup(page, loot.id);
+    expect(ack.ok).toBe(true);
+
+    const beforePower = (await stats(page)).power;
+    const itemId = ack.item.id;
+    const equipAck = await page.evaluate(async (id) => window.__qiji.net.request('equip:set', { itemId: id }), itemId);
+    expect(equipAck.ok, JSON.stringify(equipAck)).toBe(true);
+
+    await page.waitForFunction(() => window.__qiji.net.eventsOf('player:stats').length > 0, null, { timeout: 10000 });
+    const serverStats = await page.evaluate(() => {
+      const list = window.__qiji.net.eventsOf('player:stats');
+      return list[list.length - 1];
+    });
+    const hudStats = await page.evaluate(() => window.__qiji.hud.stats);
+    expect(hudStats.stats.atk).toBe(serverStats.stats.atk);
+    expect(hudStats.stats.maxHp).toBe(serverStats.stats.maxHp);
+    expect(hudStats.power).toBe(serverStats.power);
+    expect(serverStats.power).toBeGreaterThan(beforePower);
+
+    // 角色面板打开后展示已穿戴装备（按掉落物品实际槽位断言）
+    await page.keyboard.press('c');
+    await expect(page.locator('[data-testid="panel-character"]')).toHaveClass(/open/);
+    const slotText = await page.locator(`[data-testid="equip-slot-${ack.item.slot}"]`).textContent();
+    expect(slotText).toContain(ack.item.name);
+  });
+
+  test('7. 服务端自动存档：刷新后等级/金币/背包一致', async ({ page }) => {
+    await bootToWorld(page);
+    const saveAckBefore = await page.evaluate(() => window.__qiji.net.eventsOf('save:ack').length);
+    const loot = await killUntilLoot(page);
+    await walkToAndPickup(page, loot.id);
+    const before = await snapshot(page);
+    const beforeStats = await stats(page);
+
+    // 等一次"本次操作之后"的服务端自动存档（测试配置 3s 一次）
+    await page.waitForFunction((n) => window.__qiji.net.eventsOf('save:ack').length > n, saveAckBefore, { timeout: 20000 });
+    await page.reload();
+    await page.waitForFunction(() => window.__qiji?.getSnapshot?.().ready === true, null, { timeout: 30000 });
+    await page.waitForTimeout(500);
+
+    const after = await snapshot(page);
+    const afterStats = await stats(page);
+    expect(afterStats.level).toBe(beforeStats.level);
+    expect(afterStats.gold).toBe(beforeStats.gold);
+    expect(after.self.inventory.length).toBe(before.self.inventory.length);
+    expect(after.self.inventory.map(i => i.id).sort()).toEqual(before.self.inventory.map(i => i.id).sort());
+    expect(after.self.x).toBeGreaterThan(0);
+    expect(after.self.y).toBeGreaterThan(0);
+  });
+
+  test('8. 断网 3 秒自动重连，位置与背包不丢失', async ({ page }) => {
+    await bootToWorld(page);
+    const before = await snapshot(page);
+    const beforeStats = await stats(page);
+
+    await page.context().setOffline(true);
+    await page.waitForTimeout(3000);
+    await page.context().setOffline(false);
+
+    await page.waitForFunction(() => window.__qiji.net.connected === true, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.__qiji.getSnapshot().ready === true, null, { timeout: 20000 });
+    await page.waitForTimeout(800);
+
+    const after = await snapshot(page);
+    const afterStats = await stats(page);
+    expect(afterStats.level).toBe(beforeStats.level);
+    expect(after.self.inventory.length).toBe(before.self.inventory.length);
+    // grace 内重连回到原位置（允许插值误差）
+    expect(Math.hypot(after.self.x - before.self.x, after.self.y - before.self.y)).toBeLessThan(120);
+  });
+
+  test('9. 断线超过宽限期后重开：回到出生点并满血', async ({ page, context }) => {
+    await bootToWorld(page);
+    const spawn = await page.evaluate(() => window.__qiji.world.spawnPoint);
+    await page.keyboard.down('d');
+    await page.waitForTimeout(900);
+    await page.keyboard.up('d');
+    await page.waitForTimeout(500);
+    const before = await snapshot(page);
+    expect(Math.hypot(before.self.x - spawn.x, before.self.y - spawn.y)).toBeGreaterThan(40);
+    const beforeStats = await stats(page);
+
+    await page.close();
+    // 测试环境宽限期 8s，等 9.5s 让服务端回收实体
+    await new Promise(r => setTimeout(r, 9500));
+
+    const reopened = await context.newPage();
+    await reopened.goto('/');
+    await reopened.waitForFunction(() => window.__qiji?.getSnapshot?.().ready === true, null, { timeout: 30000 });
+    await reopened.waitForTimeout(500);
+    const after = await snapshot(reopened);
+    const afterStats = await stats(reopened);
+    expect(Math.hypot(after.self.x - spawn.x, after.self.y - spawn.y)).toBeLessThan(60);
+    expect(afterStats.hp).toBe(afterStats.maxHp);
+    expect(afterStats.level).toBe(beforeStats.level);
+    await reopened.close();
+  });
+});
