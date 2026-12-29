@@ -1,11 +1,14 @@
 {
   "name": "xuantie-zhanji-mvp",
   "version": "1.0.0",
-  "description": "玄铁战纪 - MVP Demo",
-  "main": "client/build/mvp-demo/index.html",
+  "description": "玄铁战纪 - PixiJS 客户端 + Express/Socket.IO 服务端",
+  "main": "server.js",
   "scripts": {
-    "start": "npx serve client/build/mvp-demo -p 8080",
-    "dev": "npx serve client/build/mvp-demo -p 8080"
+    "start": "node server.js",
+    "dev": "cd client && npx vite --port 8080",
+    "build": "cd client && npx vite build",
+    "test": "npx playwright test",
+    "assets": "python scripts/generate_placeholders.py"
   },
   "keywords": [
     "game",
@@ -33,10 +36,14 @@
     "jshint": "^2.13.6"
   },
   "dependencies": {
+    "@playwright/test": "^1.61.0",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^12.11.1",
     "cors": "^2.8.6",
     "express": "^5.2.1",
-    "jsonwebtoken": "^9.0.3"
+    "express-rate-limit": "^8.5.2",
+    "jsonwebtoken": "^9.0.3",
+    "playwright": "^1.61.0",
+    "socket.io": "^4.8.3"
   }
 }

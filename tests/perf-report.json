@@ -1,0 +1,76 @@
+[
+  {
+    "test": "page-load-time",
+    "pass": true,
+    "details": {
+      "loadTimeMs": 541,
+      "threshold": 3000
+    }
+  },
+  {
+    "test": "no-failed-resources",
+    "pass": true,
+    "details": {
+      "failedCount": 0,
+      "items": []
+    }
+  },
+  {
+    "test": "total-page-weight",
+    "pass": true,
+    "details": {
+      "totalSizeKB": 0,
+      "resources": 1
+    }
+  },
+  {
+    "test": "dom-size",
+    "pass": true,
+    "details": {
+      "domSize": 26,
+      "threshold": 1500
+    }
+  },
+  {
+    "test": "memory-growth",
+    "pass": true,
+    "details": {
+      "beforeMB": 9.54,
+      "afterMB": 9.54,
+      "growthMB": 0
+    }
+  },
+  {
+    "test": "dom-leak-check",
+    "pass": true,
+    "details": {
+      "domBefore": 124,
+      "domAfter": 124,
+      "diff": 0
+    }
+  },
+  {
+    "test": "no-orphaned-overlays",
+    "pass": true,
+    "details": {
+      "toasts": 0,
+      "dmgFloats": 0
+    }
+  },
+  {
+    "test": "render-fps",
+    "pass": true,
+    "details": {
+      "fps": 61,
+      "threshold": 50
+    }
+  },
+  {
+    "test": "intervals-managed",
+    "pass": true,
+    "details": {
+      "qiTimerExists": true,
+      "saveTimerExists": true
+    }
+  }
+]

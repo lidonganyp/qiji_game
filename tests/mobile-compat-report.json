@@ -1,0 +1,232 @@
+[
+  {
+    "device": "iPhone SE",
+    "test": "viewport-fit",
+    "pass": true,
+    "details": {
+      "appWidth": 320,
+      "appHeight": 568,
+      "viewportWidth": 320,
+      "viewportHeight": 568,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    }
+  },
+  {
+    "device": "iPhone SE",
+    "test": "scene-overflow",
+    "pass": true,
+    "details": {
+      "overflowScenes": 0
+    }
+  },
+  {
+    "device": "iPhone SE",
+    "test": "tap-target-size",
+    "pass": true,
+    "details": {
+      "smallTargets": 2,
+      "items": [
+        {
+          "tag": "SPAN",
+          "text": "改名",
+          "w": 40,
+          "h": 40,
+          "cls": ""
+        },
+        {
+          "tag": "DIV",
+          "text": "⚡\n        状态良好，可以挑战熔炉\n        ",
+          "w": 266,
+          "h": 29,
+          "cls": ""
+        }
+      ]
+    }
+  },
+  {
+    "device": "iPhone SE",
+    "test": "text-readability",
+    "pass": true,
+    "details": {
+      "smallTexts": 0
+    }
+  },
+  {
+    "device": "iPhone SE",
+    "test": "no-js-errors",
+    "pass": true,
+    "details": {
+      "errors": []
+    }
+  },
+  {
+    "device": "iPhone 13",
+    "test": "viewport-fit",
+    "pass": true,
+    "details": {
+      "appWidth": 390,
+      "appHeight": 664,
+      "viewportWidth": 390,
+      "viewportHeight": 664,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    }
+  },
+  {
+    "device": "iPhone 13",
+    "test": "scene-overflow",
+    "pass": true,
+    "details": {
+      "overflowScenes": 0
+    }
+  },
+  {
+    "device": "iPhone 13",
+    "test": "tap-target-size",
+    "pass": true,
+    "details": {
+      "smallTargets": 1,
+      "items": [
+        {
+          "tag": "DIV",
+          "text": "⚡\n        状态良好，可以挑战熔炉\n        ",
+          "w": 336,
+          "h": 29,
+          "cls": ""
+        }
+      ]
+    }
+  },
+  {
+    "device": "iPhone 13",
+    "test": "text-readability",
+    "pass": true,
+    "details": {
+      "smallTexts": 0
+    }
+  },
+  {
+    "device": "iPhone 13",
+    "test": "no-js-errors",
+    "pass": true,
+    "details": {
+      "errors": []
+    }
+  },
+  {
+    "device": "Pixel 5",
+    "test": "viewport-fit",
+    "pass": true,
+    "details": {
+      "appWidth": 393,
+      "appHeight": 727,
+      "viewportWidth": 393,
+      "viewportHeight": 727,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    }
+  },
+  {
+    "device": "Pixel 5",
+    "test": "scene-overflow",
+    "pass": true,
+    "details": {
+      "overflowScenes": 0
+    }
+  },
+  {
+    "device": "Pixel 5",
+    "test": "tap-target-size",
+    "pass": true,
+    "details": {
+      "smallTargets": 1,
+      "items": [
+        {
+          "tag": "DIV",
+          "text": "⚡\n        状态良好，可以挑战熔炉\n        ",
+          "w": 339,
+          "h": 29,
+          "cls": ""
+        }
+      ]
+    }
+  },
+  {
+    "device": "Pixel 5",
+    "test": "text-readability",
+    "pass": true,
+    "details": {
+      "smallTexts": 0
+    }
+  },
+  {
+    "device": "Pixel 5",
+    "test": "no-js-errors",
+    "pass": true,
+    "details": {
+      "errors": []
+    }
+  },
+  {
+    "device": "Galaxy S9+",
+    "test": "viewport-fit",
+    "pass": true,
+    "details": {
+      "appWidth": 320,
+      "appHeight": 658,
+      "viewportWidth": 320,
+      "viewportHeight": 658,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    }
+  },
+  {
+    "device": "Galaxy S9+",
+    "test": "scene-overflow",
+    "pass": true,
+    "details": {
+      "overflowScenes": 0
+    }
+  },
+  {
+    "device": "Galaxy S9+",
+    "test": "tap-target-size",
+    "pass": true,
+    "details": {
+      "smallTargets": 2,
+      "items": [
+        {
+          "tag": "SPAN",
+          "text": "改名",
+          "w": 40,
+          "h": 40,
+          "cls": ""
+        },
+        {
+          "tag": "DIV",
+          "text": "⚡\n        状态良好，可以挑战熔炉\n        ",
+          "w": 266,
+          "h": 29,
+          "cls": ""
+        }
+      ]
+    }
+  },
+  {
+    "device": "Galaxy S9+",
+    "test": "text-readability",
+    "pass": true,
+    "details": {
+      "smallTexts": 0
+    }
+  },
+  {
+    "device": "Galaxy S9+",
+    "test": "no-js-errors",
+    "pass": true,
+    "details": {
+      "errors": []
+    }
+  }
+]

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500" role="img" aria-label="PLACEHOLDER ui_share_card_bg">
+  <rect width="900" height="500" fill="#0d0f18"/>
+  <rect x="54.0" y="30.0" width="792.0" height="440.0" rx="40.0" fill="#161a26" stroke="#4ad8ff" stroke-width="5"/>
+  <circle cx="450.0" cy="220.0" r="110.0" fill="none" stroke="#4ad8ff" stroke-width="6"/>
+  <path d="M 380.0 220.0 L 520.0 220.0" stroke="#4ad8ff" stroke-width="5"/>
+  <path d="M 450.0 150.0 L 450.0 290.0" stroke="#4ad8ff" stroke-width="5"/>
+  <text x="450.0" y="360.0" fill="#ffc832" font-family="monospace" font-size="27" text-anchor="middle">PLACEHOLDER / SVG</text>
+  <text x="450.0" y="395.0" fill="#8c96ac" font-family="monospace" font-size="20" text-anchor="middle">ui_share_card_bg</text>
+</svg>

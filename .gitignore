@@ -5,6 +5,17 @@ node_modules/
 # Build output
 dist/
 tmp/
+.tmp/
+
+# SQLite 运行库（含 WAL/SHM 与备份，不入库）
+*.db
+*.db-wal
+*.db-shm
+backups/
+
+# 测试产物
+playwright-report/
+test-results/
 
 # IDE
 .idea/

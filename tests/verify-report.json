@@ -1,0 +1,1050 @@
+{
+  "sceneReports": {
+    "home": {
+      "title": "",
+      "topBar": null,
+      "content": null,
+      "bottomNav": null,
+      "contentOverflowNav": false,
+      "buttons": [
+        {
+          "tag": "BUTTON",
+          "text": "登  录",
+          "onclick": "handleAuth()",
+          "x": 50,
+          "y": 518,
+          "w": 320,
+          "h": 46
+        },
+        {
+          "tag": "DIV",
+          "text": "没有账号？点击注册",
+          "onclick": "toggleAuthMode()",
+          "x": 50,
+          "y": 580,
+          "w": 320,
+          "h": 17
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🎮 单机模式（无需登录）",
+          "onclick": "playOffline()",
+          "x": 50,
+          "y": 630,
+          "w": 320,
+          "h": 48
+        }
+      ],
+      "overlaps": [],
+      "outsideViewport": [],
+      "clippedTexts": []
+    },
+    "forge": {
+      "title": "玄铁熔炉",
+      "topBar": {
+        "x": 0,
+        "y": 0,
+        "h": 55
+      },
+      "content": {
+        "x": 0,
+        "y": 55,
+        "h": 776,
+        "scrollH": 780,
+        "clientH": 776
+      },
+      "bottomNav": {
+        "x": 0,
+        "y": 831,
+        "h": 69
+      },
+      "contentOverflowNav": false,
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "◀",
+          "onclick": "",
+          "x": 139,
+          "y": 84,
+          "w": 17,
+          "h": 27
+        },
+        {
+          "tag": "DIV",
+          "text": "▶",
+          "onclick": "",
+          "x": 258,
+          "y": 84,
+          "w": 17,
+          "h": 27
+        },
+        {
+          "tag": "DIV",
+          "text": "",
+          "onclick": "changeLayer(1)",
+          "x": 25,
+          "y": 119,
+          "w": 11,
+          "h": 11
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💥 裂地斩",
+          "onclick": "useBattleSkill('slash')",
+          "x": 30,
+          "y": 655,
+          "w": 360,
+          "h": 27
+        },
+        {
+          "tag": "BUTTON",
+          "text": "⚔️ 开 始 战 斗",
+          "onclick": "handleBattleClick(this)",
+          "x": 12,
+          "y": 707,
+          "w": 396,
+          "h": 46
+        },
+        {
+          "tag": "BUTTON",
+          "text": "⚡ 自动打怪",
+          "onclick": "startAuto()",
+          "x": 217,
+          "y": 761,
+          "w": 191,
+          "h": 54
+        },
+        {
+          "tag": "DIV",
+          "text": "🏠主页",
+          "onclick": "goTo('home')",
+          "x": 0,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️熔炉",
+          "onclick": "goTo('forge')",
+          "x": 84,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️装备",
+          "onclick": "goTo('equipment')",
+          "x": 168,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🏆排行",
+          "onclick": "goTo('leaderboard')",
+          "x": 252,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "📋任务",
+          "onclick": "goTo('daily')",
+          "x": 336,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        }
+      ],
+      "overlaps": [],
+      "outsideViewport": [],
+      "clippedTexts": []
+    },
+    "equipment": {
+      "title": "装备管理",
+      "topBar": {
+        "x": 0,
+        "y": 0,
+        "h": 55
+      },
+      "content": {
+        "x": 0,
+        "y": 55,
+        "h": 776,
+        "scrollH": 776,
+        "clientH": 776
+      },
+      "bottomNav": {
+        "x": 0,
+        "y": 831,
+        "h": 69
+      },
+      "contentOverflowNav": false,
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "🏠主页",
+          "onclick": "goTo('home')",
+          "x": 0,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️熔炉",
+          "onclick": "goTo('forge')",
+          "x": 84,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️装备",
+          "onclick": "goTo('equipment')",
+          "x": 168,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🏆排行",
+          "onclick": "goTo('leaderboard')",
+          "x": 252,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "📋任务",
+          "onclick": "goTo('daily')",
+          "x": 336,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        }
+      ],
+      "overlaps": [],
+      "outsideViewport": [],
+      "clippedTexts": []
+    },
+    "inventory": {
+      "title": "背  包",
+      "topBar": {
+        "x": 0,
+        "y": 0,
+        "h": 55
+      },
+      "content": {
+        "x": 0,
+        "y": 55,
+        "h": 776,
+        "scrollH": 776,
+        "clientH": 776
+      },
+      "bottomNav": {
+        "x": 0,
+        "y": 831,
+        "h": 69
+      },
+      "contentOverflowNav": false,
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "🏠主页",
+          "onclick": "goTo('home')",
+          "x": 0,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️熔炉",
+          "onclick": "goTo('forge')",
+          "x": 84,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️装备",
+          "onclick": "goTo('equipment')",
+          "x": 168,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🏆排行",
+          "onclick": "goTo('leaderboard')",
+          "x": 252,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "📋任务",
+          "onclick": "goTo('daily')",
+          "x": 336,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        }
+      ],
+      "overlaps": [],
+      "outsideViewport": [],
+      "clippedTexts": []
+    },
+    "skills": {
+      "title": "技能系统",
+      "topBar": {
+        "x": 0,
+        "y": 0,
+        "h": 55
+      },
+      "content": {
+        "x": 0,
+        "y": 55,
+        "h": 776,
+        "scrollH": 776,
+        "clientH": 776
+      },
+      "bottomNav": {
+        "x": 0,
+        "y": 831,
+        "h": 69
+      },
+      "contentOverflowNav": false,
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "💥\n              裂地斩\n         ",
+          "onclick": "useSkill('slash')",
+          "x": 27,
+          "y": 109,
+          "w": 117,
+          "h": 110
+        },
+        {
+          "tag": "DIV",
+          "text": "💚\n              回春术\n         ",
+          "onclick": "",
+          "x": 152,
+          "y": 109,
+          "w": 117,
+          "h": 110
+        },
+        {
+          "tag": "DIV",
+          "text": "🎯\n              会心一击\n        ",
+          "onclick": "",
+          "x": 276,
+          "y": 109,
+          "w": 117,
+          "h": 110
+        },
+        {
+          "tag": "DIV",
+          "text": "🔥\n              烈焰弹\n         ",
+          "onclick": "",
+          "x": 27,
+          "y": 227,
+          "w": 117,
+          "h": 110
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️\n              金刚护体\n       ",
+          "onclick": "",
+          "x": 152,
+          "y": 227,
+          "w": 117,
+          "h": 110
+        },
+        {
+          "tag": "DIV",
+          "text": "⚡\n              天雷引\n          ",
+          "onclick": "",
+          "x": 276,
+          "y": 227,
+          "w": 117,
+          "h": 110
+        },
+        {
+          "tag": "DIV",
+          "text": "🏠主页",
+          "onclick": "goTo('home')",
+          "x": 0,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️熔炉",
+          "onclick": "goTo('forge')",
+          "x": 84,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️装备",
+          "onclick": "goTo('equipment')",
+          "x": 168,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🏆排行",
+          "onclick": "goTo('leaderboard')",
+          "x": 252,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "📋任务",
+          "onclick": "goTo('daily')",
+          "x": 336,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        }
+      ],
+      "overlaps": [],
+      "outsideViewport": [],
+      "clippedTexts": []
+    },
+    "shop": {
+      "title": "灵石商城",
+      "topBar": {
+        "x": 0,
+        "y": 0,
+        "h": 55
+      },
+      "content": {
+        "x": 0,
+        "y": 55,
+        "h": 776,
+        "scrollH": 844,
+        "clientH": 776
+      },
+      "bottomNav": {
+        "x": 0,
+        "y": 831,
+        "h": 69
+      },
+      "contentOverflowNav": false,
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 100",
+          "onclick": "buyItem('qi_potion')",
+          "x": 313,
+          "y": 193,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 80",
+          "onclick": "buyItem('hp_potion')",
+          "x": 321,
+          "y": 251,
+          "w": 69,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 500",
+          "onclick": "buyItem('hp_potion_full')",
+          "x": 313,
+          "y": 309,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 150",
+          "onclick": "buyItem('exp_scroll')",
+          "x": 313,
+          "y": 367,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 600",
+          "onclick": "buyItem('gold_bag')",
+          "x": 313,
+          "y": 425,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 150",
+          "onclick": "buyItem('lucky_charm')",
+          "x": 313,
+          "y": 483,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 50",
+          "onclick": "buyItem('refine_stone')",
+          "x": 321,
+          "y": 541,
+          "w": 69,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 200",
+          "onclick": "buyItem('element_stone')",
+          "x": 313,
+          "y": 599,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 150",
+          "onclick": "buyItem('pet_food')",
+          "x": 313,
+          "y": 657,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 250",
+          "onclick": "buyItem('wing_feather')",
+          "x": 313,
+          "y": 715,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "DIV",
+          "text": "🏠主页",
+          "onclick": "goTo('home')",
+          "x": 0,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️熔炉",
+          "onclick": "goTo('forge')",
+          "x": 84,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️装备",
+          "onclick": "goTo('equipment')",
+          "x": 168,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🏆排行",
+          "onclick": "goTo('leaderboard')",
+          "x": 252,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "📋任务",
+          "onclick": "goTo('daily')",
+          "x": 336,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        }
+      ],
+      "overlaps": [],
+      "outsideViewport": [],
+      "clippedTexts": []
+    },
+    "daily": {
+      "title": "每日任务",
+      "topBar": {
+        "x": 0,
+        "y": 0,
+        "h": 55
+      },
+      "content": {
+        "x": 0,
+        "y": 55,
+        "h": 776,
+        "scrollH": 776,
+        "clientH": 776
+      },
+      "bottomNav": {
+        "x": 0,
+        "y": 831,
+        "h": 69
+      },
+      "contentOverflowNav": false,
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "🏠主页",
+          "onclick": "goTo('home')",
+          "x": 0,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️熔炉",
+          "onclick": "goTo('forge')",
+          "x": 84,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️装备",
+          "onclick": "goTo('equipment')",
+          "x": 168,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🏆排行",
+          "onclick": "goTo('leaderboard')",
+          "x": 252,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "📋任务",
+          "onclick": "goTo('daily')",
+          "x": 336,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        }
+      ],
+      "overlaps": [],
+      "outsideViewport": [],
+      "clippedTexts": []
+    },
+    "leaderboard": {
+      "title": "排行榜",
+      "topBar": {
+        "x": 0,
+        "y": 0,
+        "h": 55
+      },
+      "content": {
+        "x": 0,
+        "y": 55,
+        "h": 776,
+        "scrollH": 776,
+        "clientH": 776
+      },
+      "bottomNav": {
+        "x": 0,
+        "y": 831,
+        "h": 69
+      },
+      "contentOverflowNav": false,
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "战力",
+          "onclick": "switchLB('power')",
+          "x": 12,
+          "y": 67,
+          "w": 96,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "等级",
+          "onclick": "switchLB('level')",
+          "x": 112,
+          "y": 67,
+          "w": 96,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "层数",
+          "onclick": "switchLB('layer')",
+          "x": 212,
+          "y": 67,
+          "w": 96,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "击杀",
+          "onclick": "switchLB('kills')",
+          "x": 312,
+          "y": 67,
+          "w": 96,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "🏠主页",
+          "onclick": "goTo('home')",
+          "x": 0,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️熔炉",
+          "onclick": "goTo('forge')",
+          "x": 84,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️装备",
+          "onclick": "goTo('equipment')",
+          "x": 168,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🏆排行",
+          "onclick": "goTo('leaderboard')",
+          "x": 252,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "📋任务",
+          "onclick": "goTo('daily')",
+          "x": 336,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        }
+      ],
+      "overlaps": [],
+      "outsideViewport": [],
+      "clippedTexts": []
+    },
+    "refine": {
+      "title": "装备淬炼",
+      "topBar": {
+        "x": 0,
+        "y": 0,
+        "h": 55
+      },
+      "content": {
+        "x": 0,
+        "y": 55,
+        "h": 845,
+        "scrollH": 845,
+        "clientH": 845
+      },
+      "bottomNav": null,
+      "contentOverflowNav": false,
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "返回装备",
+          "onclick": "goTo('equipment')",
+          "x": 12,
+          "y": 378,
+          "w": 396,
+          "h": 48
+        }
+      ],
+      "overlaps": [],
+      "outsideViewport": [],
+      "clippedTexts": []
+    },
+    "boss": {
+      "title": "世界BOSS",
+      "topBar": {
+        "x": 0,
+        "y": 0,
+        "h": 55
+      },
+      "content": {
+        "x": 0,
+        "y": 55,
+        "h": 845,
+        "scrollH": 845,
+        "clientH": 845
+      },
+      "bottomNav": null,
+      "contentOverflowNav": false,
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🔒",
+          "onclick": "challengeBoss('wb1')",
+          "x": 339,
+          "y": 112,
+          "w": 51,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🔒",
+          "onclick": "challengeBoss('wb2')",
+          "x": 339,
+          "y": 245,
+          "w": 51,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🔒",
+          "onclick": "challengeBoss('wb3')",
+          "x": 339,
+          "y": 378,
+          "w": 51,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🔒",
+          "onclick": "challengeBoss('wb4')",
+          "x": 339,
+          "y": 511,
+          "w": 51,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🔒",
+          "onclick": "challengeBoss('wb5')",
+          "x": 339,
+          "y": 644,
+          "w": 51,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 825,
+          "w": 396,
+          "h": 48
+        }
+      ],
+      "overlaps": [],
+      "outsideViewport": [],
+      "clippedTexts": []
+    },
+    "dungeon": {
+      "title": "副本系统",
+      "topBar": {
+        "x": 0,
+        "y": 0,
+        "h": 55
+      },
+      "content": {
+        "x": 0,
+        "y": 55,
+        "h": 845,
+        "scrollH": 845,
+        "clientH": 845
+      },
+      "bottomNav": null,
+      "contentOverflowNav": false,
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "进入",
+          "onclick": "enterDungeon('blood_shadow')",
+          "x": 332,
+          "y": 90,
+          "w": 58,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "进入",
+          "onclick": "enterDungeon('demon_abyss')",
+          "x": 332,
+          "y": 178,
+          "w": 58,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "进入",
+          "onclick": "enterDungeon('flame_battlefield')",
+          "x": 332,
+          "y": 266,
+          "w": 58,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "进入",
+          "onclick": "enterDungeon('element_trial')",
+          "x": 332,
+          "y": 354,
+          "w": 58,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 419,
+          "w": 396,
+          "h": 48
+        }
+      ],
+      "overlaps": [],
+      "outsideViewport": [],
+      "clippedTexts": []
+    }
+  },
+  "consoleMessages": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "text": "API error: SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+    }
+  ],
+  "errors": [],
+  "failedRequests": []
+}

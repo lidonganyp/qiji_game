@@ -1,0 +1,1757 @@
+{
+  "sceneReports": {
+    "home": {
+      "title": "玄铁战纪",
+      "contentLength": 260,
+      "navItems": [
+        {
+          "text": "🏠\n主页",
+          "active": true
+        },
+        {
+          "text": "⚔️\n熔炉",
+          "active": false
+        },
+        {
+          "text": "🛡️\n装备",
+          "active": false
+        },
+        {
+          "text": "🏆\n排行",
+          "active": false
+        },
+        {
+          "text": "📋\n任务",
+          "active": false
+        }
+      ],
+      "buttons": [
+        {
+          "tag": "SPAN",
+          "text": "改名",
+          "onclick": "changeName()",
+          "x": 114,
+          "y": 82,
+          "w": 34,
+          "h": 18
+        },
+        {
+          "tag": "DIV",
+          "text": "⛑️\n头盔",
+          "onclick": "goToSlot('helmet')",
+          "x": 289,
+          "y": 92,
+          "w": 52,
+          "h": 52
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️\n武器",
+          "onclick": "viewEquip('starter_sword')",
+          "x": 227,
+          "y": 162,
+          "w": 52,
+          "h": 52
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️\n铠甲",
+          "onclick": "goToSlot('armor')",
+          "x": 289,
+          "y": 162,
+          "w": 52,
+          "h": 52
+        },
+        {
+          "tag": "DIV",
+          "text": "📿\n项链",
+          "onclick": "goToSlot('necklace')",
+          "x": 351,
+          "y": 162,
+          "w": 52,
+          "h": 52
+        },
+        {
+          "tag": "DIV",
+          "text": "🧤\n护手",
+          "onclick": "goToSlot('gloves')",
+          "x": 227,
+          "y": 232,
+          "w": 52,
+          "h": 52
+        },
+        {
+          "tag": "DIV",
+          "text": "💍\n戒指",
+          "onclick": "goToSlot('ring')",
+          "x": 351,
+          "y": 232,
+          "w": 52,
+          "h": 52
+        },
+        {
+          "tag": "DIV",
+          "text": "👖\n护腿",
+          "onclick": "goToSlot('leggings')",
+          "x": 227,
+          "y": 302,
+          "w": 52,
+          "h": 52
+        },
+        {
+          "tag": "DIV",
+          "text": "👢\n战靴",
+          "onclick": "goToSlot('boots')",
+          "x": 227,
+          "y": 368,
+          "w": 52,
+          "h": 52
+        },
+        {
+          "tag": "BUTTON",
+          "text": "⚔️ 进 入 熔 炉",
+          "onclick": "goTo('forge')",
+          "x": 27,
+          "y": 512,
+          "w": 366,
+          "h": 46
+        },
+        {
+          "tag": "DIV",
+          "text": "⚡\n状态良好，可以挑战熔炉\n›",
+          "onclick": "goTo('forge')",
+          "x": 27,
+          "y": 629,
+          "w": 366,
+          "h": 29
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🛡️装备",
+          "onclick": "goTo('equipment')",
+          "x": 12,
+          "y": 683,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🎒背包",
+          "onclick": "goTo('inventory')",
+          "x": 112,
+          "y": 683,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🔮淬炼",
+          "onclick": "goTo('refine')",
+          "x": 212,
+          "y": 683,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "text": "✨技能",
+          "onclick": "goTo('skills')",
+          "x": 312,
+          "y": 683,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "text": "📋任务",
+          "onclick": "goTo('daily')",
+          "x": 12,
+          "y": 720,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "text": "👹BOSS",
+          "onclick": "goTo('boss')",
+          "x": 112,
+          "y": 720,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏰副本",
+          "onclick": "goTo('dungeon')",
+          "x": 212,
+          "y": 720,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏪商城",
+          "onclick": "goTo('shop')",
+          "x": 312,
+          "y": 720,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "text": "⚔️职业",
+          "onclick": "goTo('class')",
+          "x": 12,
+          "y": 757,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🌀元素",
+          "onclick": "goTo('element')",
+          "x": 112,
+          "y": 757,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "text": "👻宠物",
+          "onclick": "goTo('pet')",
+          "x": 212,
+          "y": 757,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🦅翅膀",
+          "onclick": "goTo('wing')",
+          "x": 312,
+          "y": 757,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🦄坐骑",
+          "onclick": "goTo('mount')",
+          "x": 12,
+          "y": 794,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🔄转生",
+          "onclick": "goTo('rebirth')",
+          "x": 112,
+          "y": 794,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏆成就",
+          "onclick": "goTo('achievement')",
+          "x": 212,
+          "y": 794,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "BUTTON",
+          "text": "⚡流派",
+          "onclick": "goTo('build')",
+          "x": 312,
+          "y": 794,
+          "w": 96,
+          "h": 33
+        },
+        {
+          "tag": "DIV",
+          "text": "🏠\n主页",
+          "onclick": "goTo('home')",
+          "x": 0,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️\n熔炉",
+          "onclick": "goTo('forge')",
+          "x": 84,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️\n装备",
+          "onclick": "goTo('equipment')",
+          "x": 168,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🏆\n排行",
+          "onclick": "goTo('leaderboard')",
+          "x": 252,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "📋\n任务",
+          "onclick": "goTo('daily')",
+          "x": 336,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        }
+      ],
+      "contentScrollable": true,
+      "contentScrollHeight": 784,
+      "contentClientHeight": 776,
+      "clippedTexts": [
+        {
+          "text": "头盔",
+          "rect": {
+            "x": 306,
+            "y": 144,
+            "w": 18,
+            "h": 12
+          },
+          "parentRect": {
+            "x": 289,
+            "y": 92,
+            "w": 52,
+            "h": 52
+          }
+        },
+        {
+          "text": "武器",
+          "rect": {
+            "x": 244,
+            "y": 214,
+            "w": 18,
+            "h": 12
+          },
+          "parentRect": {
+            "x": 227,
+            "y": 162,
+            "w": 52,
+            "h": 52
+          }
+        },
+        {
+          "text": "铠甲",
+          "rect": {
+            "x": 306,
+            "y": 214,
+            "w": 18,
+            "h": 12
+          },
+          "parentRect": {
+            "x": 289,
+            "y": 162,
+            "w": 52,
+            "h": 52
+          }
+        },
+        {
+          "text": "项链",
+          "rect": {
+            "x": 368,
+            "y": 214,
+            "w": 18,
+            "h": 12
+          },
+          "parentRect": {
+            "x": 351,
+            "y": 162,
+            "w": 52,
+            "h": 52
+          }
+        },
+        {
+          "text": "护手",
+          "rect": {
+            "x": 244,
+            "y": 284,
+            "w": 18,
+            "h": 12
+          },
+          "parentRect": {
+            "x": 227,
+            "y": 232,
+            "w": 52,
+            "h": 52
+          }
+        }
+      ]
+    },
+    "forge": {
+      "title": "玄铁熔炉",
+      "contentLength": 139,
+      "navItems": [
+        {
+          "text": "🏠\n主页",
+          "active": false
+        },
+        {
+          "text": "⚔️\n熔炉",
+          "active": true
+        },
+        {
+          "text": "🛡️\n装备",
+          "active": false
+        },
+        {
+          "text": "🏆\n排行",
+          "active": false
+        },
+        {
+          "text": "📋\n任务",
+          "active": false
+        }
+      ],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "◀",
+          "onclick": "",
+          "x": 139,
+          "y": 84,
+          "w": 17,
+          "h": 27
+        },
+        {
+          "tag": "DIV",
+          "text": "▶",
+          "onclick": "",
+          "x": 258,
+          "y": 84,
+          "w": 17,
+          "h": 27
+        },
+        {
+          "tag": "DIV",
+          "text": "",
+          "onclick": "changeLayer(1)",
+          "x": 25,
+          "y": 119,
+          "w": 11,
+          "h": 11
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💥 裂地斩",
+          "onclick": "useBattleSkill('slash')",
+          "x": 30,
+          "y": 655,
+          "w": 360,
+          "h": 27
+        },
+        {
+          "tag": "BUTTON",
+          "text": "⚔️ 开 始 战 斗",
+          "onclick": "startBattle()",
+          "x": 12,
+          "y": 707,
+          "w": 396,
+          "h": 46
+        },
+        {
+          "tag": "BUTTON",
+          "text": "⚡ 自动打怪",
+          "onclick": "startAuto()",
+          "x": 217,
+          "y": 761,
+          "w": 191,
+          "h": 54
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 823,
+          "w": 396,
+          "h": 48
+        },
+        {
+          "tag": "DIV",
+          "text": "🏠\n主页",
+          "onclick": "goTo('home')",
+          "x": 0,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️\n熔炉",
+          "onclick": "goTo('forge')",
+          "x": 84,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️\n装备",
+          "onclick": "goTo('equipment')",
+          "x": 168,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🏆\n排行",
+          "onclick": "goTo('leaderboard')",
+          "x": 252,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "📋\n任务",
+          "onclick": "goTo('daily')",
+          "x": 336,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        }
+      ],
+      "contentScrollable": true,
+      "contentScrollHeight": 836,
+      "contentClientHeight": 776,
+      "clippedTexts": []
+    },
+    "equipment": {
+      "title": "装备管理",
+      "contentLength": 43,
+      "navItems": [
+        {
+          "text": "🏠\n主页",
+          "active": false
+        },
+        {
+          "text": "⚔️\n熔炉",
+          "active": false
+        },
+        {
+          "text": "🛡️\n装备",
+          "active": true
+        },
+        {
+          "text": "🏆\n排行",
+          "active": false
+        },
+        {
+          "text": "📋\n任务",
+          "active": false
+        }
+      ],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️\n新手铁剑\n武器 · 凡品\n+10",
+          "onclick": "viewEquip('starter_sword')",
+          "x": 27,
+          "y": 178,
+          "w": 366,
+          "h": 55
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 262,
+          "w": 396,
+          "h": 48
+        },
+        {
+          "tag": "DIV",
+          "text": "🏠\n主页",
+          "onclick": "goTo('home')",
+          "x": 0,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️\n熔炉",
+          "onclick": "goTo('forge')",
+          "x": 84,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️\n装备",
+          "onclick": "goTo('equipment')",
+          "x": 168,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🏆\n排行",
+          "onclick": "goTo('leaderboard')",
+          "x": 252,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "📋\n任务",
+          "onclick": "goTo('daily')",
+          "x": 336,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        }
+      ],
+      "contentScrollable": false,
+      "contentScrollHeight": 776,
+      "contentClientHeight": 776,
+      "clippedTexts": []
+    },
+    "inventory": {
+      "title": "背 包",
+      "contentLength": 69,
+      "navItems": [
+        {
+          "text": "🏠\n主页",
+          "active": false
+        },
+        {
+          "text": "⚔️\n熔炉",
+          "active": false
+        },
+        {
+          "text": "🛡️\n装备",
+          "active": false
+        },
+        {
+          "text": "🏆\n排行",
+          "active": false
+        },
+        {
+          "text": "📋\n任务",
+          "active": false
+        }
+      ],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "一键装备",
+          "onclick": "autoEquipBest()",
+          "x": 248,
+          "y": 209,
+          "w": 66,
+          "h": 25
+        },
+        {
+          "tag": "BUTTON",
+          "text": "一键回收",
+          "onclick": "recycleAllJunk()",
+          "x": 326,
+          "y": 209,
+          "w": 64,
+          "h": 25
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️\n新手铁剑\n武器 · 凡品 · 已装备\n+10",
+          "onclick": "viewEquip('starter_sword')",
+          "x": 27,
+          "y": 242,
+          "w": 366,
+          "h": 55
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 326,
+          "w": 396,
+          "h": 48
+        },
+        {
+          "tag": "DIV",
+          "text": "🏠\n主页",
+          "onclick": "goTo('home')",
+          "x": 0,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️\n熔炉",
+          "onclick": "goTo('forge')",
+          "x": 84,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️\n装备",
+          "onclick": "goTo('equipment')",
+          "x": 168,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🏆\n排行",
+          "onclick": "goTo('leaderboard')",
+          "x": 252,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "📋\n任务",
+          "onclick": "goTo('daily')",
+          "x": 336,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        }
+      ],
+      "contentScrollable": false,
+      "contentScrollHeight": 776,
+      "contentClientHeight": 776,
+      "clippedTexts": []
+    },
+    "refine": {
+      "title": "装备淬炼",
+      "contentLength": 107,
+      "navItems": [],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "淬炼 (1石)",
+          "onclick": "refineEquip('starter_sword')",
+          "x": 297,
+          "y": 160,
+          "w": 93,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "返回装备",
+          "onclick": "goTo('equipment')",
+          "x": 12,
+          "y": 348,
+          "w": 396,
+          "h": 48
+        }
+      ],
+      "contentScrollable": false,
+      "contentScrollHeight": 845,
+      "contentClientHeight": 845,
+      "clippedTexts": []
+    },
+    "skills": {
+      "title": "技能系统",
+      "contentLength": 177,
+      "navItems": [
+        {
+          "text": "🏠\n主页",
+          "active": false
+        },
+        {
+          "text": "⚔️\n熔炉",
+          "active": false
+        },
+        {
+          "text": "🛡️\n装备",
+          "active": false
+        },
+        {
+          "text": "🏆\n排行",
+          "active": false
+        },
+        {
+          "text": "📋\n任务",
+          "active": false
+        }
+      ],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "💥\n裂地斩\nLv.1\n真气 5",
+          "onclick": "useSkill('slash')",
+          "x": 27,
+          "y": 109,
+          "w": 117,
+          "h": 110
+        },
+        {
+          "tag": "DIV",
+          "text": "💚\n回春术\n🔒 第3层\n真气 8",
+          "onclick": "",
+          "x": 152,
+          "y": 109,
+          "w": 117,
+          "h": 110
+        },
+        {
+          "tag": "DIV",
+          "text": "🎯\n会心一击\n🔒 第5层\n真气 10",
+          "onclick": "",
+          "x": 276,
+          "y": 109,
+          "w": 117,
+          "h": 110
+        },
+        {
+          "tag": "DIV",
+          "text": "🔥\n烈焰弹\n🔒 第8层\n真气 15",
+          "onclick": "",
+          "x": 27,
+          "y": 227,
+          "w": 117,
+          "h": 110
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️\n金刚护体\n🔒 第10层\n真气 12",
+          "onclick": "",
+          "x": 152,
+          "y": 227,
+          "w": 117,
+          "h": 110
+        },
+        {
+          "tag": "DIV",
+          "text": "⚡\n天雷引\n🔒 第15层\n真气 20",
+          "onclick": "",
+          "x": 276,
+          "y": 227,
+          "w": 117,
+          "h": 110
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 472,
+          "w": 396,
+          "h": 48
+        },
+        {
+          "tag": "DIV",
+          "text": "🏠\n主页",
+          "onclick": "goTo('home')",
+          "x": 0,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️\n熔炉",
+          "onclick": "goTo('forge')",
+          "x": 84,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️\n装备",
+          "onclick": "goTo('equipment')",
+          "x": 168,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🏆\n排行",
+          "onclick": "goTo('leaderboard')",
+          "x": 252,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "📋\n任务",
+          "onclick": "goTo('daily')",
+          "x": 336,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        }
+      ],
+      "contentScrollable": false,
+      "contentScrollHeight": 776,
+      "contentClientHeight": 776,
+      "clippedTexts": []
+    },
+    "daily": {
+      "title": "每日任务",
+      "contentLength": 144,
+      "navItems": [],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 606,
+          "w": 396,
+          "h": 48
+        }
+      ],
+      "contentScrollable": false,
+      "contentScrollHeight": 845,
+      "contentClientHeight": 845,
+      "clippedTexts": []
+    },
+    "boss": {
+      "title": "世界BOSS",
+      "contentLength": 560,
+      "navItems": [],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🔒",
+          "onclick": "challengeBoss('wb1')",
+          "x": 339,
+          "y": 112,
+          "w": 51,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🔒",
+          "onclick": "challengeBoss('wb2')",
+          "x": 339,
+          "y": 245,
+          "w": 51,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🔒",
+          "onclick": "challengeBoss('wb3')",
+          "x": 339,
+          "y": 378,
+          "w": 51,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🔒",
+          "onclick": "challengeBoss('wb4')",
+          "x": 339,
+          "y": 511,
+          "w": 51,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🔒",
+          "onclick": "challengeBoss('wb5')",
+          "x": 339,
+          "y": 644,
+          "w": 51,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 825,
+          "w": 396,
+          "h": 48
+        }
+      ],
+      "contentScrollable": false,
+      "contentScrollHeight": 845,
+      "contentClientHeight": 845,
+      "clippedTexts": []
+    },
+    "dungeon": {
+      "title": "副本系统",
+      "contentLength": 204,
+      "navItems": [],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "进入",
+          "onclick": "enterDungeon('blood_shadow')",
+          "x": 332,
+          "y": 90,
+          "w": 58,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "进入",
+          "onclick": "enterDungeon('demon_abyss')",
+          "x": 332,
+          "y": 178,
+          "w": 58,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "进入",
+          "onclick": "enterDungeon('flame_battlefield')",
+          "x": 332,
+          "y": 266,
+          "w": 58,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "进入",
+          "onclick": "enterDungeon('element_trial')",
+          "x": 332,
+          "y": 354,
+          "w": 58,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 419,
+          "w": 396,
+          "h": 48
+        }
+      ],
+      "contentScrollable": false,
+      "contentScrollHeight": 845,
+      "contentClientHeight": 845,
+      "clippedTexts": []
+    },
+    "shop": {
+      "title": "灵石商城",
+      "contentLength": 284,
+      "navItems": [
+        {
+          "text": "🏠\n主页",
+          "active": false
+        },
+        {
+          "text": "⚔️\n熔炉",
+          "active": false
+        },
+        {
+          "text": "🛡️\n装备",
+          "active": false
+        },
+        {
+          "text": "🏆\n排行",
+          "active": false
+        },
+        {
+          "text": "📋\n任务",
+          "active": false
+        }
+      ],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 100",
+          "onclick": "buyItem('qi_potion')",
+          "x": 313,
+          "y": 193,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 80",
+          "onclick": "buyItem('hp_potion')",
+          "x": 321,
+          "y": 251,
+          "w": 69,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 500",
+          "onclick": "buyItem('hp_potion_full')",
+          "x": 313,
+          "y": 309,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 150",
+          "onclick": "buyItem('exp_scroll')",
+          "x": 313,
+          "y": 367,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 600",
+          "onclick": "buyItem('gold_bag')",
+          "x": 313,
+          "y": 425,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 150",
+          "onclick": "buyItem('lucky_charm')",
+          "x": 313,
+          "y": 483,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 50",
+          "onclick": "buyItem('refine_stone')",
+          "x": 321,
+          "y": 541,
+          "w": 69,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 200",
+          "onclick": "buyItem('element_stone')",
+          "x": 313,
+          "y": 599,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 150",
+          "onclick": "buyItem('pet_food')",
+          "x": 313,
+          "y": 657,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "💎 250",
+          "onclick": "buyItem('wing_feather')",
+          "x": 313,
+          "y": 715,
+          "w": 77,
+          "h": 32
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 887,
+          "w": 396,
+          "h": 48
+        },
+        {
+          "tag": "DIV",
+          "text": "🏠\n主页",
+          "onclick": "goTo('home')",
+          "x": 0,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️\n熔炉",
+          "onclick": "goTo('forge')",
+          "x": 84,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🛡️\n装备",
+          "onclick": "goTo('equipment')",
+          "x": 168,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "🏆\n排行",
+          "onclick": "goTo('leaderboard')",
+          "x": 252,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        },
+        {
+          "tag": "DIV",
+          "text": "📋\n任务",
+          "onclick": "goTo('daily')",
+          "x": 336,
+          "y": 836,
+          "w": 84,
+          "h": 56
+        }
+      ],
+      "contentScrollable": true,
+      "contentScrollHeight": 900,
+      "contentClientHeight": 776,
+      "clippedTexts": []
+    },
+    "class": {
+      "title": "职业系统",
+      "contentLength": 219,
+      "navItems": [],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️\n剑修\n近战力量，高物攻高防御\n当前",
+          "onclick": "",
+          "x": 27,
+          "y": 501,
+          "w": 366,
+          "h": 59
+        },
+        {
+          "tag": "DIV",
+          "text": "🔮\n魔修\n远程魔法，高魔攻高真气\n进阶: 大法师",
+          "onclick": "selectClass('mage')",
+          "x": 27,
+          "y": 564,
+          "w": 366,
+          "h": 59
+        },
+        {
+          "tag": "DIV",
+          "text": "🏹\n弓修\n远程敏捷，高暴击高速度\n进阶: 游侠",
+          "onclick": "selectClass('archer')",
+          "x": 27,
+          "y": 627,
+          "w": 366,
+          "h": 59
+        },
+        {
+          "tag": "DIV",
+          "text": "⚔️🔮\n魔剑仙\n物法双修，全能型\n进阶: 魔导剑圣",
+          "onclick": "selectClass('hybrid')",
+          "x": 27,
+          "y": 690,
+          "w": 366,
+          "h": 96
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 815,
+          "w": 396,
+          "h": 48
+        }
+      ],
+      "contentScrollable": false,
+      "contentScrollHeight": 845,
+      "contentClientHeight": 845,
+      "clippedTexts": []
+    },
+    "element": {
+      "title": "元素系统",
+      "contentLength": 328,
+      "navItems": [],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "🔥\n烈焰\n附加灼烧（持续伤害3秒）\n克制: 冰霜 | 弱点: 疾风\n当前",
+          "onclick": "selectElement('fire')",
+          "x": 27,
+          "y": 269,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "DIV",
+          "text": "❄️\n冰霜\n附加减速（攻速-10%，持续3秒）\n克制: 疾风 | 弱点: 雷霆",
+          "onclick": "selectElement('ice')",
+          "x": 27,
+          "y": 345,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "DIV",
+          "text": "⚡\n雷霆\n附加麻痹（10%概率跳过攻击）\n克制: 烈焰 | 弱点: 冰霜",
+          "onclick": "selectElement('thunder')",
+          "x": 27,
+          "y": 421,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "DIV",
+          "text": "🌀\n疾风\n附加破甲（防御-10%，持续3秒）\n克制: 雷霆 | 弱点: 烈焰",
+          "onclick": "selectElement('wind')",
+          "x": 27,
+          "y": 497,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "DIV",
+          "text": "🌑\n暗影\n附加虚弱（伤害-10%，持续3秒）\n克制: 圣光 | 弱点: 大地",
+          "onclick": "selectElement('dark')",
+          "x": 27,
+          "y": 573,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "DIV",
+          "text": "✨\n圣光\n附加净化（驱散1个负面效果）\n克制: 暗影 | 弱点: 深海",
+          "onclick": "selectElement('holy')",
+          "x": 27,
+          "y": 649,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "DIV",
+          "text": "🪨\n大地\n附加护盾（吸收伤害）\n克制: 深海 | 弱点: 疾风",
+          "onclick": "selectElement('earth')",
+          "x": 27,
+          "y": 725,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "DIV",
+          "text": "🌊\n深海\n附加潮汐（持续恢复）\n克制: 烈焰 | 弱点: 雷霆",
+          "onclick": "selectElement('water')",
+          "x": 27,
+          "y": 801,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 902,
+          "w": 396,
+          "h": 48
+        }
+      ],
+      "contentScrollable": true,
+      "contentScrollHeight": 915,
+      "contentClientHeight": 845,
+      "clippedTexts": []
+    },
+    "pet": {
+      "title": "宠物系统",
+      "contentLength": 303,
+      "navItems": [],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "解锁",
+          "onclick": "unlockPet('black_spirit')",
+          "x": 339,
+          "y": 340,
+          "w": 38,
+          "h": 22
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 965,
+          "w": 396,
+          "h": 48
+        }
+      ],
+      "contentScrollable": true,
+      "contentScrollHeight": 978,
+      "contentClientHeight": 845,
+      "clippedTexts": []
+    },
+    "wing": {
+      "title": "翅膀系统",
+      "contentLength": 185,
+      "navItems": [],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "🦅\n玄铁之翼\n阶段 1 | 减伤3% | 加成3%\n需要Lv.1\n解锁",
+          "onclick": "unlockWing('iron_wing')",
+          "x": 27,
+          "y": 269,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "DIV",
+          "text": "🐉\n龙鳞翼\n阶段 2 | 减伤6% | 加成6%\n需要Lv.50\n🔒",
+          "onclick": "",
+          "x": 27,
+          "y": 345,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "DIV",
+          "text": "🔥\n龙魂圣翼\n阶段 3 | 减伤10% | 加成10%\n需要Lv.100\n🔒",
+          "onclick": "",
+          "x": 27,
+          "y": 421,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "DIV",
+          "text": "⚡\n不灭战翼\n阶段 4 | 减伤15% | 加成15%\n需要Lv.150\n🔒",
+          "onclick": "",
+          "x": 27,
+          "y": 497,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 598,
+          "w": 396,
+          "h": 48
+        }
+      ],
+      "contentScrollable": false,
+      "contentScrollHeight": 845,
+      "contentClientHeight": 845,
+      "clippedTexts": []
+    },
+    "mount": {
+      "title": "坐骑系统",
+      "contentLength": 201,
+      "navItems": [],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "DIV",
+          "text": "🦄\n独角兽\n离线收益+5%\n需要Lv.1\n解锁",
+          "onclick": "unlockMount('unicorn')",
+          "x": 27,
+          "y": 269,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "DIV",
+          "text": "👻\n鬼马\n每日额外+1副本，离线装备掉落+5%\n需要Lv.50\n🔒",
+          "onclick": "",
+          "x": 27,
+          "y": 345,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "DIV",
+          "text": "🔥\n玄火麒麟\n砍伐效率+8%，真气消耗-10%\n需要Lv.80\n🔒",
+          "onclick": "",
+          "x": 27,
+          "y": 421,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "DIV",
+          "text": "🐺\n幽冥战狼\n会心伤害+20%，连击缓冲时间+1秒\n需要Lv.100\n🔒",
+          "onclick": "",
+          "x": 27,
+          "y": 497,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "DIV",
+          "text": "⚡\n天雷麒麟\n砍伐效率+12%，全属性+5%\n需要Lv.150\n🔒",
+          "onclick": "",
+          "x": 27,
+          "y": 573,
+          "w": 366,
+          "h": 72
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 674,
+          "w": 396,
+          "h": 48
+        }
+      ],
+      "contentScrollable": false,
+      "contentScrollHeight": 845,
+      "contentClientHeight": 845,
+      "clippedTexts": []
+    },
+    "rebirth": {
+      "title": "转生系统",
+      "contentLength": 102,
+      "navItems": [],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🔄 转 生",
+          "onclick": "doRebirth()",
+          "x": 12,
+          "y": 381,
+          "w": 396,
+          "h": 46
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 435,
+          "w": 396,
+          "h": 48
+        }
+      ],
+      "contentScrollable": false,
+      "contentScrollHeight": 845,
+      "contentClientHeight": 845,
+      "clippedTexts": []
+    },
+    "achievement": {
+      "title": "成就系统",
+      "contentLength": 268,
+      "navItems": [],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "🏠 返回主页",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 856,
+          "w": 396,
+          "h": 48
+        }
+      ],
+      "contentScrollable": true,
+      "contentScrollHeight": 869,
+      "contentClientHeight": 845,
+      "clippedTexts": []
+    },
+    "build": {
+      "title": "流派系统",
+      "contentLength": 114,
+      "navItems": [],
+      "buttons": [
+        {
+          "tag": "DIV",
+          "text": "←",
+          "onclick": "goTo('home')",
+          "x": 12,
+          "y": 10,
+          "w": 36,
+          "h": 34
+        },
+        {
+          "tag": "BUTTON",
+          "text": "返回装备",
+          "onclick": "goTo('equipment')",
+          "x": 12,
+          "y": 559,
+          "w": 396,
+          "h": 48
+        }
+      ],
+      "contentScrollable": false,
+      "contentScrollHeight": 845,
+      "contentClientHeight": 845,
+      "clippedTexts": []
+    }
+  },
+  "consoleMessages": [],
+  "errors": [],
+  "failedRequests": []
+}

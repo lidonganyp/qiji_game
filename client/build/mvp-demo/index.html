@@ -2,7 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0908">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="玄铁战纪 - 多人在线刷宝构筑游戏">
+<meta name="format-detection" content="telephone=no">
 <title>玄铁战纪</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -14,7 +19,7 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;color
 .top-bar h1{font-size:20px;color:#ffc832;font-weight:700;letter-spacing:3px;text-shadow:0 0 20px rgba(255,200,50,0.3)}
 .top-bar .back-btn{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:20px;color:#a0a0a0;cursor:pointer;padding:4px 8px}
 
-.content{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.content{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;min-height:0;padding-bottom:20px}
 .content::-webkit-scrollbar{display:none}
 
 .card{background:linear-gradient(135deg,#1a1814 0%,#1e1c18 100%);border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #2a2822;position:relative;overflow:hidden}
@@ -35,7 +40,7 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;color
 .btn-secondary{background:linear-gradient(135deg,#2a2822,#1e1c18);color:#c8c4bc;margin-bottom:8px;border:1px solid #3a3832}
 .btn-danger{background:linear-gradient(135deg,#8b2020,#5a1515);color:#fff;margin-bottom:8px}
 .btn-success{background:linear-gradient(135deg,#1a6b2a,#145020);color:#fff;margin-bottom:8px}
-.btn-sm{display:inline-block;width:auto;padding:8px 16px;font-size:12px;margin:0 3px;border-radius:6px}
+.btn-sm{display:inline-block;width:auto;padding:8px 16px;font-size:12px;margin:0 3px;border-radius:6px;min-height:36px}
 
 .qi-bar{width:100%;height:5px;background:#1a1814;border-radius:3px;margin-top:4px;overflow:hidden}
 .qi-bar-fill{height:100%;background:linear-gradient(90deg,#2080c0,#50c8ff);border-radius:3px;transition:width 0.5s}
@@ -65,9 +70,9 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;color
 .equip-slot:hover{border-color:#5a5850;background:#1a1814}
 .equip-slot.empty{border-style:dashed;opacity:0.5}
 .equip-slot.empty:hover{opacity:0.7}
-.equip-slot .slot-label{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font-size:9px;color:#5a5850;white-space:nowrap}
-.equip-slot .slot-icon{font-size:18px;opacity:0.25}
-.equip-slot .equip-emoji{font-size:22px}
+.equip-slot .slot-label{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);font-size:11px;color:#a8a4a0;white-space:nowrap;background:rgba(0,0,0,0.5);padding:0 3px;border-radius:2px;line-height:1.2}
+.equip-slot .slot-icon{font-size:18px;opacity:0.25;margin-top:-8px}
+.equip-slot .equip-emoji{font-size:20px;margin-top:-8px}
 
 /* Equipped Quality States */
 .equip-slot.equipped{border-style:solid}
@@ -158,8 +163,8 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;color
 .skill-card.locked{opacity:0.4;pointer-events:none}
 .skill-icon{font-size:28px;margin-bottom:4px}
 .skill-name{font-size:11px;color:#c8c4bc}
-.skill-level{font-size:10px;color:#6a6660;margin-top:2px}
-.skill-cost{font-size:10px;color:#50c8ff;margin-top:2px}
+.skill-level{font-size:11px;color:#6a6660;margin-top:2px}
+.skill-cost{font-size:11px;color:#50c8ff;margin-top:2px}
 
 /* Toast */
 .toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.85);color:#fff;padding:12px 24px;border-radius:10px;font-size:14px;z-index:999;animation:toast-in 0.3s ease;backdrop-filter:blur(4px);border:1px solid rgba(255,200,50,0.2)}
@@ -214,7 +219,7 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;color
 .empty-icon{font-size:40px;margin-bottom:8px;opacity:0.5}
 
 /* Notification Badge */
-.badge{position:absolute;top:-4px;right:-4px;background:#ff5050;color:#fff;font-size:10px;padding:1px 5px;border-radius:10px;font-weight:700}
+.badge{position:absolute;top:-4px;right:-4px;background:#ff5050;color:#fff;font-size:11px;padding:1px 5px;border-radius:10px;font-weight:700}
 
 /* Tab System */
 .tabs{display:flex;border-bottom:1px solid #2a2822;margin-bottom:10px}
@@ -223,7 +228,7 @@ body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;color
 
 /* Affix Tags */
 .affix-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.affix-tag{font-size:10px;padding:2px 6px;border-radius:4px;background:#1a1814;border:1px solid #2a2822;color:#8a8680}
+.affix-tag{font-size:11px;padding:2px 6px;border-radius:4px;background:#1a1814;border:1px solid #2a2822;color:#8a8680}
 .affix-tag.crit{border-color:#ffc832;color:#ffc832;background:rgba(255,200,50,0.1)}
 .affix-tag.leech{border-color:#50dc64;color:#50dc64;background:rgba(80,220,100,0.1)}
 .affix-tag.fire{border-color:#ff5050;color:#ff5050;background:rgba(255,80,80,0.1)}
@@ -506,14 +511,21 @@ let S={name:"玄铁客",level:1,power:100,hp:100,maxHp:100,qi:100,maxQi:100,
   _seenItems:new Set(),
 };
 let scr="home",bLog=[],loot=null,selEq=null,curMon=null,battleState=null;
-let qiTimer=null,animQueue=[];
+let qiTimer=null,saveTimer=null,animQueue=[];
 let autoMode=false,autoRounds=10,autoCount=0,autoTimer=null,autoLoot=[];
 let pendingConstruction=false;
 let completedConstructions=new Set();
 
+// 安全工具：HTML 转义，防止 XSS
+function esc(s){
+  if(s===null||s===undefined)return'';
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 // Auth state
 let authToken=localStorage.getItem('xuantie_token')||null;
-let authUser=JSON.parse(localStorage.getItem('xuantie_user')||'null');
+let authUser=null;
+try{authUser=JSON.parse(localStorage.getItem('xuantie_user')||'null');}catch(e){authUser=null;}
 const API_BASE=location.origin+'/api';
 
 // API functions
@@ -580,6 +592,46 @@ async function apiRank(){
   return data;
 }
 
+// ========== 世界聊天系统 ==========
+let chatMessages=[];
+let chatPollTimer=null;
+
+async function loadChat(){
+  const data=await apiCall('/chat?limit=30');
+  if(data.messages)chatMessages=data.messages;
+}
+
+async function sendChat(msg){
+  if(!msg||!msg.trim())return;
+  const data=await apiCall('/chat',{method:'POST',body:JSON.stringify({message:msg.trim()})});
+  if(data.error){showToast(data.error);return;}
+  // 立即刷新
+  await loadChat();
+  renderChatMessages();
+}
+
+function renderChatMessages(){
+  const container=document.getElementById('chat-messages');
+  if(!container)return;
+  container.innerHTML=chatMessages.slice(-50).map(m=>{
+    const time=new Date(m.created_at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+    return`<div style="padding:4px 0;border-bottom:1px solid #1a1814;font-size:12px">
+      <span style="color:#ffc832;font-weight:600">${esc(m.display_name||m.username)}</span>
+      <span style="color:#4a4640;font-size:10px;margin-left:4px">${time}</span>
+      <div style="color:#c8c4bc;margin-top:2px;word-break:break-all">${esc(m.message)}</div>
+    </div>`;
+  }).join('');
+  container.scrollTop=container.scrollHeight;
+}
+
+function startChatPoll(){
+  if(chatPollTimer)clearInterval(chatPollTimer);
+  chatPollTimer=setInterval(async()=>{
+    if(scr==='chat')await loadChat();
+    renderChatMessages();
+  },5000);
+}
+
 function init(){
   if(!authToken){
     renderLogin();
@@ -594,11 +646,16 @@ function init(){
   calculateOfflineRewards();
   render();
   startGameLoop();
+  if(!S._tutorialDone){
+    setTimeout(()=>showTutorial(),800);
+  }
 }
 
 function startGameLoop(){
   if(qiTimer)clearInterval(qiTimer);
+  if(saveTimer)clearInterval(saveTimer);
   qiTimer=setInterval(()=>{
+    if(document.hidden)return; // 后台时不执行，节省电量
     if(S.qi<S.maxQi){S.qi=Math.min(S.maxQi,S.qi+2);}
     if(S.hp<S.maxHp){
       const hpRegen=Math.max(1,Math.floor(S.maxHp*(0.01+(S.hpRegen||0))+S.level*0.5));
@@ -606,8 +663,16 @@ function startGameLoop(){
     }
     if(scr==="home"||scr==="forge")updateQiBar();
   },1000);
-  setInterval(()=>saveGame(),10000);
+  saveTimer=setInterval(()=>{if(!document.hidden)saveGame();},10000);
   S._lastActive=Date.now();
+  // 页面可见性变化时更新离线时间
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden){
+      // 重新可见时，重新计算离线收益
+      calculateOfflineRewards();
+      S._lastActive=Date.now();
+    }
+  });
 }
 
 function calculateOfflineRewards(){
@@ -659,6 +724,81 @@ function showOfflineRewards(timeStr,gold,exp,qi){
       </div>
       <button class="btn btn-primary" style="margin-top:24px;max-width:300px" onclick="goTo('home')">领 取</button>
     </div>`;
+}
+
+// ========== 每日签到系统 ==========
+const SIGN_REWARDS=[
+  {day:1,gold:500,exp:100,item:null,label:"5万灵石"},
+  {day:2,gold:1000,exp:200,item:null,label:"1万灵石"},
+  {day:3,gold:1500,exp:300,item:"refine_stone",label:"淬炼石x5"},
+  {day:4,gold:2000,exp:400,item:null,label:"2万灵石"},
+  {day:5,gold:3000,exp:500,item:"skill_scroll",label:"技能卷轴x1"},
+  {day:6,gold:5000,exp:800,item:null,label:"5万灵石"},
+  {day:7,gold:10000,exp:1500,item:"rare_chest",label:"稀有宝箱x1"},
+];
+
+function getTodayStr(){
+  const d=new Date();
+  return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+
+function checkDailySign(){
+  if(!S._lastSignDate){
+    S._lastSignDate="";
+    S._signStreak=0;
+  }
+  const today=getTodayStr();
+  if(S._lastSignDate===today)return false; // 已签到
+
+  // 检查是否连续（昨天是否签到）
+  const yesterday=new Date();
+  yesterday.setDate(yesterday.getDate()-1);
+  const yStr=yesterday.getFullYear()+"-"+(yesterday.getMonth()+1)+"-"+yesterday.getDate();
+  if(S._lastSignDate!==yStr){
+    // 中断，重置连续天数
+    S._signStreak=0;
+  }
+  return true;
+}
+
+function claimDailySign(){
+  if(!checkDailySign())return;
+  const today=getTodayStr();
+  S._signStreak=(S._signStreak||0)+1;
+  const idx=(S._signStreak-1)%7;
+  const reward=SIGN_REWARDS[idx];
+  S._lastSignDate=today;
+  S.gold+=reward.gold;
+  S.exp+=reward.exp;
+  if(reward.item){
+    if(reward.item==="refine_stone")S.refineStones=(S.refineStones||0)+5;
+    else if(reward.item==="skill_scroll")S.skillScrolls=(S.skillScrolls||0)+1;
+    else if(reward.item==="rare_chest"){
+      // 给一个稀有装备
+      genLoot({quality:"blue",minPower:S.power});
+      if(loot)S.inventory.push(loot);
+    }
+  }
+  checkLevelUp();
+  showToast(`签到成功! 第${S._signStreak}天 ${reward.label}`);
+  saveGame();
+  render();
+}
+
+function renderSignCard(){
+  if(!checkDailySign())return '';
+  const today=getTodayStr();
+  const streak=(S._signStreak||0)+1;
+  const idx=(streak-1)%7;
+  const reward=SIGN_REWARDS[idx];
+  return`<div class="card" style="border-color:#ffc83260;background:linear-gradient(135deg,#2a2018,#1a1814)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <span style="font-size:13px;color:#ffc832;font-weight:600">📅 每日签到</span>
+      <span style="font-size:11px;color:#6a6660">连续 ${S._signStreak||0} 天</span>
+    </div>
+    <div style="font-size:12px;color:#e8e4dc;margin-bottom:8px">今日奖励: ${reward.label} +${reward.exp}经验</div>
+    <button class="btn btn-primary" style="padding:10px;font-size:13px;min-height:40px" onclick="claimDailySign()">签 到 领 取</button>
+  </div>`;
 }
 
 function saveGame(){
@@ -764,6 +904,32 @@ function playOffline(){
   render();
   startGameLoop();
   showToast("单机模式已启动");
+  // 首次进入显示新手引导
+  if(!S._tutorialDone){
+    setTimeout(()=>showTutorial(),500);
+  }
+}
+
+function showTutorial(){
+  if(S._tutorialDone)return;
+  S._tutorialDone=true;
+  const overlay=document.createElement('div');
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+  overlay.innerHTML=`<div style="background:linear-gradient(135deg,#1a1814,#1e1c18);border:1px solid #ffc832;border-radius:12px;padding:20px;max-width:360px;width:100%">
+    <div style="text-align:center;font-size:32px;margin-bottom:8px">⚔️</div>
+    <div style="text-align:center;font-size:18px;color:#ffc832;font-weight:700;margin-bottom:12px">欢迎来到玄铁战纪</div>
+    <div style="font-size:13px;color:#c8c4bc;line-height:1.8;margin-bottom:16px">
+      <div style="margin-bottom:6px">🌋 <b style="color:#ffc832">熔炉</b> - 挑战怪物，获取装备和经验</div>
+      <div style="margin-bottom:6px">🛡️ <b style="color:#ffc832">装备</b> - 管理已佩戴的装备</div>
+      <div style="margin-bottom:6px">🎒 <b style="color:#ffc832">背包</b> - 查看并装备新掉落</div>
+      <div style="margin-bottom:6px">🔮 <b style="color:#ffc832">淬炼</b> - 提升装备属性</div>
+      <div style="margin-bottom:6px">📋 <b style="color:#ffc832">任务</b> - 完成每日任务领奖励</div>
+      <div style="margin-top:10px;color:#8a8680;font-size:12px">💡 战斗消耗真气，真气不足时等待自动恢复</div>
+    </div>
+    <button class="btn btn-primary" onclick="this.parentElement.parentElement.remove()">开始冒险</button>
+  </div>`;
+  document.body.appendChild(overlay);
+  saveGame();
 }
 
 function toggleAuthMode(){
@@ -818,7 +984,6 @@ function renderLeaderboard(app){
       ${authToken?`<div class="card" id="my-rank" style="border-color:#ffc832">
         <div style="text-align:center;color:#6a6660;padding:10px">加载排名...</div>
       </div>`:''}
-      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
     </div>
     ${navBar("leaderboard")}`;
   loadLeaderboard();
@@ -850,7 +1015,7 @@ async function loadLeaderboard(){
     const rankText=i<3?['🥇','🥈','🥉'][i]:i+1;
     return`<div class="lb-row ${isMe?'lb-me':''}">
       <div class="lb-rank ${rankClass}">${rankText}</div>
-      <div class="lb-name">${row.display_name||row.username}</div>
+      <div class="lb-name">${esc(row.display_name||row.username)}</div>
       <div class="lb-value">${row[valueKey]?.toLocaleString()||0}</div>
     </div>`;
   }).join('');
@@ -866,6 +1031,32 @@ async function loadLeaderboard(){
       </div>`;
     }
   }
+}
+
+function renderChat(app){
+  app.innerHTML=`
+    ${topBar("世界聊天",true)}
+    <div class="content screen-enter">
+      <div class="card" style="padding:0">
+        <div id="chat-messages" style="max-height:400px;overflow-y:auto;padding:8px 12px;min-height:200px">
+          <div style="text-align:center;color:#6a6660;padding:20px">加载中...</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:8px">
+          <input id="chat-input" type="text" maxlength="50" placeholder="输入消息（最多50字）" 
+            style="flex:1;background:#11100d;color:#e8e4dc;border:1px solid #2a2822;border-radius:8px;padding:10px 12px;font-size:13px;min-height:40px"
+            onkeypress="if(event.key==='Enter'){const v=this.value;this.value='';sendChat(v);}">
+          <button class="btn btn-primary" style="margin-bottom:0;min-height:40px;padding:0 16px" onclick="const i=document.getElementById('chat-input');const v=i.value;i.value='';sendChat(v);">发送</button>
+        </div>
+        <div style="font-size:11px;color:#4a4640;margin-top:6px">💡 文明发言，禁止刷屏和不当言论</div>
+      </div>
+    </div>
+    ${navBar("chat")}`;
+  loadChat().then(()=>{
+    renderChatMessages();
+    startChatPoll();
+  });
 }
 
 function render(){
@@ -884,6 +1075,7 @@ function render(){
     case"achievement":renderAchievement(app);break;case"element":renderElement(app);break;
     case"more":renderMore(app);break;case"autoSummary":renderAutoSummary(app);break;
     case"leaderboard":renderLeaderboard(app);break;
+    case"chat":renderChat(app);break;
   }
 }
 
@@ -901,7 +1093,7 @@ function updateQiBar(){
 function topBar(title,showBack,backTarget){
   const userBtn=authUser?`<div class="user-badge" onclick="showUserMenu()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%)">
     <div class="user-avatar">👤</div>
-    <div class="user-name">${authUser.displayName||authUser.username}</div>
+    <div class="user-name">${esc(authUser.displayName||authUser.username)}</div>
   </div>`:'';
   return`<div class="top-bar">${showBack?`<div class="back-btn" onclick="goTo('${backTarget||'home'}')">←</div>`:''}<h1>${title}</h1>${userBtn}</div>`;
 }
@@ -913,8 +1105,8 @@ function showUserMenu(){
     <div class="content screen-enter">
       <div class="card card-glow" style="text-align:center">
         <div class="user-avatar" style="width:64px;height:64px;font-size:28px;margin:0 auto 10px">👤</div>
-        <div style="font-size:18px;font-weight:700;color:#ffc832">${authUser.displayName||authUser.username}</div>
-        <div style="font-size:12px;color:#6a6660;margin-top:4px">@${authUser.username}</div>
+        <div style="font-size:18px;font-weight:700;color:#ffc832">${esc(authUser.displayName||authUser.username)}</div>
+        <div style="font-size:12px;color:#6a6660;margin-top:4px">@${esc(authUser.username)}</div>
       </div>
       <div class="card">
         <div class="stat-row"><span class="stat-label">等级</span><span class="stat-value">Lv.${S.level}</span></div>
@@ -938,7 +1130,7 @@ function navBar(active){
   return`<div class="bottom-nav">
     <div class="nav-item${active==="home"?" active":""}" onclick="goTo('home')"><span class="nav-icon">🏠</span>主页</div>
     <div class="nav-item${active==="forge"?" active":""}" onclick="goTo('forge')"><span class="nav-icon">⚔️</span>熔炉</div>
-    <div class="nav-item${active==="equipment"?" active":""}" onclick="goTo('equipment')"><span class="nav-icon">🛡️</span>装备</div>
+    <div class="nav-item${active==="chat"?" active":""}" onclick="goTo('chat')"><span class="nav-icon">💬</span>聊天</div>
     <div class="nav-item${active==="leaderboard"?" active":""}" onclick="goTo('leaderboard')"><span class="nav-icon">🏆</span>排行</div>
     <div class="nav-item${active==="daily"?" active":""}" onclick="goTo('daily')"><span class="nav-icon">📋</span>任务</div>
   </div>`;
@@ -987,7 +1179,7 @@ function changeName(){
   S.name=newName.trim();
   S.nameChanged=true;
   saveGame();
-  showToast(`改名成功: ${S.name}`);
+  showToast(`改名成功: ${esc(S.name)}`);
   render();
 }
 
@@ -1049,8 +1241,8 @@ function renderHome(app){
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
               <div style="flex:1">
                 <div style="display:flex;align-items:center;gap:6px">
-                  <span style="font-size:16px;font-weight:700;color:#e8e4dc">Lv.${S.level} ${S.name}</span>
-                  ${!S.nameChanged?'<span style="font-size:10px;color:#ffc832;cursor:pointer;border:1px solid #ffc832;padding:1px 6px;border-radius:4px" onclick="changeName()">改名</span>':''}
+                  <span style="font-size:16px;font-weight:700;color:#e8e4dc">Lv.${S.level} ${esc(S.name)}</span>
+                  ${!S.nameChanged?'<span style="font-size:11px;color:#ffc832;cursor:pointer;border:1px solid #ffc832;padding:8px 12px;border-radius:4px;display:inline-block;min-height:40px;line-height:1" onclick="changeName()">改名</span>':''}
                 </div>
                 <div style="font-size:11px;color:#5a5850">转生 ${S.rebirth} · 击杀 ${S.totalKills}</div>
               </div>
@@ -1079,27 +1271,31 @@ function renderHome(app){
         <button class="btn btn-primary" style="margin-top:8px" onclick="goTo('forge')">⚔️ 进 入 熔 炉</button>
       </div>
 
+      ${renderSignCard()}
+
       ${getRecommendedActions()}
 
       ${getConstructionSummary()}
 
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:4px">
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('equipment')">🛡️装备</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('inventory')">🎒背包</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('refine')">🔮淬炼</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('skills')">✨技能</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('daily')">📋任务</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('boss')">👹BOSS</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('dungeon')">🏰副本</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('shop')">🏪商城</button>
+      </div>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('equipment')">🛡️装备</button>
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('inventory')">🎒背包</button>
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('refine')">🔮淬炼</button>
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('skills')">✨技能</button>
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('daily')">📋任务</button>
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('boss')">👹BOSS</button>
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('dungeon')">🏰副本</button>
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('shop')">🏪商城</button>
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('class')">⚔️职业</button>
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('element')">🌀元素</button>
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('pet')">👻宠物</button>
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('wing')">🦅翅膀</button>
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('mount')">🦄坐骑</button>
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('rebirth')">🔄转生</button>
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('achievement')">🏆成就</button>
-        <button class="btn btn-secondary" style="margin-bottom:0;padding:8px 4px;font-size:11px" onclick="goTo('build')">⚡流派</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('class')">⚔️职业</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('element')">🌀元素</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('pet')">👻宠物</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('wing')">🦅翅膀</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('mount')">🦄坐骑</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('rebirth')">🔄转生</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('achievement')">🏆成就</button>
+        <button class="btn btn-secondary" style="margin-bottom:0;padding:12px 4px;font-size:11px" onclick="goTo('build')">⚡流派</button>
       </div>
     </div>
     ${navBar("home")}`;
@@ -1189,7 +1385,7 @@ function getRecommendedActions(){
       <div style="display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer" onclick="${r.action}">
         <span style="font-size:16px">${r.icon}</span>
         <span style="font-size:12px;color:${r.color}">${r.text}</span>
-        <span style="font-size:10px;color:#6a6660;margin-left:auto">›</span>
+        <span style="font-size:11px;color:#6a6660;margin-left:auto">›</span>
       </div>
     `).join("")}
   </div>`;
@@ -1203,8 +1399,11 @@ function powerOf(slot){
 function renderForge(app){
   const idx=Math.min(S.forgeLayer-1,M_DATA.length-1);
   const def=M_DATA[idx];
-  const hp=def.baseHp+(S.forgeLayer-1)*80;
-  const mp=def.basePower+(S.forgeLayer-1)*30;
+  // 前10层怪物成长平缓，保护新手期
+  const layerBonus=S.forgeLayer<=10?(S.forgeLayer-1)*40:(S.forgeLayer-1)*80;
+  const powerBonus=S.forgeLayer<=10?(S.forgeLayer-1)*15:(S.forgeLayer-1)*30;
+  const hp=def.baseHp+layerBonus;
+  const mp=def.basePower+powerBonus;
   curMon={name:def.name,emoji:def.emoji,hp,maxHp:hp,power:mp,desc:def.desc,element:def.element};
 
   const maxPips=Math.min(S.maxUnlockedLayer,20);
@@ -1261,7 +1460,7 @@ function renderForge(app){
         <div style="font-size:12px;color:#ffc832;font-weight:600;margin-bottom:8px">战斗技能</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px">
           ${getAvailableBattleSkills().map(sk=>`
-            <button class="btn btn-sm ${S.qi>=sk.qiCost?'btn-primary':'btn-secondary'}" onclick="useBattleSkill('${sk.id}')" style="padding:6px 10px;font-size:11px;flex:1;min-width:80px" ${S.qi<sk.qiCost?'disabled style="opacity:0.4;padding:6px 10px;font-size:11px;flex:1;min-width:80px"':''}>
+            <button class="btn btn-sm ${S.qi>=sk.qiCost?'btn-primary':'btn-secondary'}" onclick="useBattleSkill('${sk.id}')" style="padding:6px 10px;font-size:11px;flex:1;min-width:80px;${S.qi<sk.qiCost?'opacity:0.4;cursor:not-allowed;':''}" ${S.qi<sk.qiCost?'disabled':''}>
               ${sk.icon} ${sk.name}
             </button>
           `).join("")}
@@ -1283,7 +1482,7 @@ function renderForge(app){
           <button class="btn btn-danger" style="margin-top:8px" onclick="stopAuto()">⏹ 停止自动</button>
         </div>
       `:`
-        <button class="btn btn-primary" onclick="startBattle()">⚔️ 开 始 战 斗</button>
+        <button class="btn btn-primary" onclick="handleBattleClick(this)">⚔️ 开 始 战 斗</button>
         <div style="display:flex;gap:8px;margin-bottom:8px">
           <div style="flex:1;display:flex;align-items:center;gap:6px;background:#1a1814;border-radius:8px;padding:10px 12px;border:1px solid #2a2822">
             <span style="font-size:12px;color:#8a8680">轮数</span>
@@ -1297,8 +1496,6 @@ function renderForge(app){
           <button class="btn btn-success" style="flex:1;margin-bottom:0;padding:10px" onclick="startAuto()">⚡ 自动打怪</button>
         </div>
       `}
-
-      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
     </div>
     ${navBar("forge")}`;
 }
@@ -1495,6 +1692,8 @@ function recycleItem(id){
 
 function doSingleBattle(){
   if(S.qi<5)return{won:false,loot:null,goldReward:0,expReward:0};
+  if(!curMon)return{won:false,loot:null,goldReward:0,expReward:0};
+  if(S.hp<=0)S.hp=S.maxHp;
   S.qi-=5;
   const atkMult=1+(S.atkBonus||0);
   const critRate=0.15+(S.critBonus||0);
@@ -1511,7 +1710,7 @@ function doSingleBattle(){
     else if(playerEl.weak===curMon.element)elementMult=0.75;
   }
   
-  let pHp=S.hp||S.maxHp;
+  let pHp=Math.max(1,S.hp||S.maxHp);
   let mHp=curMon.maxHp;
   let turns=0;
   let critBuff=S._critBuff||false;
@@ -1669,13 +1868,24 @@ function getDecomposeMaterials(item){
 }
 
 let battleLock=false;
+function handleBattleClick(btn){
+  if(battleLock)return;
+  if(btn){
+    btn.disabled=true;
+    btn.style.opacity='0.6';
+    setTimeout(()=>{if(btn){btn.disabled=false;btn.style.opacity='1';}},300);
+  }
+  startBattle();
+}
 function startBattle(){
   if(battleLock)return;
   battleLock=true;
   if(S.qi<5){showToast("真气不足，请等待恢复");battleLock=false;return;}
+  if(!curMon){showToast("怪物数据异常");battleLock=false;return;}
+  if(S.hp<=0){S.hp=S.maxHp;}
   S.qi-=5;
   bLog=[];
-  let pHp=S.hp||S.maxHp;
+  let pHp=Math.max(1,S.hp||S.maxHp);
   let mHp=curMon.maxHp;
   let turns=0;
   let critBuff=S._critBuff||false;
@@ -1737,11 +1947,12 @@ function startBattle(){
 
   // 战斗后恢复HP
   if(mHp<=0){
-    // 胜利恢复50%HP
-    S.hp=Math.min(S.maxHp,S.hp+Math.floor(S.maxHp*0.5));
+    // 胜利恢复60%HP（新手期前20层恢复80%）
+    const healRate=S.forgeLayer<=20?0.8:0.6;
+    S.hp=Math.min(S.maxHp,S.hp+Math.floor(S.maxHp*healRate));
   }else{
-    // 失败恢复30%HP
-    S.hp=Math.min(S.maxHp,S.hp+Math.floor(S.maxHp*0.3));
+    // 失败恢复40%HP
+    S.hp=Math.min(S.maxHp,S.hp+Math.floor(S.maxHp*0.4));
   }
 
   if(mHp<=0){
@@ -1973,7 +2184,6 @@ function renderEquipment(app){
             </div>`;
           }).join("")}
       </div>
-      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
     </div>
     ${navBar("equipment")}`;
 }
@@ -2131,8 +2341,8 @@ function renderInventory(app){
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
             <div style="font-size:14px;color:#ffc832;font-weight:600">装备</div>
             <div style="display:flex;gap:6px">
-              <button class="btn btn-sm btn-secondary" onclick="autoEquipBest()" style="padding:4px 8px;font-size:11px">一键装备</button>
-              <button class="btn btn-sm btn-danger" onclick="recycleAllJunk()" style="padding:4px 8px;font-size:11px">一键回收</button>
+              <button class="btn btn-sm btn-secondary" onclick="autoEquipBest()" style="padding:6px 10px;font-size:11px;min-height:32px">一键装备</button>
+              <button class="btn btn-sm btn-danger" onclick="recycleAllJunk()" style="padding:6px 10px;font-size:11px;min-height:32px">一键回收</button>
             </div>
           </div>
           ${equipWithRecommend.map(i=>{
@@ -2142,7 +2352,7 @@ function renderInventory(app){
             return`<div class="equip-item q-${i.quality} ${upgradeClass}" onclick="viewEquip('${i.id}')" style="${i.isBetter&&!i.isEquipped?'border-color:#50dc64':''}">
               <div class="equip-icon q-${i.quality}" style="position:relative">
                 ${i.icon||"⚔️"}
-                ${i.isNew&&!i.isEquipped?'<div style="position:absolute;top:-2px;right:-2px;font-size:8px;background:#ffc832;color:#111;padding:1px 3px;border-radius:3px">NEW</div>':''}
+                ${i.isNew&&!i.isEquipped?'<div style="position:absolute;top:-2px;right:-2px;font-size:10px;background:#ffc832;color:#111;padding:1px 3px;border-radius:3px">NEW</div>':''}
               </div>
               <div class="equip-info">
                 <div class="equip-name" style="color:${qc}">${i.name}</div>
@@ -2153,13 +2363,12 @@ function renderInventory(app){
                 ${!i.isEquipped&&i.powerDiff!==0?`<div style="font-size:11px;color:${i.powerDiff>0?'#50dc64':'#ff5050'}">${i.powerDiff>0?'+':''}${i.powerDiff}</div>`:''}
               </div>
               ${!i.isEquipped?`<div style="display:flex;flex-direction:column;gap:2px;margin-left:6px">
-                ${i.isBetter?`<button class="btn btn-sm btn-success" onclick="event.stopPropagation();quickEquip('${i.id}')" style="padding:4px 8px;font-size:10px">装备</button>`:''}
-                <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();recycleItem('${i.id}')" style="padding:4px 8px;font-size:10px">♻️${recycleGold}</button>
+                ${i.isBetter?`<button class="btn btn-sm btn-success" onclick="event.stopPropagation();quickEquip('${i.id}')" style="padding:6px 10px;font-size:11px;min-height:32px">装备</button>`:''}
+                <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();recycleItem('${i.id}')" style="padding:6px 10px;font-size:11px;min-height:32px">♻️${recycleGold}</button>
               </div>`:''}
             </div>`;
           }).join("")}
         </div>`}
-      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
     </div>
     ${navBar("inventory")}`;
 }
@@ -2247,7 +2456,6 @@ function renderSkills(app){
           ⬆️ 使用技能可提升等级
         </div>
       </div>
-      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
     </div>
     ${navBar("skills")}`;
 }
@@ -2270,7 +2478,7 @@ function renderRebirth(app){
           🔓 解锁新技能和功能
         </div>
       </div>
-      <button class="btn btn-primary" onclick="doRebirth()" ${S.level<50||S.gold<5000?'disabled style="opacity:0.4"':''}>🔄 转  生</button>
+      <button class="btn btn-primary" onclick="doRebirth()" style="${S.level<50||S.gold<5000?'opacity:0.4;cursor:not-allowed;':''}" ${S.level<50||S.gold<5000?'disabled':''}>🔄 转  生</button>
       <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
     </div>`;
 }
@@ -2304,7 +2512,7 @@ function renderShop(app){
               <div style="font-size:14px;font-weight:600">${item.name}</div>
               <div style="font-size:11px;color:#6a6660">${item.desc}</div>
             </div>
-            <button class="btn btn-sm ${S.gold>=item.price?'btn-primary':'btn-secondary'}" onclick="buyItem('${item.id}')" ${S.gold<item.price?'disabled style="opacity:0.4"':''}>
+            <button class="btn btn-sm ${S.gold>=item.price?'btn-primary':'btn-secondary'}" onclick="buyItem('${item.id}')" style="${S.gold<item.price?'opacity:0.4;cursor:not-allowed;':''}" ${S.gold<item.price?'disabled':''}>
               💎 ${item.price}
             </button>
           </div>
@@ -2318,8 +2526,6 @@ function renderShop(app){
           ♻️ 被替换的装备自动回收
         </div>
       </div>
-
-      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
     </div>
     ${navBar("shop")}`;
 }
@@ -2502,8 +2708,8 @@ function renderDaily(app){
           ${q.completed&&!q.claimed?`<div style="font-size:11px;color:#ffc832;margin-top:4px">奖励: ${q.reward.gold}金 + ${q.reward.exp}经验</div>`:''}
         </div>
       `).join("")}
-      <button class="btn btn-secondary" onclick="goTo('home')">🏠 返回主页</button>
-    </div>`;
+    </div>
+    ${navBar("daily")}`;
 }
 
 function checkDailyReset(){
@@ -2564,9 +2770,12 @@ function renderRefine(app){
                 <div style="font-size:11px;color:#6a6660">淬炼等级: +${refineLevel}</div>
                 <div style="font-size:11px;color:#8a8680">成功率: ${successRate}%</div>
               </div>
-              <button class="btn btn-sm btn-primary" onclick="refineEquip('${item.id}')" ${(S.refineStones||0)<cost?'disabled style="opacity:0.4"':''}>
-                淬炼 (${cost}石)
-              </button>
+              <div style="display:flex;gap:4px">
+                <button class="btn btn-sm btn-primary" onclick="refineEquip('${item.id}')" style="${(S.refineStones||0)<cost?'opacity:0.4;cursor:not-allowed;':''}padding:6px 10px;font-size:11px;min-height:32px" ${(S.refineStones||0)<cost?'disabled':''}>
+                  淬炼 (${cost}石)
+                </button>
+                <button class="btn btn-sm btn-success" onclick="batchRefine('${item.id}',10)" style="padding:6px 10px;font-size:11px;min-height:32px" title="连续淬炼10次">x10</button>
+              </div>
             </div>
           </div>`;
         }).join("")}
@@ -2582,6 +2791,41 @@ function renderRefine(app){
     </div>`;
 }
 
+function batchRefine(id,times){
+  const item=S.equipment.find(e=>e.id===id);
+  if(!item)return;
+  let success=0,fail=0;
+  for(let i=0;i<times;i++){
+    const refineLevel=item.refineLevel||0;
+    const cost=refineLevel+1;
+    if((S.refineStones||0)<cost)break;
+    S.refineStones-=cost;
+    const successRate=Math.max(90-refineLevel*5,30);
+    const roll=Math.random()*100;
+    if(!item._basePower)item._basePower=item.power;
+    const base=item._basePower;
+    if(roll<successRate){
+      item.refineLevel=refineLevel+1;
+      item.power=Math.floor(base*Math.pow(1.05,item.refineLevel));
+      success++;
+    }else{
+      if(refineLevel>0&&Math.random()<0.5){
+        item.refineLevel=refineLevel-1;
+        item.power=Math.floor(base*Math.pow(1.05,item.refineLevel));
+      }
+      fail++;
+    }
+  }
+  recalcPower();
+  if(success+fail>0){
+    updateDailyQuest("daily_refine",success+fail);
+    showToast(`批量淬炼完成: 成功${success}次 失败${fail}次`);
+  }else{
+    showToast("淬炼石不足");
+  }
+  render();
+}
+
 function refineEquip(id){
   const item=S.equipment.find(e=>e.id===id);
   if(!item)return;
@@ -2591,16 +2835,19 @@ function refineEquip(id){
   S.refineStones-=cost;
   const successRate=Math.max(90-refineLevel*5,30);
   const roll=Math.random()*100;
+  // 使用 basePower 避免 /1.05 浮点累积误差
+  if(!item._basePower)item._basePower=item.power;
+  const base=item._basePower;
   if(roll<successRate){
     item.refineLevel=refineLevel+1;
-    item.power=Math.floor(item.power*1.05);
+    item.power=Math.floor(base*Math.pow(1.05,item.refineLevel));
     recalcPower();
     showToast(`淬炼成功! +${item.refineLevel}`);
     updateDailyQuest("daily_refine",1);
   }else{
     if(refineLevel>0&&Math.random()<0.5){
       item.refineLevel=refineLevel-1;
-      item.power=Math.floor(item.power/1.05);
+      item.power=Math.floor(base*Math.pow(1.05,item.refineLevel));
       recalcPower();
       // 祝福火花：材料返还
       if((S.refineSave||0)>0){
@@ -2724,10 +2971,10 @@ function renderClass(app){
               <div style="font-size:24px">${c.icon}</div>
               <div style="flex:1">
                 <div style="font-size:13px;font-weight:600;color:${c.id===S.classId?'#ffc832':c.isEvolution?'#b464ff':'#8a8680'}">${c.name}</div>
-                <div style="font-size:10px;color:#6a6660">${c.desc}</div>
+                <div style="font-size:11px;color:#6a6660">${c.desc}</div>
               </div>
               ${c.id===S.classId?'<div style="font-size:11px;color:#50dc64">当前</div>':
-                c.nextUnlockLevel?`<div style="font-size:10px;color:#8a8680">Lv.${c.nextUnlockLevel}进阶</div>`:''}
+                c.nextUnlockLevel?`<div style="font-size:11px;color:#8a8680">Lv.${c.nextUnlockLevel}进阶</div>`:''}
             </div>
           `).join("")}
         </div>
@@ -2740,10 +2987,10 @@ function renderClass(app){
             <div style="font-size:28px;width:36px;text-align:center">${c.icon}</div>
             <div style="flex:1;margin-left:8px">
               <div style="font-size:13px;font-weight:600;color:#ffc832">${c.name}</div>
-              <div style="font-size:10px;color:#6a6660">${c.desc}</div>
+              <div style="font-size:11px;color:#6a6660">${c.desc}</div>
             </div>
             ${c.id===S.classId?'<div style="font-size:11px;color:#50dc64">当前</div>':
-              `<div style="font-size:10px;color:#8a8680">进阶: ${c.nextClassName}</div>`}
+              `<div style="font-size:11px;color:#8a8680">进阶: ${c.nextClassName}</div>`}
           </div>
         `).join("")}
       </div>
@@ -2807,7 +3054,7 @@ function renderElement(app){
             <div style="flex:1;margin-left:10px">
               <div style="font-size:14px;font-weight:600;color:${el.color}">${el.name}</div>
               <div style="font-size:11px;color:#6a6660">${el.desc}</div>
-              <div style="font-size:10px;color:#8a8680;margin-top:2px">克制: ${ELEMENTS[el.strong]?ELEMENTS[el.strong].name:"无"} | 弱点: ${ELEMENTS[el.weak]?ELEMENTS[el.weak].name:"无"}</div>
+              <div style="font-size:11px;color:#8a8680;margin-top:2px">克制: ${ELEMENTS[el.strong]?ELEMENTS[el.strong].name:"无"} | 弱点: ${ELEMENTS[el.weak]?ELEMENTS[el.weak].name:"无"}</div>
             </div>
             ${id===S.element?'<div style="font-size:12px;color:#50dc64">当前</div>':''}
           </div>
@@ -2859,13 +3106,13 @@ function renderPet(app){
             <div style="flex:1;margin-left:10px">
               <div style="font-size:14px;font-weight:600;color:${Q_C[p.quality]||"#fff"}">${p.name}</div>
               <div style="font-size:11px;color:#6a6660">${p.desc}</div>
-              <div style="font-size:10px;color:${p.owned?'#50dc64':'#8a8680'};margin-top:2px">${p.owned?'已获得':`需要Lv.${p.unlockLevel}`}</div>
+              <div style="font-size:11px;color:${p.owned?'#50dc64':'#8a8680'};margin-top:2px">${p.owned?'已获得':`需要Lv.${p.unlockLevel}`}</div>
             </div>
             <div style="display:flex;flex-direction:column;gap:4px">
               ${isActive?'<div style="font-size:12px;color:#50dc64">已召唤</div>':''}
-              ${canUnlock?`<button class="btn btn-sm btn-primary" onclick="unlockPet('${p.id}')" style="padding:4px 8px;font-size:10px">解锁</button>`:''}
-              ${canSelect&&!isActive?`<button class="btn btn-sm btn-secondary" onclick="selectPet('${p.id}')" style="padding:4px 8px;font-size:10px">召唤</button>`:''}
-              ${canUpgrade?`<button class="btn btn-sm btn-success" onclick="upgradePet('${p.id}')" style="padding:4px 8px;font-size:10px">🍖升级</button>`:''}
+              ${canUnlock?`<button class="btn btn-sm btn-primary" onclick="unlockPet('${p.id}')" style="padding:6px 10px;font-size:11px;min-height:32px">解锁</button>`:''}
+              ${canSelect&&!isActive?`<button class="btn btn-sm btn-secondary" onclick="selectPet('${p.id}')" style="padding:6px 10px;font-size:11px;min-height:32px">召唤</button>`:''}
+              ${canUpgrade?`<button class="btn btn-sm btn-success" onclick="upgradePet('${p.id}')" style="padding:6px 10px;font-size:11px;min-height:32px">🍖升级</button>`:''}
               ${!p.owned&&!canUnlock?'<div style="font-size:12px;color:#6a6660">🔒</div>':''}
             </div>
           </div>`;
@@ -2949,7 +3196,7 @@ function renderWing(app){
             <div style="flex:1;margin-left:10px">
               <div style="font-size:14px;font-weight:600;color:${Q_C[w.quality]||"#fff"}">${w.name}</div>
               <div style="font-size:11px;color:#6a6660">阶段 ${w.stage} | 减伤${Math.floor(w.bonus.dmgReduce*100)}% | 加成${Math.floor(w.bonus.dmgBonus*100)}%</div>
-              <div style="font-size:10px;color:${w.owned?'#50dc64':'#8a8680'};margin-top:2px">${w.owned?'已获得':`需要Lv.${w.unlockLevel}`}</div>
+              <div style="font-size:11px;color:${w.owned?'#50dc64':'#8a8680'};margin-top:2px">${w.owned?'已获得':`需要Lv.${w.unlockLevel}`}</div>
             </div>
             ${isActive?'<div style="font-size:12px;color:#50dc64">已装备</div>':
               w.owned?'<div style="font-size:12px;color:#8a8680">未装备</div>':
@@ -3016,7 +3263,7 @@ function renderMount(app){
             <div style="flex:1;margin-left:10px">
               <div style="font-size:14px;font-weight:600;color:${Q_C[m.quality]||"#fff"}">${m.name}</div>
               <div style="font-size:11px;color:#6a6660">${m.desc}</div>
-              <div style="font-size:10px;color:${m.owned?'#50dc64':'#8a8680'};margin-top:2px">${m.owned?'已获得':`需要Lv.${m.unlockLevel}`}</div>
+              <div style="font-size:11px;color:${m.owned?'#50dc64':'#8a8680'};margin-top:2px">${m.owned?'已获得':`需要Lv.${m.unlockLevel}`}</div>
             </div>
             ${isActive?'<div style="font-size:12px;color:#50dc64">已骑乘</div>':
               m.owned?'<div style="font-size:12px;color:#8a8680">未骑乘</div>':
@@ -3075,16 +3322,16 @@ function renderBoss(app){
             <div style="flex:1">
               <div style="font-size:14px;font-weight:600;color:#ff5050">${boss.name}</div>
               <div style="font-size:11px;color:#6a6660">Lv.${boss.level} | 元素: ${ELEMENTS[boss.element]?ELEMENTS[boss.element].name:boss.element}</div>
-              <div style="font-size:10px;color:#8a8680">弱点: ${ELEMENTS[boss.weakness]?ELEMENTS[boss.weakness].name:boss.weakness} | ${boss.schedule}</div>
-              <div style="font-size:10px;margin-top:3px">
+              <div style="font-size:11px;color:#8a8680">弱点: ${ELEMENTS[boss.weakness]?ELEMENTS[boss.weakness].name:boss.weakness} | ${boss.schedule}</div>
+              <div style="font-size:11px;margin-top:3px">
                 <span style="color:${levelOk?'#50dc64':'#ff5050'}">等级要求: ${boss.level}</span>
                 <span style="color:#8a8680;margin-left:8px">|</span>
                 <span style="color:${powerOk?'#50dc64':'#ff5050'};margin-left:8px">推荐战力: ${recPower}</span>
               </div>
               <div class="hp-bar" style="margin-top:4px"><div class="hp-bar-fill enemy" style="width:${hpPercent}%"></div></div>
-              <div style="font-size:10px;color:#6a6660;margin-top:2px">掉落: ${boss.drops}</div>
+              <div style="font-size:11px;color:#6a6660;margin-top:2px">掉落: ${boss.drops}</div>
             </div>
-            <button class="btn btn-sm ${canFight?'btn-primary':'btn-secondary'}" onclick="challengeBoss('${boss.id}')" ${!canFight?'disabled style="opacity:0.5"':''}>
+            <button class="btn btn-sm ${canFight?'btn-primary':'btn-secondary'}" onclick="challengeBoss('${boss.id}')" style="${!canFight?'opacity:0.5;cursor:not-allowed;':''}" ${!canFight?'disabled':''}>
               ${canFight?'挑战':!levelOk?'🔒':'⚠️'}
             </button>
           </div>
@@ -3102,16 +3349,17 @@ function renderBoss(app){
 }
 
 function challengeBoss(bossId){
+  if(battleLock){showToast("战斗中，请稍后");return;}
   const boss=WORLD_BOSSES.find(b=>b.id===bossId);
   if(!boss)return;
   if(S.level<boss.level){showToast(`需要达到${boss.level}级才能挑战`);return;}
   if(S.qi<20){showToast("真气不足");return;}
-  
+
   const recPower=Math.floor(boss.hp/50);
   const powerRatio=S.power/recPower;
   const winChance=Math.min(0.99,0.3+powerRatio*0.4);
   const isWin=Math.random()<winChance;
-  
+
   S.qi-=20;
   
   if(!isWin){
@@ -3157,9 +3405,9 @@ function renderDungeon(app){
             <div style="flex:1">
               <div style="font-size:14px;font-weight:600;color:#ffc832">${d.name}</div>
               <div style="font-size:11px;color:#6a6660">${d.desc}</div>
-              <div style="font-size:10px;color:#8a8680">今日: ${runs}/${d.dailyLimit} | 奖励: ${d.rewardType}</div>
+              <div style="font-size:11px;color:#8a8680">今日: ${runs}/${d.dailyLimit} | 奖励: ${d.rewardType}</div>
             </div>
-            <button class="btn btn-sm btn-primary" onclick="enterDungeon('${d.id}')" ${runs>=d.dailyLimit?'disabled style="opacity:0.4"':''}>进入</button>
+            <button class="btn btn-sm btn-primary" onclick="enterDungeon('${d.id}')" style="${runs>=d.dailyLimit?'opacity:0.4;cursor:not-allowed;':''}" ${runs>=d.dailyLimit?'disabled':''}>进入</button>
           </div>
         </div>`;
       }).join("")}
@@ -3216,7 +3464,7 @@ function renderAchievement(app){
             <div style="flex:1">
               <div style="font-size:14px;font-weight:600;color:${done?'#50dc64':'#ffc832'}">${a.name}</div>
               <div style="font-size:11px;color:#6a6660">${a.desc}</div>
-              <div style="font-size:10px;color:#8a8680;margin-top:2px">奖励: ${[a.reward.jade?'仙玉×'+a.reward.jade:'',a.reward.gold?'灵石×'+a.reward.gold:'',a.reward.title?'称号: '+a.reward.title:'',a.reward.refineStones?'淬炼石×'+a.reward.refineStones:''].filter(Boolean).join(' · ')}</div>
+              <div style="font-size:11px;color:#8a8680;margin-top:2px">奖励: ${[a.reward.jade?'仙玉×'+a.reward.jade:'',a.reward.gold?'灵石×'+a.reward.gold:'',a.reward.title?'称号: '+a.reward.title:'',a.reward.refineStones?'淬炼石×'+a.reward.refineStones:''].filter(Boolean).join(' · ')}</div>
             </div>
             ${done?'<div style="font-size:12px;color:#50dc64">已完成</div>':'<div style="font-size:12px;color:#6a6660">未完成</div>'}
           </div>
