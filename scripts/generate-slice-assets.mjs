@@ -11,6 +11,21 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { E_POOL, EQUIP_SETS, EQUIP_SLOTS } from '../packages/shared/src/config/data.js';
+import { Pix } from './pixel-pix.mjs';
+import { buildWeaponIcons } from './icon-weapons.mjs';
+import { buildArmorIcons } from './icon-armor.mjs';
+import { buildHelmetIcons } from './icon-helmets.mjs';
+import { buildJewelryIcons } from './icon-jewelry.mjs';
+import { buildGloveIcons } from './icon-gloves.mjs';
+import { buildBootIcons } from './icon-boots.mjs';
+import { buildLeggingIcons } from './icon-leggings.mjs';
+import {
+  buildSlotEmptyIcons, buildQualityAndCardFrames, buildBadgeAndSetIcons, buildP0Preview,
+} from './equipment-ui-extras.mjs';
+
+const ASSET_LICENSE = 'CC0（内部原创程序生成）';
+const ASSET_AUTHOR = '素材生成（qiji）';
+const ASSET_SCRIPT_SOURCE = 'scripts/generate-slice-assets.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sharedMapDir = path.join(root, 'packages', 'shared', 'assets', 'maps');
@@ -639,18 +654,15 @@ fs.copyFileSync(mapFile, path.join(mapPublicDir, 'map_brave_forest.json'));
 
 /* ============================== UI 图标 ============================== */
 
-function buildIcons() {
+function buildLegacySlotPixList() {
   const size = 32;
   const icons = ['weapon', 'armor', 'helmet', 'gloves', 'boots', 'leggings', 'ring', 'necklace', 'gold'];
-  const cols = icons.length;
-  const cv = new Canvas(size * cols, size);
   const colors = {
     weapon: [206, 214, 230], armor: [150, 170, 200], helmet: [190, 170, 120], gloves: [170, 130, 96],
     boots: [140, 110, 80], leggings: [150, 150, 160], ring: [230, 200, 110], necklace: [220, 160, 210],
     gold: [240, 200, 70],
   };
-  const frames = {};
-  icons.forEach((name, i) => {
+  return icons.map((name) => {
     const base = new Canvas(size, size);
     const c = [...colors[name], 255];
     const dark = [c[0] * 0.6, c[1] * 0.6, c[2] * 0.6, 255];
@@ -674,23 +686,96 @@ function buildIcons() {
       base.rect(7, 7, 18, 18, dark);
       base.rect(9, 9, 14, 10, c);
     }
-    cv.copyFrom(base, i * size, 0);
-    frames[name] = {
-      frame: { x: i * size, y: 0, w: size, h: size },
-      rotated: false, trimmed: false,
-      spriteSourceSize: { x: 0, y: 0, w: size, h: size },
-      sourceSize: { w: size, h: size },
-    };
+    const pix = new Pix(size, size);
+    pix.data.set(base.data);
+    return { name, pix };
   });
-  fs.writeFileSync(path.join(atlasDir, 'ui_icons.png'), encodePng(cv.w, cv.h, cv.data));
-  fs.writeFileSync(path.join(atlasDir, 'ui_icons.json'), JSON.stringify({
-    frames,
-    meta: { app: 'qiji-placeholder-generator', image: 'ui_icons.png', format: 'RGBA8888', size: { w: cv.w, h: cv.h }, scale: '1' },
-  }, null, 2));
-  return icons;
 }
 
-const iconNames = buildIcons();
+/** 按高度降序做货架装箱（padding 2，不旋转、不裁剪），输出 Phaser JSON Hash 图集 */
+function packAtlas(entries, maxWidth = 640, padding = 2) {
+  const ordered = entries
+    .map((e, i) => ({ ...e, order: i }))
+    .sort((a, b) => b.pix.h - a.pix.h || a.order - b.order);
+  const placements = [];
+  let curX = 1, curY = 1, shelfH = 0, maxRight = 1, maxBottom = 1;
+  for (const item of ordered) {
+    const w = item.pix.w, h = item.pix.h;
+    if (curX + w > maxWidth - 1) {
+      curX = 1;
+      curY += shelfH + padding;
+      shelfH = 0;
+    }
+    placements.push({ name: item.name, pix: item.pix, x: curX, y: curY });
+    curX += w + padding;
+    shelfH = Math.max(shelfH, h);
+    maxRight = Math.max(maxRight, curX);
+    maxBottom = Math.max(maxBottom, curY + h + 1);
+  }
+  const sheetW = Math.ceil(maxRight / 4) * 4;
+  const sheetH = Math.ceil(maxBottom / 4) * 4;
+  if (sheetW > 2048 || sheetH > 2048) throw new Error(`图集超过 2048×2048 上限：${sheetW}×${sheetH}`);
+  const sheet = new Pix(sheetW, sheetH);
+  const frames = {};
+  placements.forEach(({ name, pix, x, y }) => {
+    pix.blitTo(sheet, x, y);
+    frames[name] = {
+      frame: { x, y, w: pix.w, h: pix.h },
+      rotated: false,
+      trimmed: false,
+      spriteSourceSize: { x: 0, y: 0, w: pix.w, h: pix.h },
+      sourceSize: { w: pix.w, h: pix.h },
+    };
+  });
+  return { sheet, frames, sheetW, sheetH, padding };
+}
+
+function collectEquipmentFrames() {
+  const equipPix = {
+    ...buildWeaponIcons(),
+    ...buildArmorIcons(),
+    ...buildHelmetIcons(),
+    ...buildJewelryIcons(),
+    ...buildGloveIcons(),
+    ...buildBootIcons(),
+    ...buildLeggingIcons(),
+  };
+  const missing = E_POOL.filter(e => !equipPix[e.baseId] || equipPix[e.baseId].w !== 32 || equipPix[e.baseId].h !== 32);
+  if (missing.length) throw new Error(`装备图标缺失或尺寸非 32×32：${missing.map(e => e.baseId).join(', ')}`);
+  return equipPix;
+}
+
+const legacySlots = buildLegacySlotPixList();
+const equipPixMap = collectEquipmentFrames();
+const p0Entries = [...legacySlots];
+for (const item of E_POOL) p0Entries.push({ name: `equip/${item.baseId}`, pix: equipPixMap[item.baseId] });
+const slotEmptyMap = buildSlotEmptyIcons();
+for (const s of EQUIP_SLOTS) p0Entries.push({ name: `slot/${s}`, pix: slotEmptyMap[`slot/${s}`] });
+const qualityCardFrames = buildQualityAndCardFrames();
+for (const q of ['white', 'green', 'blue', 'purple', 'orange']) p0Entries.push({ name: `qframe/${q}`, pix: qualityCardFrames[`qframe/${q}`] });
+p0Entries.push({ name: 'qframe/card', pix: qualityCardFrames['qframe/card'] });
+const badgeSetMap = buildBadgeAndSetIcons();
+p0Entries.push({ name: 'badge/excellent', pix: badgeSetMap['badge/excellent'] });
+for (const setId of Object.keys(EQUIP_SETS)) p0Entries.push({ name: `set/${setId}`, pix: badgeSetMap[`set/${setId}`] });
+
+const packedUi = packAtlas(p0Entries, 640, 2);
+fs.writeFileSync(path.join(atlasDir, 'ui_icons.png'), encodePng(packedUi.sheetW, packedUi.sheetH, packedUi.sheet.data));
+fs.writeFileSync(path.join(atlasDir, 'ui_icons.json'), JSON.stringify({
+  frames: packedUi.frames,
+  meta: {
+    app: 'qiji-original-assets', image: 'ui_icons.png', format: 'RGBA8888',
+    size: { w: packedUi.sheetW, h: packedUi.sheetH }, scale: '1',
+  },
+}, null, 2));
+const iconNames = legacySlots.map(e => e.name);
+
+// P0 可视化审阅预览图（放在 src/assets/preview，不进运行时包）
+const previewDir = path.join(root, 'apps', 'client', 'src', 'assets', 'preview');
+fs.mkdirSync(previewDir, { recursive: true });
+{
+  const preview = buildP0Preview(packedUi.frames ? Object.fromEntries(p0Entries.map(e => [e.name, e.pix])) : {}, Object.fromEntries(E_POOL.map(e => [e.baseId, `equip/${e.baseId}`])));
+  fs.writeFileSync(path.join(previewDir, preview.name), encodePng(preview.canvas.w, preview.canvas.h, preview.canvas.data));
+}
 
 /* ============================== 生成实体图集 ============================== */
 
@@ -755,20 +840,26 @@ const manifest = {
       data: 'atlas/ui_icons.json',
       frameW: 32,
       frameH: 32,
+      padding: packedUi.padding,
       names: iconNames,
-      license: 'CC0 / 内部程序生成占位',
-      source: 'scripts/generate-slice-assets.mjs',
+      frameCount: p0Entries.length,
+      license: ASSET_LICENSE,
+      source: ASSET_SCRIPT_SOURCE,
+      author: ASSET_AUTHOR,
     },
-    // 装备视觉映射：仅帧名约定，不在此生成图片（素材批次补齐后可缺帧兜底）
+    // 装备视觉映射：帧均打包在 ui_icons 图集中，帧名与 E_POOL.baseId 一一对应
     equipment: {
+      atlasKey: 'ui_icons',
       baseIdToFrame: Object.fromEntries(E_POOL.map(e => [e.baseId, `equip/${e.baseId}`])),
       qualityFrames: Object.fromEntries(
         ['white', 'green', 'blue', 'purple', 'orange'].map(q => [q, `qframe/${q}`])
       ),
+      qualityFrameSize: { w: 48, h: 48, slice: 12 },
       slotEmptyFrames: Object.fromEntries(EQUIP_SLOTS.map(s => [s, `slot/${s}`])),
       excellentTheme: {
         grade: 'excellent',
         badgeFrame: 'badge/excellent',
+        badgeSize: 16,
         namePrefix: '卓越·',
         accentColor: '#44ff88',
       },
@@ -778,10 +869,15 @@ const manifest = {
           name: set.name,
           icon: set.icon,
           frame: `set/${set.id}`,
+          badgeSize: 16,
           tiers: Object.keys(set.bonus).map(Number).sort((a, b) => a - b),
         },
       ])),
       cardFrame: 'qframe/card',
+      cardFrameSlice: 18,
+      license: ASSET_LICENSE,
+      source: ASSET_SCRIPT_SOURCE,
+      author: ASSET_AUTHOR,
     },
   },
   audio: [],

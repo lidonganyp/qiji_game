@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T11:55:42.031Z",
+  "generatedAt": "2026-12-29T14:02:21.792Z",
   "note": "唯一素材入口：代码只读本文件，换皮只换图集与 manifest，不改逻辑",
   "tilemap": {
     "key": "map_brave_forest",
@@ -404,6 +404,7 @@
       "data": "atlas/ui_icons.json",
       "frameW": 32,
       "frameH": 32,
+      "padding": 2,
       "names": [
         "weapon",
         "armor",
@@ -415,10 +416,13 @@
         "necklace",
         "gold"
       ],
-      "license": "CC0 / 内部程序生成占位",
-      "source": "scripts/generate-slice-assets.mjs"
+      "frameCount": 70,
+      "license": "CC0（内部原创程序生成）",
+      "source": "scripts/generate-slice-assets.mjs",
+      "author": "素材生成（qiji）"
     },
     "equipment": {
+      "atlasKey": "ui_icons",
       "baseIdToFrame": {
         "wpn_iron_sword": "equip/wpn_iron_sword",
         "arm_cloth_robe": "equip/arm_cloth_robe",
@@ -470,6 +474,11 @@
         "purple": "qframe/purple",
         "orange": "qframe/orange"
       },
+      "qualityFrameSize": {
+        "w": 48,
+        "h": 48,
+        "slice": 12
+      },
       "slotEmptyFrames": {
         "weapon": "slot/weapon",
         "armor": "slot/armor",
@@ -483,6 +492,7 @@
       "excellentTheme": {
         "grade": "excellent",
         "badgeFrame": "badge/excellent",
+        "badgeSize": 16,
         "namePrefix": "卓越·",
         "accentColor": "#44ff88"
       },
@@ -491,6 +501,7 @@
           "name": "勇者青铜",
           "icon": "🛡️",
           "frame": "set/bronze_valor",
+          "badgeSize": 16,
           "tiers": [
             2,
             4
@@ -500,6 +511,7 @@
           "name": "精钢",
           "icon": "⚔️",
           "frame": "set/steel_guard",
+          "badgeSize": 16,
           "tiers": [
             2,
             4,
@@ -510,6 +522,7 @@
           "name": "龙王之怒",
           "icon": "🐉",
           "frame": "set/dragon_wrath",
+          "badgeSize": 16,
           "tiers": [
             2,
             4,
@@ -520,6 +533,7 @@
           "name": "不灭至尊",
           "icon": "👑",
           "frame": "set/immortal_sovereign",
+          "badgeSize": 16,
           "tiers": [
             2,
             4,
@@ -527,7 +541,11 @@
           ]
         }
       },
-      "cardFrame": "qframe/card"
+      "cardFrame": "qframe/card",
+      "cardFrameSlice": 18,
+      "license": "CC0（内部原创程序生成）",
+      "source": "scripts/generate-slice-assets.mjs",
+      "author": "素材生成（qiji）"
     }
   },
   "audio": []
