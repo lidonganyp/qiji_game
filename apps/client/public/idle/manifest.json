@@ -1,0 +1,159 @@
+{
+  "version": 2,
+  "base": "/idle/",
+  "images": {
+    "knight.webp":     { "type": "portrait", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/原型/assets/knight.png", "job": "剑士", "weapon": 0, "wings": true },
+    "bareknight.webp": { "type": "portrait", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/bareknight.png", "job": "剑士", "weapon": 0, "wings": false },
+    "ember.webp":      { "type": "portrait", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/原型/assets/ember.png", "job": "剑士", "weapon": 10, "wings": true },
+    "bareember.webp":  { "type": "portrait", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/bareember.png", "job": "剑士", "weapon": 10, "wings": false },
+    "archer.webp":     { "type": "portrait", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/原型/assets/archer.png", "job": "弓箭手", "weapon": 8, "wings": true },
+    "barearcher.webp": { "type": "portrait", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/barearcher.png", "job": "弓箭手", "weapon": 8, "wings": false },
+    "mage.webp":       { "type": "portrait", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/原型/assets/mage.png", "job": "魔法师", "weapon": 9, "wings": true },
+    "baremage.webp":   { "type": "portrait", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/baremage.png", "job": "魔法师", "weapon": 9, "wings": false },
+    "emptyknight.webp":     { "type": "portrait", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/emptyknight.png", "job": "剑士", "weapon": null, "wings": true },
+    "emptybareknight.webp": { "type": "portrait", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/emptybareknight.png", "job": "剑士", "weapon": null, "wings": false },
+    "emptyarcher.webp":     { "type": "portrait", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/emptyarcher.png", "job": "弓箭手", "weapon": null, "wings": true },
+    "emptybarearcher.webp": { "type": "portrait", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/emptybarearcher.png", "job": "弓箭手", "weapon": null, "wings": false },
+    "emptymage.webp":       { "type": "portrait", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/emptymage.png", "job": "魔法师", "weapon": null, "wings": true },
+    "emptybaremage.webp":   { "type": "portrait", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/emptybaremage.png", "job": "魔法师", "weapon": null, "wings": false },
+    "forest.webp":   { "type": "region", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/forest.png", "index": 0, "name": "暮松林" },
+    "ice.webp":      { "type": "region", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/ice.png", "index": 1, "name": "寒霜圣殿" },
+    "lava.webp":     { "type": "region", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/lava.png", "index": 2, "name": "熔岩遗迹" },
+    "grove.webp": { "type": "region", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/grove.png", "index": 3, "name": "翡翠树庭" },
+    "crypt.webp": { "type": "region", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/crypt.png", "index": 4, "name": "幽烛地牢" },
+    "reef.webp": { "type": "region", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/reef.png", "index": 5, "name": "沉星海都" },
+    "dunes.webp": { "type": "region", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/dunes.png", "index": 6, "name": "落金沙海" },
+    "sky.webp": { "type": "region", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/sky.png", "index": 7, "name": "云端神域" },
+    "citadel.webp": { "type": "region", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/citadel.png", "index": 8, "name": "赤月要塞" },
+    "harbor.webp": { "type": "region", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/harbor.png", "index": 9, "name": "齿轮港湾" },
+    "geode.webp": { "type": "region", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/geode.png", "index": 10, "name": "紫晶深窟" },
+    "lantern.webp": { "type": "region", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/lantern.png", "index": 11, "name": "千灯古城" },
+    "marsh.webp": { "type": "region", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/marsh.png", "index": 12, "name": "雾隐龙泽" },
+    "nocturne.webp": { "type": "region", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/nocturne.png", "index": 13, "name": "永夜王庭" },
+    "cosmos.webp": { "type": "region", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/cosmos.png", "index": 14, "name": "星陨天穹" },
+    "duel.webp":     { "type": "dungeon", "index": 0, "name": "暮松林", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/原型/assets/duel.png" },
+    "deepice.webp":  { "type": "dungeon", "index": 1, "name": "寒霜圣殿", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/deepice.png" },
+    "deeplava.webp": { "type": "dungeon", "index": 2, "name": "熔岩遗迹", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/deeplava.png" },
+    "escort.webp": { "type": "resource", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/escort.png", "index": 0, "name": "金库护送" },
+    "study.webp": { "type": "resource", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/study.png", "index": 1, "name": "经验试炼" },
+    "mine.webp": { "type": "resource", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/mine.png", "index": 2, "name": "材料深渊" },
+    "vault.webp": { "type": "resource", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/vault.png", "index": 3, "name": "装备秘藏" },
+    "wolfboss.webp": { "type": "boss", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/wolfboss.png", "index": 0, "name": "赤晶狼王" },
+    "boss.webp":     { "type": "boss", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/原型/assets/boss.png", "index": 1, "name": "寒霜古龙" },
+    "fireboss.webp": { "type": "boss", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/新素材/fireboss.png", "index": 2, "name": "熔狱魔君" },
+    "lord4.webp": { "type": "boss", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/lord4.png", "index": 3, "name": "翡翠花后" },
+    "lord5.webp": { "type": "boss", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/lord5.png", "index": 4, "name": "幽链典狱长" },
+    "lord6.webp": { "type": "boss", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/lord6.png", "index": 5, "name": "深潮巨鲸" },
+    "lord7.webp": { "type": "boss", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/lord7.png", "index": 6, "name": "黄沙法老" },
+    "lord8.webp": { "type": "boss", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/lord8.png", "index": 7, "name": "天门圣使" },
+    "lord9.webp": { "type": "boss", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/lord9.png", "index": 8, "name": "赤月大公" },
+    "lord10.webp": { "type": "boss", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/lord10.png", "index": 9, "name": "雷舰之主" },
+    "lord11.webp": { "type": "boss", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/lord11.png", "index": 10, "name": "晶骸女皇" },
+    "lord12.webp": { "type": "boss", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/lord12.png", "index": 11, "name": "焚灯巨鬼" },
+    "lord13.webp": { "type": "boss", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/lord13.png", "index": 12, "name": "玄泽龙君" },
+    "lord14.webp": { "type": "boss", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/lord14.png", "index": 13, "name": "永夜棋王" },
+    "lord15.webp": { "type": "boss", "width": 1672, "height": 941, "alpha": false, "source": "docs/挂机版/远征素材/lord15.png", "index": 14, "name": "蚀星巨兽" },
+    "party.webp": {
+      "type": "atlas", "width": 1254, "height": 1254, "alpha": true, "source": "docs/挂机版/新素材/party.png",
+      "columns": 3, "rows": 3, "jobs": ["剑士", "弓箭手", "魔法师"],
+      "visibleX": [[0, 367], [348, 769], [765, 1254]],
+      "cells": [
+        ["剑士待机", "剑士蓄势", "剑士突刺"],
+        ["弓箭手待机", "弓箭手拉弓", "弓箭手射击"],
+        ["魔法师待机", "魔法师举杖", "魔法师施法"]
+      ]
+    },
+    "unarmed.webp": {
+      "type": "atlas", "width": 1254, "height": 1254, "alpha": true, "source": "docs/挂机版/新素材/unarmed.png",
+      "columns": 3, "rows": 3, "jobs": ["剑士", "弓箭手", "魔法师"],
+      "visibleX": [[0, 367], [348, 769], [765, 1254]],
+      "cells": [
+        ["剑士空手", "剑士收拳", "剑士冲拳"],
+        ["弓箭手空手", "弓箭手收拳", "弓箭手冲拳"],
+        ["魔法师空手", "魔法师运气", "魔法师推掌"]
+      ]
+    },
+    "mobs.webp": {
+      "type": "atlas", "width": 1254, "height": 1254, "alpha": true, "source": "docs/挂机版/新素材/mobs.png",
+      "columns": 3, "rows": 3, "stageStart": 0,
+      "cells": [
+        ["赤晶银狼", "古树守卫", "翠晶魔蛛"],
+        ["冰原白熊", "冰晶傀儡", "寒冰幼龙"],
+        ["熔金元素", "烈焰猎犬", "熔岩魔将"]
+      ]
+    },
+    "pack1.webp": {
+      "type": "atlas", "width": 1254, "height": 1254, "alpha": true, "source": "docs/挂机版/远征素材/pack1.png",
+      "columns": 3, "rows": 3, "stageStart": 9,
+      "cells": [
+        ["荆冠花妖", "玉角巨鹿", "月羽枭兽"],
+        ["腐骨卫兵", "幽灯鬼面", "蝠翼狱卒"],
+        ["赤礁巨蟹", "潮汐海妖", "蓝鳞鲨卫"]
+      ]
+    },
+    "pack2.webp": {
+      "type": "atlas", "width": 1254, "height": 1254, "alpha": true, "source": "docs/挂机版/远征素材/pack2.png",
+      "columns": 3, "rows": 3, "stageStart": 18,
+      "cells": [
+        ["琥珀毒蝎", "砂岩魔像", "金面胡狼"],
+        ["云翎狮鹫", "天门重卫", "风暴翼蛇"],
+        ["血棘魔犬", "赤翼血妖", "断枪骑士"]
+      ]
+    },
+    "pack3.webp": {
+      "type": "atlas", "width": 1254, "height": 1254, "alpha": true, "source": "docs/挂机版/远征素材/pack3.png",
+      "columns": 3, "rows": 3, "stageStart": 27,
+      "cells": [
+        ["锯齿机蛛", "铜壳重炮", "铁钩船长"],
+        ["紫晶蝠", "棱镜巨蜥", "矿脉巨灵"],
+        ["灯笼鬼", "墨甲傀儡", "灼尾妖狐"]
+      ]
+    },
+    "pack4.webp": {
+      "type": "atlas", "width": 1254, "height": 1254, "alpha": true, "source": "docs/挂机版/远征素材/pack4.png",
+      "columns": 3, "rows": 3, "stageStart": 36,
+      "cells": [
+        ["毒沼蟾", "泥岩潜兽", "青鳍蛟龙"],
+        ["银面影侍", "咒刃女爵", "夜鸦主教"],
+        ["星尘魔眼", "虚空巨镰", "灭界天使"]
+      ]
+    },
+    "extras.webp": {
+      "type": "atlas", "width": 1254, "height": 1254, "alpha": true, "source": "docs/挂机版/新素材/extras.png",
+      "columns": 3, "rows": 3, "reserved": [5],
+      "cells": [
+        ["星霜幼龙", "赤焰灵狐", "翡翠狮鹫"],
+        ["红宝石", "追加石", "药水"],
+        ["剑士蓝翼", "弓箭手金翼", "魔法师紫翼"]
+      ]
+    },
+    "items.webp": {
+      "type": "atlas", "width": 1254, "height": 1254, "alpha": true, "source": "docs/挂机版/原型/assets/items.png",
+      "columns": 4, "rows": 4,
+      "cells": [
+        ["圣剑", "圣铠", "翅膀", "头盔"],
+        ["护手", "战靴", "戒指", "项链"],
+        ["长弓", "法杖", "巨剑", "战铠"],
+        ["皮包", "金币", "钻石", "强化石"]
+      ],
+      "equipmentSlots": ["武器", "铠甲", "翅膀", "头盔", "护手", "战靴", "戒指", "项链", "武器", "武器", "武器", "铠甲"],
+      "resources": { "gold": 13, "dia": 14, "stone": 15, "boundDia": 14 }
+    },
+    "nav.webp": {
+      "type": "atlas", "width": 1774, "height": 887, "alpha": true, "source": "docs/挂机版/原型/assets/nav.png",
+      "columns": 4, "rows": 2,
+      "cells": [
+        ["角色", "背包", "强化", "社交"],
+        ["市场", "战力榜", "竞技场", "挂机收益"]
+      ]
+    }
+  },
+  "pcm": { "sampleRate": 48000, "channels": 2, "bits": 16 },
+  "sounds": {
+    "tap.wav":    { "role": "按钮反馈", "durationMs": 500 },
+    "slash.wav":  { "role": "物理攻击", "durationMs": 1100 },
+    "magic.wav":  { "role": "施法与锻造", "durationMs": 1200 },
+    "reward.wav": { "role": "获得奖励", "durationMs": 1700 },
+    "boss.wav":   { "role": "首领登场", "durationMs": 2800 }
+  }
+}

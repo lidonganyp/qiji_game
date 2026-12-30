@@ -29,15 +29,19 @@ function damageLog(page) {
 }
 
 /** 走到最近怪物身边（服务端攻击距离 120，走到 110 内）并锁定 */
-async function approachNearestMonster(page) {
-  const ok = await page.evaluate(() => {
+async function approachNearestMonster(page, untouched = false) {
+  const ok = await page.evaluate((fresh) => {
     const w = window.__qiji.world;
-    const m = w.nearestMonster(4000);
+    // 串行用例共用一张地图，上一名玩家可能已经打伤了离出生点最近的怪物。
+    const distance = entry => Math.hypot(entry.sprite.x-w.selfSprite.x,entry.sprite.y-w.selfSprite.y);
+    const m = fresh ? [...w.entities.values()]
+      .filter(e => e.data.kind === 'monster' && e.sprite && e.data.hp > 0 && e.data.hp === e.data.maxHp)
+      .sort((a,b) => distance(a)-distance(b))[0] : w.nearestMonster(4000);
     if (!m) return false;
     window.__qijiTarget = m.data.id;
     w.moveTo(m.sprite.x, m.sprite.y);
     return true;
-  });
+  }, untouched);
   if (!ok) return false;
   await page.waitForFunction(() => {
     const w = window.__qiji.world;
@@ -71,12 +75,13 @@ async function waitForOwnDamage(page, timeout = 20000) {
 }
 
 /** 击杀一只怪：靠近 → 锁定 → 等待 combat:death */
-async function killOneMonster(page) {
+async function killOneMonster(page, untouched = false) {
   const before = await page.evaluate(() => window.__qiji.net.eventsOf('combat:death').length);
-  await approachNearestMonster(page);
+  expect(await approachNearestMonster(page, untouched), '没有可用的目标怪物').toBe(true);
   try {
     await page.waitForFunction((n) => {
-      return window.__qiji.net.eventsOf('combat:death').length > n;
+      return window.__qiji.net.eventsOf('combat:death').slice(n).some(e =>
+        e.targetId === window.__qijiTarget && e.killerId === window.__qiji.world.selfId);
     }, before, { timeout: 40000 });
   } catch (err) {
     const diag = await page.evaluate(() => {
@@ -104,7 +109,7 @@ async function killUntilLoot(page, maxKills = 6) {
   for (let i = 0; i < maxKills; i++) {
     const lootCount = await page.evaluate(() => window.__qiji.net.eventsOf('loot:spawn').length);
     if (lootCount > 0) break;
-    await killOneMonster(page);
+    await killOneMonster(page, true);
     await page.waitForTimeout(300);
   }
   const loot = await page.evaluate(() => {
@@ -112,7 +117,19 @@ async function killUntilLoot(page, maxKills = 6) {
     return list[list.length - 1] || null;
   });
   expect(loot, '连续击杀后仍未掉落装备').toBeTruthy();
+  expect(loot.ownerId, '满血怪物的掉落应归首击账号').toBe(await page.evaluate(() => window.__qiji.session.userId));
   return loot;
+}
+
+// 本地精灵每帧移动，但位置约 100ms 上报一次。等待服务端也确认走近，
+// 避免先发出拾取请求时服务端仍按上一帧的位置判断距离。
+async function waitForPickupRange(page, target) {
+  await page.waitForFunction(({ x, y }) => {
+    const { world, net } = window.__qiji;
+    const server = net.eventsOf('world:move').at(-1)?.entities.find(e => e.id === world.selfId);
+    const close = p => p && Math.hypot(p.x - x, p.y - y) <= 50;
+    return close(world.selfSprite) && close(server);
+  }, target, { timeout: 20000 });
 }
 
 /** 走到掉落点并拾取 */
@@ -126,10 +143,7 @@ async function walkToAndPickup(page, lootId) {
     return { x: g.x, y: g.y };
   }, lootId);
   expect(target, '找不到掉落物').toBeTruthy();
-  await page.waitForFunction(({ x, y }) => {
-    const w = window.__qiji.world;
-    return Math.hypot(w.selfSprite.x - x, w.selfSprite.y - y) <= 50;
-  }, target, { timeout: 20000 });
+  await waitForPickupRange(page, target);
   const ack = await page.evaluate(async (id) => window.__qiji.net.request('loot:pickup', { id }), lootId);
   return ack;
 }
@@ -149,5 +163,5 @@ function collectErrors(page) {
 
 module.exports = {
   bootToWorld, snapshot, stats, damageLog, approachNearestMonster,
-  waitForOwnDamage, killOneMonster, killUntilLoot, walkToAndPickup, collectErrors,
+  waitForOwnDamage, killOneMonster, killUntilLoot, waitForPickupRange, walkToAndPickup, collectErrors,
 };

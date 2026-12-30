@@ -1,6 +1,12 @@
 // @ts-check
 const path = require('path');
-const { defineConfig } = require('@playwright/test');
+const { existsSync } = require('fs');
+const { chromium, defineConfig } = require('@playwright/test');
+
+// 有些开发机只装了当前版本的完整 Chromium，可使用它的新版无头模式。
+const executable = chromium.executablePath();
+const shellDir = executable.replace(/([\\/])chromium-(\d+)[\\/].*$/, '$1chromium_headless_shell-$2');
+const channel = process.env.PW_CHANNEL || (existsSync(executable) && !existsSync(shellDir) ? 'chromium' : undefined);
 
 const API_PORT = 3311;
 const CLIENT_PORT = 8081;
@@ -19,6 +25,7 @@ module.exports = defineConfig({
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
     headless: true,
+    ...(channel ? { channel } : {}),
   },
   webServer: [
     {

@@ -1,0 +1,123 @@
+/* 与主角、怪物使用相同的舞台中心基准。只有同伴出场时才为后排让出位置。 */
+.battlefield > .battle-allies {
+  position:absolute;
+  left:calc(50% - 606px);
+  top:190px;
+  width:320px;
+  height:272px;
+  pointer-events:none;
+}
+.battlefield > .battle-allies + .fighter {
+  transform-origin:50% 90%;
+  transform:translateX(70px) scale(.95);
+}
+.battlefield > .allies-2 + .fighter {transform:translateX(114px) scale(.91)}
+.battlefield > .battle-allies ~ .pet-float {
+  left:calc(50% - 406px);
+  top:364px;
+  scale:.9;
+}
+.battlefield > .allies-2 ~ .pet-float {left:calc(50% - 378px)}
+
+.battle-allies .battle-ally {
+  --size:210px;
+  --lag:-1s;
+  --light:#83d9ff;
+  --tip-x:113%;
+  --tip-y:30%;
+  position:absolute;
+  top:18px;
+  left:84px;
+  width:var(--size);
+  height:var(--size);
+  transform:translateX(-46%);
+  filter:drop-shadow(1px 4px 3px #0819348a);
+}
+/* 从近到远依次升高。主角在第 1 秒出招，另外两人的出手时间彼此错开半秒。 */
+.battle-allies.allies-2 .battle-ally {--size:192px;left:59px;top:32px}
+.battle-allies.allies-2 .battle-ally:nth-child(2) {left:195px;top:10px}
+.battle-allies .battle-ally:nth-child(2) {--lag:-.5s}
+.battle-allies .ally-bow {--light:#ffde80;--tip-x:104%;--tip-y:34%}
+.battle-allies .ally-staff {--light:#d9acff;--tip-x:107%;--tip-y:23%}
+.battle-allies .ember-blade {--light:#ff9b4c}
+.battle-allies .unarmed {--tip-x:89%;--tip-y:35%}
+.battle-allies .battle-ally > i {position:absolute}
+.battle-allies .ally-shadow {
+  left:5%;
+  bottom:6%;
+  width:88%;
+  height:11%;
+  background:radial-gradient(ellipse,#0a193dda,transparent 70%);
+}
+.battle-allies .ally-wings {
+  inset:-7% auto auto -7%;
+  width:90%;
+  height:90%;
+  background:url("/idle/extras.webp") var(--ally-row) 100% / 300% 300% no-repeat;
+}
+.battle-allies .ally-wings.glowing {filter:drop-shadow(0 0 4px var(--light))}
+.battle-allies .ally-wings.brilliant {filter:drop-shadow(0 0 7px #fff5b1) brightness(1.13)}
+.battle-allies .ally-pose {
+  /* 沿用主角 strike 对三帧非等宽动作的裁剪，避免相邻帧的武器残影。 */
+  --y:var(--ally-row);
+  inset:0 auto 0 0;
+  width:117%;
+  background:url("/idle/party.webp") 0 var(--y) / calc(var(--size) * 3) 300% no-repeat;
+  clip-path:inset(0 25% 0 0);
+  animation:strike 2s steps(1) var(--lag) infinite;
+}
+.battle-allies .unarmed .ally-pose {background-image:url("/idle/unarmed.webp")}
+.battle-allies .ally-guard {
+  width:77%;
+  height:9%;
+  left:11%;
+  bottom:7%;
+  border-radius:50%;
+  border:1px solid var(--light);
+  border-top-color:transparent;
+}
+.battle-allies .ally-guard.glowing {box-shadow:0 2px 4px var(--light)}
+.battle-allies .ally-guard.brilliant {border-color:#ffefa9;box-shadow:0 1px 7px #ffd774}
+.battle-allies .ally-flash {
+  left:var(--tip-x);
+  top:var(--tip-y);
+  width:54%;
+  height:5%;
+  opacity:0;
+  background:radial-gradient(ellipse,#fff 3%,var(--light) 34%,transparent 70%);
+  animation:ally-shot 2s linear var(--lag) infinite;
+}
+.battle-allies .ally-flash.glowing {filter:drop-shadow(0 0 5px var(--light))}
+.battle-allies .ally-flash.brilliant {filter:drop-shadow(0 0 6px var(--light)) drop-shadow(0 0 3px #fff)}
+@keyframes ally-shot {
+  0%,49%,78%,100% {opacity:0}
+  50% {opacity:.4;transform:translate(-50%,-50%) scale(.24,1.6)}
+  54% {opacity:1;transform:translate(-36%,-50%)}
+  74% {opacity:0;transform:translate(150%,10px) scale(1.35,.42)}
+}
+.battle-allies .allies-power {
+  position:absolute;
+  left:6px;
+  top:230px;
+  padding:5px 22px 6px 13px;
+  color:#f6faff;
+  background:linear-gradient(90deg,#0b1d3bd9,#163b66c2 77%,transparent);
+  border-left:2px solid #99e5ff;
+  text-shadow:0 1px 3px #081a38;
+  font-size:19px;
+  font-weight:bold;
+  white-space:nowrap;
+}
+.battle-allies .allies-power b {color:#ffedb5;margin-left:3px;font-variant-numeric:tabular-nums}
+
+/* 关闭动态光效时与主角一样只保留动作帧。暂停、断线及系统减少动态效果均保持待机。 */
+.battlefield:is(.dim,.paused) .battle-allies .ally-flash,
+.disconnected .battle-allies .ally-flash {display:none}
+@media (prefers-reduced-motion:no-preference) {
+  #stage:not(.disconnected) .battlefield.dim:not(.paused) .battle-allies .ally-pose {
+    animation:strike 2s steps(1) var(--lag) infinite!important;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .battle-allies .ally-flash {display:none}
+}

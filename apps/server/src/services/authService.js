@@ -12,12 +12,14 @@ if (!secret) {
   console.warn('[security] 启动前请设置：PowerShell  $env:JWT_SECRET="<your-secret>"；示例见 .env.example');
 }
 
+// 进程内复用相同 UTF-8 字节的密钥对象。每次请求仍由原库验证完整令牌与有效期。
+const tokenKey = crypto.createSecretKey(Buffer.from(secret, 'utf8'));
 export function signToken(userId) {
-  return jwt.sign({ userId }, secret, { expiresIn: '30d' });
+  return jwt.sign({ userId }, tokenKey, { expiresIn: '30d' });
 }
 
 export function verifyToken(token) {
-  return jwt.verify(token, secret);
+  return jwt.verify(token, tokenKey);
 }
 
 function sanitizeName(name) {

@@ -1,0 +1,61 @@
+/* 名册与聊天各自滚动，两侧切换频道不改变面板尺寸。 */
+.sheet.soc-hall{grid-template-columns:repeat(2,minmax(0,1fr))}
+.soc-hall .tabs,.soc-hall .footnote,.soc-party .tabs{flex:none}
+.soc-hall .footnote{height:70px}
+.soc-caption{padding:16px 0 10px;border-bottom:1px solid #95aeca5e}
+.soc-caption h3,.soc-title b,.soc-list .grow>b,.soc-list .grow p,.soc-leaders b,.arena .duelist h2,.soc-detail h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soc-list,.soc-log{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1}
+.soc-list{padding:0 5px}
+.soc-list .grow,.soc-person .grow,.soc-leaders .leader span{min-width:0}
+.soc-list .grow>b,.soc-face{display:block}
+.soc-person .soc-title{display:flex;align-items:center}
+.soc-title small{flex:none}
+.soc-title .green{color:#10795b}
+.soc-person .soc-face{flex:none;border-radius:50%}
+.soc-log{display:flex;flex-direction:column-reverse;padding:16px 12px 0;gap:15px}
+.soc-log .empty{margin:auto}
+.soc-message{max-width:89%;align-self:flex-start}
+.soc-message small{display:block;margin:0 4px 4px;color:#506689;font-size:18px}
+.soc-message p{background:#ffffffda;border:1px solid #b1c6e4;padding:9px 15px;border-radius:4px 17px 17px;overflow-wrap:anywhere;user-select:text}
+.soc-message.mine{align-self:flex-end}
+.soc-message.mine small{text-align:right}
+.soc-message.mine p{background:linear-gradient(120deg,#3065c9,#2551ab);border-color:#5675b7;border-radius:17px 4px 17px 17px;color:#fff}
+.soc-entry{margin-top:15px;padding-top:14px;border-top:1px solid #91a9c18c}
+.soc-entry input{flex:1;min-width:0;border:1px solid #abc2da;background:#ffffffdc;padding:12px 18px;border-radius:11px;user-select:text;-webkit-user-select:text}
+.soc-entry input:disabled{opacity:.62}
+.soc-empty{grid-column:1/-1;text-align:center;color:var(--muted);margin:auto;padding:28px 10px}
+.soc-empty p{margin:10px 0 24px}
+
+/* 首领画面左侧保留立绘，右侧只滚动邀请名单。 */
+.dragon.soc-dragon{bottom:24%;left:4%}
+.soc-bosses{position:absolute;bottom:6.5%;left:4%;right:calc(4% + 542px);display:flex;gap:14px}
+.soc-bosses button{flex:1;color:white;min-height:93px;border:1px solid #94b9f8;border-radius:11px;background:linear-gradient(#213d6ec4,#0b2251ef);font:700 26px var(--serif);box-shadow:0 4px 10px #0311345c}
+.soc-bosses button.on{color:#fff3bf;border-color:#ffdf9d;box-shadow:inset 0 0 0 3px #fbd18157,0 0 14px #ffe49b30;background:linear-gradient(#366bcc,#1b397e)}
+.soc-bosses small{display:block;margin-top:6px;color:#dfecff}
+.party.soc-party{width:510px;padding:25px}
+.soc-party .tabs button{height:55px}
+.soc-party .ally{gap:9px}
+.soc-party .ally .short{min-width:78px}
+.soc-party .tip{margin:14px 0}
+.soc-party .soc-empty{padding-top:48px}
+.soc-drops strong{max-width:192px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 排行与竞技可从立绘进入相同的只读装备页。 */
+.leaders.soc-leaders{display:flex;flex-direction:column;align-items:flex-start;top:108px;height:490px;width:330px}
+.soc-leaders .soc-list{width:100%;padding:4px 10px;mask-image:linear-gradient(#000 97%,transparent)}
+.soc-leaders h2{margin-bottom:12px}
+.soc-leaders .leader{gap:10px;box-shadow:0 2px 7px #173d7545}
+.soc-leaders .tip{margin:8px 10px 0}
+.soc-leaders em{flex:none}
+.soc-rank-actions{position:absolute;bottom:26px;left:4.8%;right:4.8%;display:flex;justify-content:space-between}
+.soc-detail .paper{width:808px}
+.soc-gear{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.soc-gear>div{border-radius:13px;border:1px solid #b6c9df;background:#ffffff95;padding:11px 14px}
+.soc-gear .summary{margin:0}
+.soc-gear h3{font-size:23px}
+.soc-gear .summary p{font-size:18px}
+.soc-gear .tip{margin-top:6px;font-size:18px}
+.arena .duelist{text-align:left;max-width:52%}
+.arena .versus:last-child .duelist{text-align:right}
+.soc-wait{position:absolute;left:5%;bottom:7%;color:#fff;text-shadow:0 2px 7px #081c43}
+.soc-wait p{margin:10px 0 24px}

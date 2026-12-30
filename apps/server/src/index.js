@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { PORT, DB_PATH, SAVE_INTERVAL_MS, MAP_ID } from './config.js';
+import { migrateAccounts } from './services/idleService.js';
 import { initDb, closeDb } from './db/index.js';
 import { createApp } from './http/app.js';
 import { createIo } from './sockets/io.js';
@@ -7,6 +8,7 @@ import { World } from './game/world.js';
 import { persistPlayer } from './sockets/handlers/world.js';
 
 initDb(DB_PATH);
+migrateAccounts();
 
 /** @type {World | null} */
 let world = null;

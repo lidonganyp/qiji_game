@@ -1,18 +1,59 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import Database from 'better-sqlite3';
+import { createRequire } from 'node:module';
 import { runMigrations } from './migrations.js';
 import { WAL_CHECKPOINT_MS, WAL_MAX_BYTES } from '../config.js';
 
 let db = null;
 let checkpointTimer = null;
 
+// 仅在原生扩展缺失或与本机 Node ABI 不符时使用 Node 内置驱动。
+// 路径、权限、文件损坏等数据库错误保持原样抛出。
+function openDatabase(filename) {
+  const require = createRequire(import.meta.url);
+  try {
+    const Database = require('better-sqlite3');
+    return new Database(filename);
+  } catch (err) {
+    if (!['MODULE_NOT_FOUND', 'ERR_DLOPEN_FAILED'].includes(err.code) && !err.tries) throw err;
+    const { DatabaseSync } = require('node:sqlite');
+    const sqlite = new DatabaseSync(filename);
+    sqlite.exec('PRAGMA busy_timeout = 5000');
+    console.warn('[db] 本机无法加载 better-sqlite3，已使用 node:sqlite。');
+    return {
+      name: filename,
+      exec: sql => sqlite.exec(sql),
+      prepare: sql => sqlite.prepare(sql),
+      close: () => sqlite.close(),
+      pragma(sql, { simple } = {}) {
+        const rows = sqlite.prepare('PRAGMA ' + sql).all();
+        return simple ? Object.values(rows[0] || {})[0] : rows;
+      },
+      transaction(fn) {
+        const run = (...args) => {
+          sqlite.exec('BEGIN IMMEDIATE');
+          try {
+            const result = fn(...args);
+            sqlite.exec('COMMIT');
+            return result;
+          } catch (err) {
+            sqlite.exec('ROLLBACK');
+            throw err;
+          }
+        };
+        run.immediate = run;
+        return run;
+      },
+    };
+  }
+}
+
 /** 初始化单例：WAL + NORMAL 同步 + 迁移 + 定时 checkpoint */
 export function initDb(dbPath) {
   if (db) return db;
   const dir = path.dirname(dbPath);
   if (dir && dir !== '.' && !fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  db = new Database(dbPath);
+  db = openDatabase(dbPath);
   db.pragma('journal_mode = WAL');
   db.pragma('synchronous = NORMAL');
   db.pragma('foreign_keys = ON');

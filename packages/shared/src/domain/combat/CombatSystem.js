@@ -78,7 +78,6 @@ export class CombatSystem {
     let totalDamageTaken = 0;
     let totalHealed      = 0;
     let critCount        = 0;
-    let comboTurns       = 0;
     let maxCombo         = 0;
     let currentCombo     = 0;
 

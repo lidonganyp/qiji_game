@@ -1,0 +1,271 @@
+奇记  2026-12-30  代码性能、钻石加速与常速回归
+v24.15.0
+
+npm run lint 通过
+
+> qiji@2.0.0 lint
+> eslint .
+
+
+> qiji@2.0.0 build
+> node scripts/forge-icons.mjs && node scripts/sync-assets.mjs && npm run build -w @qiji/client
+
+已生成 15 套区域图集，共 1080 个装备图标。
+[assets] 已同步 1 个地图文件 → apps\client\public\assets\maps
+
+> @qiji/client@2.0.0 build
+> vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 76 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/idle.html                                      0.67 kB │ gzip:   0.43 kB
+dist/index.html                                    16.69 kB │ gzip:   4.55 kB
+dist/assets/idle-BBfw6TZO.css                      48.33 kB │ gzip:  13.30 kB
+dist/assets/modulepreload-polyfill-B5Qt9EMX.js      0.71 kB │ gzip:   0.40 kB
+dist/assets/idle-BbIrtJ5X.js                       68.52 kB │ gzip:  32.20 kB
+dist/assets/index-BuNt0pF6.js                   1,610.34 kB │ gzip: 381.70 kB
+
+(!) Some chunks are larger than 1600 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 4.71s
+
+npm run test:unit
+✔ 装备 UI：图标/品质框/空槽/纹章帧全部读 manifest (1.1942ms)
+✔ 装备 UI：名称按卓越/品质着色，+N 与强化分档 (0.4175ms)
+✔ 装备 UI：词条按普通/卓越分区并用 AFFIX_META 格式化 (2.8604ms)
+✔ 装备 UI：套装件数与 2/4/6 档进度（只统计已穿戴） (0.9197ms)
+✔ 装备 UI：activeSets 新旧对比只返回新激活档位；掉落揭示分档 (0.4939ms)
+✔ 调试装备入口：造出 +9 卓越与套装件用于验收 (0.6108ms)
+✔ E_POOL：42 件原型，baseId 唯一且与槽位前缀一致 (1.9522ms)
+✔ 套装：4 套 setId 映射，装备项同时带 setId 与中文 setName (1.4904ms)
+✔ 套装档位：勇者青铜 4 件仅保留 2/4 档，其余套装档位可达 (0.364ms)
+✔ 卓越词条池：13 条灵韵词条，均带 AFFIX_META (0.309ms)
+✔ formatAffix：兼容字符串与结构化词条 (0.4418ms)
+✔ manifest.ui.equipment：帧映射覆盖全部 baseId / 品质 / 槽位 / 套装 (1.9046ms)
+✔ 淬炼：refineLevel 按 REFINE.POWER_PCT 增幅基础战力与普通词条 (1.8856ms)
+✔ 淬炼：卓越词条不受淬炼增幅，同件同类型取最高值、跨件累加 (0.5067ms)
+✔ 卓越词条：computeStats 消费攻防血、减伤、掉落等效果 (1.345ms)
+✔ 淬炼：PlayerState 重算战力提升且存档校验通过 (2.9367ms)
+✔ 卓越掉落：仅紫/橙按概率生成结构化词条，蓝/白不生成 (1.9384ms)
+✔ 套装：setEffects 按 setId 统计，兼容旧存档中文 setName，勇者青铜无 6 件档 (0.8366ms)
+✔ saveService：校验 baseId/setId/weaponType/grade/结构化词条 (1.7279ms)
+✔ 横屏资源清单双向覆盖发布目录和三处原画，排除旧版图集与原型程序 (5.0805ms)
+✔ 横屏 WebP 核对 VP8 帧、扩展画布和透明通道，尺寸与原 PNG 一致 (253.8999ms)
+✔ 横屏十张透明图集共 96 格，职业、翅膀、宠物和关卡索引匹配实际规则 (3.573ms)
+✔ 15 位首领、3 间试炼和 4 个资源副本的编号与名称匹配实际游戏世界 (103.8432ms)
+✔ 横屏装备图集覆盖 12 个真实装备索引和职业持武器立绘的有翼、无翼两版 (3.5566ms)
+✔ 卸下武器后每个职业都有专用空手立绘，可独立切换翅膀 (1.8425ms)
+✔ 横屏 WAV 文件均为完整双声道 PCM，逐声道验证时长与非静音波形 (42.6085ms)
+✔ 解码图集逐像素对比 WebP 和 PNG 透明度，每格都有可见主体和透明留白 (6673.1365ms)
+✔ 横屏前端引用全部发布文件，菜单、角色、首领与地图顺序匹配 (4.047ms)
+✔ 15 区各 6 阶、每阶 12 件，固定编号、名称、主属性与装备结算一致 (14.0091ms)
+✔ 45 关普通与首领掉落全量枚举，1080 件均可获得，逐件概率与图鉴相符 (491.7069ms)
+✔ 保留职业权重 4:1，重复职业不加权，双剑平分剑士概率 (9.5941ms)
+✔ 固定种子抽样验证早期与末关品质、独立编号概率和首领奖励优势 (364.9416ms)
+✔ 品质与基础浮动不产生额外图鉴编号，随机数能选中每区最高阶，非法关卡不掉落 (1.4187ms)
+✔ 9 关旧档补齐 45 关，已通关开放新章，未领取的物品、时长与装备不动 (9.2198ms)
+✔ 四档钻石加速校验服务器报价、时长、余额与叠加，旧存档默认常速 (8.9536ms)
+✔ 四档在线加速按真实时间扣减，首关、中段与末关的战斗进度等于对应的常速时长 (7.9727ms)
+✔ 加速分段与整段结果一致，只筛选加速期间的新装备，回收收入逐笔相符 (3.8277ms)
+✔ 第25件到账时只保留本组最高战力的装备，其余24件按系统单价入账 (3.1096ms)
+✔ 在线跨过期时刻，只将前缀实际完成的掉落计入候选，常速后缀直接进包 (4.3697ms)
+✔ 加速时满包冻结计时，腾空后可收候选，领取不会复制造成重复入账 (4.2887ms)
+✔ 离线仅加速剩余时长，保留真实12小时和24件上限，同一批冻结，领取后恢复常速 (3.734ms)
+✔ 部分离线加速跨重登保留剩余时间和候选，待领期间不再扣时 (1.7887ms)
+✔ 旧候选没有倍率时可以收下，旧待领批次已经结算的候选不可重复领取 (1.1199ms)
+✔ 图鉴资产逐条检查 SVG 编号、图集行列、轮廓和图案，排除空图与重复图标 (54.0003ms)
+✔ 从空账号经 HTTP 购买限时加速、招募四角色、通关45关、整理背包、离线结算并击败全部15名首领 (1346.4139ms)
+✔ 四种展示立绘的三个部位，强化和追加每一级均有独立绘图参数 (50.9386ms)
+✔ 未穿戴不绘制追加光点，图鉴色相零与缺省值分别处理 (4.5943ms)
+✔ 帧率上限、后台暂停、减弱动态与释放适用于每种光效 (29.7865ms)
+✔ 鉴权、旧档隔离、离线冻结、失败操作、重启和两个设备同时领取 (602.2903ms)
+✔ 双向好友、战盟继任与私密频道，装备展示只读，竞技按账号总战力 (170.3155ms)
+✔ 单刷和助战共用每日次数，三人独立掉落，重复请求与最后一次并发邀请 (214.326ms)
+✔ 十五区首领独立扣次，掉落与各区第三关一致，不受挂机地图影响 (148.4506ms)
+✔ 原三首领旧档扩容保留当日额度，未解锁者不能发起、接受或参加高阶首领 (179.3414ms)
+✔ 队友满包时整场回滚，恢复后多角色战力和首领战利品均正确 (130.8083ms)
+✔ 三位玩家共十二个角色贡献战力，待确认邀请不参战，三人各自收到首领地图对应装备 (131.8576ms)
+✔ 好友或同盟关系仍在时保留组队，关系断开、换盟和跨日后阻止过期队伍误开战 (129.0055ms)
+✔ 最后一次单刷使同首领待处理邀请失效，其他首领邀请不受影响 (95.5242ms)
+✔ 助战到账不代替本人登录，保留离线时长、原有升级速度及待领批次 (125.0313ms)
+✔ 副本守卫失败不扣次，通关重试只发一次，上海零点刷新且旧请求不占新额度 (121.4408ms)
+✔ 副本影像只读，切磋失利仍获通关奖励，获胜仅额外增加绑定钻石 (107.9878ms)
+✔ 三间副本共享额度，满包保留挑战机会，争用最后一次最多结算一份 (94.2912ms)
+✔ 四个资源副本各自限次，按全阵容结算，普通试炼和首领不扣次，跨日独立恢复 (106.3829ms)
+✔ 最高解锁地图决定资源层级和掉落，换挂机关不重置次数，战力不足不扣次 (61.5516ms)
+✔ 秘藏空位不足不发部分奖励，满包能领材料，最后一次额度并发只成功一次 (108.2509ms)
+✔ 交易所并发交割，撤回与绑定校验，款项仅可来自指定流通币种 (138.4004ms)
+✔ 上架重试、撤单与购买并发只能交割一次，重启后重放不复制装备或款项 (87.6204ms)
+✔ 测试区永久隔离，白名单移除或生产环境无法加币 (59.6901ms)
+✔ 钻石加速校验报价，同一请求并发重试只扣一次，开通前击杀和金币仍按常速计算 (54.7783ms)
+✔ 钻石加速不同请求并发只接受一笔，重启重放不会延长剩余时长 (59.3857ms)
+✔ 钻石加速离线待领冻结，跨重启和到期分段结算，过期恢复常速且绑定钻石不能补足余额 (147.5963ms)
+✔ 45 关离线 12 小时逐关对比原始算法，含满包、不同阵容和临界经验 (874.5634ms)
+✔ 百倍时长超过 32 位，单人和四人仍精确保留每次升级后的剩余进度 (737.9609ms)
+✔ 单次击杀多人同时连升多级，整毫秒恰好升级或只差一毫秒均与原始算法一致 (30.1579ms)
+✔ 单人预演对齐原面板战力，覆盖三职业、全部宠物等级、混合套装和奇数生命词条 (206.0957ms)
+✔ 批量回收 blue 按系统单件总价结算，只处理选中的 24 件，拒绝重放 (14.5346ms)
+✔ 批量回收 purple 按系统单件总价结算，只处理选中的 24 件，拒绝重放 (1.4372ms)
+✔ 批量回收 orange 按系统单件总价结算，只处理选中的 24 件，拒绝重放 (2.0072ms)
+✔ 只允许明确指定单一品质，省略品质保持原先仅回收蓝装的行为 (4.6852ms)
+✔ 混入任意受保护装备、重复编号、过期报价或超过上限时整批不扣不发 (8.8059ms)
+✔ 升级服务仍可读取旧版签发的登录凭据，过期凭据被拒绝 (17.0157ms)
+✔ 换装预览与实际穿戴逐件对照，覆盖空部位、换套损益、跨职业及奇数生命词条 (43.6309ms)
+✔ 按需加载只返回界面所需数据，申请、邀请和成交提醒仍会到达挂机页 (59.601ms)
+✔ 连续五秒增量同步与全量逐字段一致，跨设备换装、升级、切换角色、交易后补发完整背包 (111.9129ms)
+✔ 另一设备先同步新掉落、重复请求或收到组队奖励均不漏装，旧版接口始终给出全量 (35.7952ms)
+✔ 横屏版初始职业、职业武器、通用装备和战斗速度 (6.81ms)
+✔ 每五秒轮询累积击杀，45 关逐个解锁，回刷保留各关进度 (233.5042ms)
+✔ 四剑士可独立成长，第四人强化会加快同条件战斗，主角切换不改变总战力 (2.6508ms)
+✔ 换装前后战力差包含套装，槽位自动替换，卸下仍绑定，拒绝跨职业穿戴 (1.6166ms)
+✔ 离线上限 12 小时，暂不领取时固定战利品，领后重新计时，旧批次不能再次领取 (3.9871ms)
+✔ 离线收益只归离开时的角色和关卡，待领期间改阵容不会追溯加经验 (0.627ms)
+✔ 在线满包及离线满包时整批保留，腾出空间后仅发一次 (4.4841ms)
+✔ 首领独立随机装备与词条，允许结果相同，但实例各自唯一且不自动入包 (0.4182ms)
+✔ 固定分位抽取武器，自有职业权重只计算一次，所有职业都有机会 (20.8966ms)
+✔ 强化消耗与预览一致，低档失败不掉级，高档失败区分保持或降级 (1.2584ms)
+✔ 追加、镶嵌、宠物出战与成长会影响实战，资源不足操作没有副作用 (1.3375ms)
+✔ 回收价格按装备结算，金币和钻石独立入账，不扣绑定钻石，不得重复回收 (0.3749ms)
+✔ 喂养使用绑定钻石独立扣款，每级 20，余额不足不能改扣钻石或宠粮 (0.5137ms)
+✔ 跨越多次升级与换装，相同在线时长的产出不依赖轮询或操作频率 (23.0002ms)
+✔ 临近满包的在线整批收益不会丢失，期间收到额外奖励仍可回收并领取 (1.5484ms)
+✔ 批量回收仅处理确认的可交易低阶蓝装，报价变化及重复提交都不会多发金币 (1.1619ms)
+✔ Room.onlineCount：只统计在线玩家，宽限期断线玩家不计入 (4.3226ms)
+✔ 玩家攻击：先广播 combat:action，再广播权威伤害，怪物 HP 按广播数值扣减 (1.4716ms)
+✔ 玩家攻击：冷却期内拒绝，且不会产生第二次伤害广播 (0.6376ms)
+✔ 玩家攻击：超出攻击距离被拒绝 (0.5201ms)
+✔ resolveHit：伤害至少为 1，且暴击/减伤在合法区间 (3.3384ms)
+✔ resolveHit：减伤封顶 80%，0 攻击也返回 1 (0.3236ms)
+✔ 背包：满包拒绝、同 id 去重、穿戴同部位自动替换 (1.8651ms)
+✔ PlayerState：穿戴提升属性与战力，卸下后回落 (2.8947ms)
+✔ 升级：经验曲线递增，升级后属性与生命上限提升 (1.1062ms)
+ℹ tests 109
+ℹ suites 0
+ℹ pass 109
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7510.2735
+
+npm test -- --output=.tmp/runtime/release3 --reporter=list
+  ok  1 [chromium] › tests\e2e\duo.spec.js:8:3 › 切片：双人联机 › 9. 两个玩家互相看到移动与攻击 (5.1s)
+  ok  2 [chromium] › tests\e2e\duo.spec.js:75:3 › 切片：双人联机 › 10. 掉落归属首击玩家，非归属者拾取被拒 (20.0s)
+  ok  3 [chromium] › tests\e2e\duo.spec.js:116:3 › 切片：双人联机 › 11. A 关闭页面后 B 看到的在线人数降为 1（不含断线宽限玩家） (2.8s)
+  ok  4 [chromium] › tests\e2e\equipment-visual.spec.js:24:3 › 装备素材接入：图标 / Tooltip / 地面光柱与揭示 / 纸娃娃 / 强化与套装 › E1. 图标帧正确：equip/{baseId} + 品质框 + 徽记 + 2 倍像素放大，空槽剪影 (1.5s)
+  ok  5 [chromium] › tests\e2e\equipment-visual.spec.js:90:3 › 装备素材接入：图标 / Tooltip / 地面光柱与揭示 / 纸娃娃 / 强化与套装 › E2. Tooltip 词条：卓越名称着色、服务端数值只读、普通/卓越词条分区与套装档位 (1.6s)
+  ok  6 [chromium] › tests\e2e\equipment-visual.spec.js:128:3 › 装备素材接入：图标 / Tooltip / 地面光柱与揭示 / 纸娃娃 / 强化与套装 › E3. 世界地面掉落 Container 光柱/光环/图标/名称 + 蓝紫横幅合并队列 + 橙/卓越揭示卡且不阻塞移动 (3.1s)
+  ok  7 [chromium] › tests\e2e\equipment-visual.spec.js:253:3 › 装备素材接入：图标 / Tooltip / 地面光柱与揭示 / 纸娃娃 / 强化与套装 › E4. 角色面板纸娃娃：8 槽环绕、空槽剪影、已穿戴图标+品质框++N，右侧属性与套装进度 (1.4s)
+  ok  8 [chromium] › tests\e2e\equipment-visual.spec.js:281:3 › 装备素材接入：图标 / Tooltip / 地面光柱与揭示 / 纸娃娃 / 强化与套装 › E5. 强化分档（+7/+10/+13）、角色脚下光环与套装激活横幅/染色套装环 (1.3s)
+  ok  9 [chromium] › tests\e2e\idle-boost.spec.js:14:5 › 挂机加速 · 1280×720 › 常速开局，四档报价，取消不扣款，购买 20 倍后刷新仍计时且不能叠加 (4.7s)
+  ok 10 [chromium] › tests\e2e\idle-boost.spec.js:14:5 › 挂机加速 · 844×390 › 常速开局，四档报价，取消不扣款，购买 20 倍后刷新仍计时且不能叠加 (4.3s)
+  ok 11 [chromium] › tests\e2e\idle-collection.spec.js:7:1 › 图鉴 · 切换物品和阶位保留网格节点，内容与整页重建逐项相同 (2.2s)
+  ok 12 [chromium] › tests\e2e\idle-collection.spec.js:29:1 › 图鉴 · 同步背包变化后，换阶和点选不得复用旧的持有标记 (1.5s)
+  ok 13 [chromium] › tests\e2e\idle-collection.spec.js:46:1 › 满包点选和换强化模式保留图标，选中与操作对象始终一致 (2.6s)
+  ok 14 [chromium] › tests\e2e\idle-expedition.spec.js:77:1 › 背包 · 回收切换品质必须显式选择，重新打开后恢复蓝装 (1.4s)
+  ok 15 [chromium] › tests\e2e\idle-expedition.spec.js:93:1 › 远征地图 · 五页预览 15 张场景与 45 个怪物，未开关卡仍能查图鉴 (2.9s)
+  ok 16 [chromium] › tests\e2e\idle-expedition.spec.js:121:1 › 装备图鉴 · 逐章切换六阶，核对全部 1080 个装备图标及选中详情 (22.3s)
+  ok 17 [chromium] › tests\e2e\idle-expedition.spec.js:162:1 › 首领 · 15 名首领均可预览，前三名可挑战，后续显示解锁限制 (3.9s)
+  ok 18 [chromium] › tests\e2e\idle-expedition.spec.js:192:1 › 资源副本 · 四项独立发奖与扣次，刷新后保留，装备秘藏耗尽时禁止重复挑战 (3.2s)
+  ok 19 [chromium] › tests\e2e\idle-journey.spec.js:52:1 › 交易市场 · 撤回不扣费，成交双方收支相符，买入装备穿戴后永久绑定 (5.0s)
+  ok 20 [chromium] › tests\e2e\idle-journey.spec.js:143:1 › 战盟 · 分频道聊天，非好友协作讨伐，盟主退出后移交，末位成员退出后解散 (5.6s)
+  ok 21 [chromium] › tests\e2e\idle-journey.spec.js:223:1 › 宠物 · 喂养消耗宠粮，绑定钻石单独扣除，刷新保留等级与出战状态 (1.9s)
+  ok 22 [chromium] › tests\e2e\idle-journey.spec.js:249:1 › 阵容 · 挂机达标后原地招募，同屏协战与换主角后装备归属正确 (42.1s)
+  ok 23 [chromium] › tests\e2e\idle.spec.js:28:3 › 横屏挂机 · 触屏换装 › 首次穿戴可取消，武器和翅膀独立切换，卸下后仍绑定 (2.7s)
+  ok 24 [chromium] › tests\e2e\idle.spec.js:75:3 › 横屏挂机 · 16:9 › 强化按实际结果显示等级，追加和宝石刷新后保留 (2.0s)
+  ok 25 [chromium] › tests\e2e\idle.spec.js:112:3 › 横屏挂机 · 16:9 › 好友同意邀请后挑战首领，两人各扣一次并收到各自的装备 (5.3s)
+  ok 26 [chromium] › tests\e2e\idle.spec.js:175:1 › 副本消耗日额度，刷新后保留收益，发起试炼不影响首领次数 (1.9s)
+  ok 27 [chromium] › tests\e2e\slice.spec.js:10:3 › 切片：登录 / 移动 / 战斗 / 资产 / 存档 › 1. 游客登录 → 选职业 → 进入地图（≤30 秒） (1.2s)
+  ok 28 [chromium] › tests\e2e\slice.spec.js:28:3 › 切片：登录 / 移动 / 战斗 / 资产 / 存档 › 2. WASD 移动：位置变化并由服务端确认 (2.3s)
+  ok 29 [chromium] › tests\e2e\slice.spec.js:47:3 › 切片：登录 / 移动 / 战斗 / 资产 / 存档 › 3. 点击地面移动，点击障碍自动绕行且不会进入碰撞格 (4.6s)
+  ok 30 [chromium] › tests\e2e\slice.spec.js:85:3 › 切片：登录 / 移动 / 战斗 / 资产 / 存档 › 4. 伤害飘字 === 服务端 combat:damage.amount（连续 20 次：自己造成 + 自己受到） (34.0s)
+  ok 31 [chromium] › tests\e2e\slice.spec.js:128:3 › 切片：登录 / 移动 / 战斗 / 资产 / 存档 › 5. 击杀 → 掉落 → 拾取 → 背包 +1 (12.4s)
+  ok 32 [chromium] › tests\e2e\slice.spec.js:142:3 › 切片：登录 / 移动 / 战斗 / 资产 / 存档 › 6. 穿戴装备：属性面板与服务端 player:stats 一致 (13.4s)
+  ok 33 [chromium] › tests\e2e\slice.spec.js:171:3 › 切片：登录 / 移动 / 战斗 / 资产 / 存档 › 7. 服务端自动存档：刷新后等级/金币/背包一致 (4.8s)
+  ok 34 [chromium] › tests\e2e\slice.spec.js:195:3 › 切片：登录 / 移动 / 战斗 / 资产 / 存档 › 8. 真实断开 WebSocket 5 秒后重连，位置不漂移且进度保持 (7.5s)
+  ok 35 [chromium] › tests\e2e\slice.spec.js:236:3 › 切片：登录 / 移动 / 战斗 / 资产 / 存档 › 9. 断线超过宽限期后重开：回到出生点并满血 (13.4s)
+  35 passed (4.3m)
+
+node scripts/bench-idle-collection.mjs
+Chromium 149.0.7827.55 1280×720，120 件装备。11 轮交替采样，每轮 48 次点击，中位数 ms/次。
+逐件查看 1.913 → 0.575 ms，耗时减少 69.9%，3.33×
+切换阶位 2.010 → 1.192 ms，耗时减少 40.7%，1.69×
+背包选装备 6.648 → 0.744 ms，耗时减少 88.8%，8.94×
+强化选装备 24.423 → 1.421 ms，耗时减少 94.2%，17.19×
+
+基准测试 old 为改动前源码的 --full 请求，new 为当前源码的 --field 请求。两组游戏倍率均为 1 倍。
+bench-sync    old    第 1 轮
+v24.15.0 同机内存 SQLite · 四人常速挂机 · 预热 10 次，采样 50 次 · 毫秒 · 含服务端执行、JSON 编码和客户端解码
+{"accounts":1,"listings":0,"full":{"p50":1.208,"p95":1.83,"avgBytes":41196,"kills":117},"field":false}
+{"accounts":100,"listings":99,"full":{"p50":9.331,"p95":13.709,"avgBytes":484647,"kills":117},"field":false}
+{"accounts":1000,"listings":999,"full":{"p50":82.496,"p95":111.9,"avgBytes":4521265,"kills":117},"field":false}
+bench-sync    new    第 1 轮
+v24.15.0 同机内存 SQLite · 四人常速挂机 · 预热 10 次，采样 50 次 · 毫秒 · 含服务端执行、JSON 编码和客户端解码
+{"accounts":1,"listings":0,"full":false,"field":{"p50":0.59,"p95":0.938,"avgBytes":2255,"kills":117}}
+{"accounts":100,"listings":99,"full":false,"field":{"p50":0.318,"p95":0.77,"avgBytes":2255,"kills":117}}
+{"accounts":1000,"listings":999,"full":false,"field":{"p50":0.319,"p95":0.477,"avgBytes":2255,"kills":117}}
+bench-sync    old    第 2 轮
+v24.15.0 同机内存 SQLite · 四人常速挂机 · 预热 10 次，采样 50 次 · 毫秒 · 含服务端执行、JSON 编码和客户端解码
+{"accounts":1,"listings":0,"full":{"p50":1.721,"p95":2.514,"avgBytes":41191,"kills":117},"field":false}
+{"accounts":100,"listings":99,"full":{"p50":10.69,"p95":15.698,"avgBytes":484674,"kills":117},"field":false}
+{"accounts":1000,"listings":999,"full":{"p50":78.425,"p95":106.074,"avgBytes":4521305,"kills":117},"field":false}
+bench-sync    new    第 2 轮
+v24.15.0 同机内存 SQLite · 四人常速挂机 · 预热 10 次，采样 50 次 · 毫秒 · 含服务端执行、JSON 编码和客户端解码
+{"accounts":1,"listings":0,"full":false,"field":{"p50":0.517,"p95":0.958,"avgBytes":2254,"kills":117}}
+{"accounts":100,"listings":99,"full":false,"field":{"p50":0.323,"p95":0.569,"avgBytes":2254,"kills":117}}
+{"accounts":1000,"listings":999,"full":false,"field":{"p50":0.344,"p95":0.94,"avgBytes":2255,"kills":117}}
+bench-sync    old    第 3 轮
+v24.15.0 同机内存 SQLite · 四人常速挂机 · 预热 10 次，采样 50 次 · 毫秒 · 含服务端执行、JSON 编码和客户端解码
+{"accounts":1,"listings":0,"full":{"p50":1.251,"p95":1.987,"avgBytes":41180,"kills":117},"field":false}
+{"accounts":100,"listings":99,"full":{"p50":8.762,"p95":14.183,"avgBytes":484650,"kills":117},"field":false}
+{"accounts":1000,"listings":999,"full":{"p50":79.587,"p95":108.182,"avgBytes":4521275,"kills":117},"field":false}
+bench-sync    new    第 3 轮
+v24.15.0 同机内存 SQLite · 四人常速挂机 · 预热 10 次，采样 50 次 · 毫秒 · 含服务端执行、JSON 编码和客户端解码
+{"accounts":1,"listings":0,"full":false,"field":{"p50":0.329,"p95":0.541,"avgBytes":2255,"kills":117}}
+{"accounts":100,"listings":99,"full":false,"field":{"p50":0.338,"p95":0.635,"avgBytes":2254,"kills":117}}
+{"accounts":1000,"listings":999,"full":false,"field":{"p50":0.514,"p95":0.942,"avgBytes":2254,"kills":117}}
+bench-sync-http    old    第 1 轮
+v24.15.0 HTTP 127.0.0.1 · 内存 SQLite · 四人常速挂机 · 每轮推进 5 秒 · 预热 10 次，采样 50 次
+P50/P95 毫秒，含请求 JSON 编码、回环传输、限流、鉴权、业务处理和响应 JSON 解码。avgBytes 为响应正文平均字节，不含 HTTP 头。
+{"accounts":1,"listings":0,"full":{"p50":3.681,"p95":5.603,"avgBytes":41179,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896},"field":false}
+{"accounts":100,"listings":99,"full":{"p50":16.333,"p95":23.622,"avgBytes":484646,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896},"field":false}
+{"accounts":1000,"listings":999,"full":{"p50":120.008,"p95":166.437,"avgBytes":4521288,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896},"field":false}
+bench-sync-http    new    第 1 轮
+v24.15.0 HTTP 127.0.0.1 · 内存 SQLite · 四人常速挂机 · 每轮推进 5 秒 · 预热 10 次，采样 50 次
+P50/P95 毫秒，含请求 JSON 编码、回环传输、限流、鉴权、业务处理和响应 JSON 解码。avgBytes 为响应正文平均字节，不含 HTTP 头。
+{"accounts":1,"listings":0,"full":false,"field":{"p50":2.724,"p95":4.369,"avgBytes":2254,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896}}
+{"accounts":100,"listings":99,"full":false,"field":{"p50":2.339,"p95":4.21,"avgBytes":2254,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896}}
+{"accounts":1000,"listings":999,"full":false,"field":{"p50":2.061,"p95":3.409,"avgBytes":2254,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896}}
+bench-sync-http    old    第 2 轮
+v24.15.0 HTTP 127.0.0.1 · 内存 SQLite · 四人常速挂机 · 每轮推进 5 秒 · 预热 10 次，采样 50 次
+P50/P95 毫秒，含请求 JSON 编码、回环传输、限流、鉴权、业务处理和响应 JSON 解码。avgBytes 为响应正文平均字节，不含 HTTP 头。
+{"accounts":1,"listings":0,"full":{"p50":4.875,"p95":6.559,"avgBytes":41198,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896},"field":false}
+{"accounts":100,"listings":99,"full":{"p50":15.614,"p95":23.551,"avgBytes":484671,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896},"field":false}
+{"accounts":1000,"listings":999,"full":{"p50":116.395,"p95":148.81,"avgBytes":4521278,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896},"field":false}
+bench-sync-http    new    第 2 轮
+v24.15.0 HTTP 127.0.0.1 · 内存 SQLite · 四人常速挂机 · 每轮推进 5 秒 · 预热 10 次，采样 50 次
+P50/P95 毫秒，含请求 JSON 编码、回环传输、限流、鉴权、业务处理和响应 JSON 解码。avgBytes 为响应正文平均字节，不含 HTTP 头。
+{"accounts":1,"listings":0,"full":false,"field":{"p50":1.725,"p95":3.174,"avgBytes":2254,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896}}
+{"accounts":100,"listings":99,"full":false,"field":{"p50":2.366,"p95":3.61,"avgBytes":2254,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896}}
+{"accounts":1000,"listings":999,"full":false,"field":{"p50":1.759,"p95":3.437,"avgBytes":2255,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896}}
+bench-sync-http    old    第 3 轮
+v24.15.0 HTTP 127.0.0.1 · 内存 SQLite · 四人常速挂机 · 每轮推进 5 秒 · 预热 10 次，采样 50 次
+P50/P95 毫秒，含请求 JSON 编码、回环传输、限流、鉴权、业务处理和响应 JSON 解码。avgBytes 为响应正文平均字节，不含 HTTP 头。
+{"accounts":1,"listings":0,"full":{"p50":4.103,"p95":6.285,"avgBytes":41189,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896},"field":false}
+{"accounts":100,"listings":99,"full":{"p50":15.725,"p95":23.888,"avgBytes":484674,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896},"field":false}
+{"accounts":1000,"listings":999,"full":{"p50":113.209,"p95":161.069,"avgBytes":4521265,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896},"field":false}
+bench-sync-http    new    第 3 轮
+v24.15.0 HTTP 127.0.0.1 · 内存 SQLite · 四人常速挂机 · 每轮推进 5 秒 · 预热 10 次，采样 50 次
+P50/P95 毫秒，含请求 JSON 编码、回环传输、限流、鉴权、业务处理和响应 JSON 解码。avgBytes 为响应正文平均字节，不含 HTTP 头。
+{"accounts":1,"listings":0,"full":false,"field":{"p50":2.594,"p95":4.715,"avgBytes":2254,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896}}
+{"accounts":100,"listings":99,"full":false,"field":{"p50":1.943,"p95":4.177,"avgBytes":2255,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896}}
+{"accounts":1000,"listings":999,"full":false,"field":{"p50":2.634,"p95":4.162,"avgBytes":2255,"kills":117,"bagSize":67,"gold":349900,"dia":360,"boundDia":160,"stone":129,"gem":23,"food":41,"power":358896}}
+
+node scripts/check-idle-release.mjs
+3001 端口 · 挂机倍率 1 · 入口及 3 份脚本与样式通过 · 82 份资源与清单逐字节一致 · 36022186 字节
+3101 端口 · 挂机倍率 1 · 入口及 3 份脚本与样式通过 · 82 份资源与清单逐字节一致 · 36022186 字节

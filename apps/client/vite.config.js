@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
 
 const API_TARGET = process.env.API_TARGET || 'http://localhost:3001';
 
@@ -12,6 +13,11 @@ export default defineConfig({
     },
   },
   build: {
+    rollupOptions: {
+      input: Object.fromEntries(['index', 'idle'].map(name => [
+        name, fileURLToPath(new URL('./' + name + '.html', import.meta.url)),
+      ])),
+    },
     outDir: 'dist',
     assetsDir: 'assets',
     chunkSizeWarningLimit: 1600,

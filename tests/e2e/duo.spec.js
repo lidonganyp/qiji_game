@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { bootToWorld, snapshot, approachNearestMonster, killUntilLoot } = require('./helpers');
+const { bootToWorld, snapshot, approachNearestMonster, killUntilLoot, waitForPickupRange } = require('./helpers');
 
 test.describe.configure({ mode: 'serial' });
 
@@ -56,10 +56,11 @@ test.describe('切片：双人联机', () => {
     expect(action, 'B 未收到 A 的 combat:action').toBeTruthy();
     expect(action.anim || '', 'B 的 A 角色未播放攻击动画').toContain('/attack');
 
-    // 攻击动作结束后回到 idle/walk，不会卡在 attack 帧
-    await pageB.waitForTimeout(800);
-    const animAfter = await pageB.evaluate((id) => window.__qiji.world.entities.get(id)?.animKey || '', idA);
-    expect(animAfter).not.toContain('/attack');
+    // 固定等待 800ms 恰好撞上下次自动攻击。检查两次攻击间确实恢复到 idle/walk。
+    await expect.poll(
+      () => pageB.evaluate(id => window.__qiji.world.entities.get(id)?.animKey || '', idA),
+      { timeout: 2000, intervals: [40] }
+    ).toMatch(/\/(idle|walk)$/);
 
     // A 的伤害数字不出现在 B 的界面上（B 自己被打的数字允许存在）
     const bDamage = await pageB.evaluate(() => window.__qiji.getSnapshot().damage);
@@ -89,10 +90,7 @@ test.describe('切片：双人联机', () => {
       return { x: sprite.x, y: sprite.y };
     }, loot.id);
     expect(target, 'B 未同步到掉落物').toBeTruthy();
-    await pageB.waitForFunction(({ x, y }) => {
-      const w = window.__qiji.world;
-      return Math.hypot(w.selfSprite.x - x, w.selfSprite.y - y) <= 50;
-    }, target, { timeout: 20000 });
+    await waitForPickupRange(pageB, target);
 
     const denied = await pageB.evaluate(async (id) => window.__qiji.net.request('loot:pickup', { id }), loot.id);
     expect(denied.ok).toBe(false);
@@ -103,11 +101,7 @@ test.describe('切片：双人联机', () => {
       const g = window.__qiji.net.eventsOf('loot:spawn').find(x => x.id === id);
       if (g) window.__qiji.world.moveTo(g.x, g.y);
     }, loot.id);
-    await pageA.waitForFunction((id) => {
-      const w = window.__qiji.world;
-      const g = window.__qiji.net.eventsOf('loot:spawn').find(x => x.id === id);
-      return g && Math.hypot(w.selfSprite.x - g.x, w.selfSprite.y - g.y) <= 50;
-    }, loot.id, { timeout: 20000 });
+    await waitForPickupRange(pageA, loot);
     const allowed = await pageA.evaluate(async (id) => window.__qiji.net.request('loot:pickup', { id }), loot.id);
     const ownerInfo = await pageA.evaluate((id) => {
       const g = window.__qiji.net.eventsOf('loot:spawn').find(x => x.id === id);
